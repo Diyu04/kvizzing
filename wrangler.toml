@@ -1,0 +1,13 @@
+name = "kvizzing-arena-api"
+main = "backend/worker.ts"
+compatibility_date = "2025-02-01"
+
+# Free Cloudflare D1 Serverless SQLite binding (5 GB free, 5M reads/day free)
+# Create once with: npx wrangler d1 create kvizzing-db
+# Apply schema & seed:
+#   npx wrangler d1 execute kvizzing-db --remote --file=backend/schema.sql
+#   npx wrangler d1 execute kvizzing-db --remote --file=backend/seed.sql
+[[d1_databases]]
+binding = "DB"
+database_name = "kvizzing-db"
+database_id = "00000000-0000-0000-0000-000000000000"

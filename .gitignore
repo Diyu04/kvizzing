@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.py[cod]
+node_modules/
+.qa-screenshots/
+.DS_Store
+tools/out_tmp/
+*.db
+*.db-shm
+*.db-wal
+.wrangler/

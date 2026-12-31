@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KVizzing Arena — Zero-Login Multiplayer Quiz Show &amp; Format Studio</title>
+  <meta name="description" content="Play Buzzing with KVizzing (5x5 Buzzer Grid), Comedians Pounce &amp; Bounce, and 4-Clue Connect with friends — zero login, backed by Hono + SQLite / Cloudflare D1." />
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./assets/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button id="nav-home-btn" class="brand" type="button">
+        <span class="brand-kv">KV</span>
+        <span class="display-font">KVizzing Arena</span>
+      </button>
+      <div class="top-controls">
+        <span id="db-status-pill" class="db-pill">Connecting DB...</span>
+        <button id="open-upload-btn" class="btn" type="button">+ Import / Create Pack</button>
+        <button id="sound-toggle-btn" class="btn" type="button" aria-label="Toggle sound">&#128266; SFX</button>
+        <button id="theme-toggle-btn" class="btn" type="button">&#9728;&#65039; Light</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="app-root" class="shell"></main>
+
+  <!-- Upload / Create JSON Pack Modal -->
+  <div id="pack-modal" class="modal-backdrop" hidden>
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.85rem;">
+        <h2 style="margin:0; font-size:1.25rem;">Import or Scaffold a KV Quiz Pack</h2>
+        <button id="close-modal-btn" class="btn" type="button">&times;</button>
+      </div>
+      <p style="font-size:0.86rem; color:var(--muted); margin:0 0 0.85rem;">
+        Generate packs offline from YouTube transcripts using <code>python3 tools/transcript_cli.py parse ep.vtt</code>, or click a format template below, edit the JSON, and save straight into the SQLite database!
+      </p>
+      <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-bottom:0.8rem;">
+        <button class="btn" data-template="buzz_grid" type="button">Load 5&times;5 Grid Template</button>
+        <button class="btn" data-template="pounce_bounce" type="button">Load Pounce &amp; Bounce Template</button>
+        <button class="btn" data-template="progressive_connect" type="button">Load 4-Clue Connect Template</button>
+      </div>
+      <textarea id="pack-json-input" class="input-field mono" rows="11" style="font-size:0.78rem; margin-bottom:0.8rem;" placeholder='Paste pack JSON here...'></textarea>
+      <div id="pack-modal-msg" style="font-size:0.83rem; margin-bottom:0.75rem;"></div>
+      <div style="display:flex; justify-content:flex-end; gap:0.55rem;">
+        <input id="pack-file-picker" type="file" accept=".json" hidden />
+        <button id="pick-file-btn" class="btn" type="button">Choose .json File</button>
+        <button id="save-pack-btn" class="btn btn-primary" type="button">Save Pack to DB</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

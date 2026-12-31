@@ -1,0 +1,26 @@
+{
+  "name": "kvizzing-arena",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-login multiplayer quiz arena & format generator inspired by KVizzing with Kumar Varun (Hono + Cloudflare D1 / SQLite)",
+  "scripts": {
+    "dev": "tsx backend/server-local.ts",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "node tests/e2e_multiplayer.mjs",
+    "cf:dev": "wrangler dev",
+    "cf:deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.14.0",
+    "@hono/zod-validator": "^0.4.3",
+    "hono": "^4.11.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250214.0",
+    "@types/node": "^22.13.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}
