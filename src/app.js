@@ -1,11 +1,7 @@
 import { sfx } from "./core/audio.js";
 import { burstConfetti, triggerStageShake } from "./core/confetti.js";
 import { isAnswerMatch } from "./core/matcher.js";
-import {
-  getCurrentTier,
-  loadCareer,
-  recordCareerEvent,
-} from "./core/career.js";
+import { getCurrentTier, loadCareer, recordCareerEvent } from "./core/career.js";
 import {
   applyRoomAction,
   createInitialRoomState,
@@ -13,6 +9,13 @@ import {
 } from "./core/game-engine.js";
 
 const AVATARS = ["🎤", "🤓", "🎲", "☕", "🏏", "🎬", "🦊", "🌶️"];
+const QUICK_STICKERS = [
+  "Workable hai! 🧠",
+  "Shakya was faster! ⚡",
+  "Pounce khula hai! 🐾",
+  "Google mat kar! 👀",
+  "Wild guess on bounce! 🎲",
+];
 
 const WARMUP_CARDS = [
   {
@@ -39,10 +42,10 @@ const WARMUP_CARDS = [
 ];
 
 const PLAYER_ID = (() => {
-  let id = sessionStorage.getItem("kv_player_id");
+  let id = localStorage.getItem("kv_player_uid");
   if (!id) {
     id = "p-" + Math.random().toString(36).slice(2, 10);
-    sessionStorage.setItem("kv_player_id", id);
+    localStorage.setItem("kv_player_uid", id);
   }
   return id;
 })();
@@ -51,14 +54,19 @@ let PLAYER_NAME = localStorage.getItem("kv_player_name") || "";
 let PLAYER_AVATAR = localStorage.getItem("kv_player_avatar") || "🎤";
 
 const state = {
-  view: "play", // 'play' | 'hof'
+  view: "play", // 'play' | 'adda' | 'hof'
   backendMode: "checking",
   packs: [],
+  packSearch: "",
+  formatFilter: "all",
   hof: null,
-  comicSort: "titles", // 'titles' | 'episodes' | 'finals'
+  dbLeaderboard: { topPlayers: [], recentMatches: [] },
+  community: { openLobbies: [], posts: [] },
+  composerKind: "funda_clue", // 'funda_clue' | 'discussion'
+  solvedPostAnswers: {}, // postId -> canonical answer once cracked!
+  comicSort: "titles",
   corpusQuery: "",
   corpusResults: [],
-  formatFilter: "all",
   warmupIdx: 0,
   warmupSolved: false,
   warmupHint: false,
@@ -66,10 +74,11 @@ const state = {
   roomVersion: 0,
   actingPlayerId: PLAYER_ID,
   pollTimer: null,
+  clockTimer: null,
   recordedFinishForRoom: null,
 };
 
-const localFallbackDb = { packs: [], rooms: new Map() };
+const localFallbackDb = { packs: [], rooms: new Map(), posts: [] };
 const API_BASE = window.KV_API_BASE || "./api";
 
 async function apiRequest(path, options = {}) {
@@ -98,21 +107,49 @@ async function initBackend() {
     if (!res.ok) throw new Error("No API");
     const info = await res.json();
     state.backendMode = "sqlite-api";
-    const pRes = await apiRequest("/packs");
+    const [pRes, commRes, lbRes] = await Promise.all([
+      apiRequest("/packs"),
+      apiRequest("/community"),
+      apiRequest("/leaderboard"),
+    ]);
     state.packs = pRes.packs;
-    pill.textContent = `ON AIR · ${info.packsInDb} PACKS · 759 TRANSCRIPTS`;
-    // Preload top corpus episodes for the Archive search
+    state.community = commRes;
+    state.dbLeaderboard = lbRes;
+    pill.textContent = `ON AIR · ${state.packs.length} PACKS · 759 TRANSCRIPTS`;
+
     const cRes = await fetch(`${API_BASE}/corpus`).then((r) => r.json()).catch(() => null);
     if (cRes?.episodes) state.corpusResults = cRes.episodes;
   } catch {
     state.backendMode = "local-fallback";
     const seed = await fetch("./src/data/seed-packs.json").then((r) => r.json());
-    const custom = JSON.parse(localStorage.getItem("kv_custom_packs") || "[]");
-    localFallbackDb.packs = [...seed, ...custom];
-    state.packs = localFallbackDb.packs;
-    pill.textContent = `STUDIO · ${state.packs.length} PACKS · 759 TRANSCRIPTS`;
+    localFallbackDb.packs = seed;
+    state.packs = seed;
+    pill.textContent = `STUDIO · ${state.packs.length} PACKS`;
   }
+
   syncCareerRankPill();
+  startShotClockTicker();
+}
+
+async function syncCareerToBackend() {
+  if (state.backendMode !== "sqlite-api") return;
+  const profile = loadCareer();
+  const cleanName = (PLAYER_NAME || "Kvizzer").trim() || "Kvizzer";
+  try {
+    await apiRequest("/players/sync", {
+      method: "POST",
+      body: JSON.stringify({
+        playerId: PLAYER_ID,
+        displayName: cleanName,
+        avatar: PLAYER_AVATAR,
+        careerXp: profile.careerPoints,
+        matchesPlayed: profile.matchesPlayed,
+        matchesWon: profile.matchesWon,
+        pounceHits: profile.pounceHits,
+        badges: profile.unlockedBadges,
+      }),
+    });
+  } catch {}
 }
 
 function syncCareerRankPill() {
@@ -136,20 +173,27 @@ function showBadgeUnlockToast(badgeIds) {
   }
 }
 
+function startShotClockTicker() {
+  if (state.clockTimer) clearInterval(state.clockTimer);
+  state.clockTimer = setInterval(() => {
+    const bar = document.getElementById("shot-clock-fill");
+    const lbl = document.getElementById("shot-clock-sec");
+    const deadline = state.room?.board?.shotClockDeadline;
+    if (!bar || !deadline) return;
+    const remMs = Math.max(0, deadline - Date.now());
+    const pct = Math.min(100, (remMs / 25000) * 100);
+    bar.style.width = `${pct.toFixed(1)}%`;
+    if (lbl) lbl.textContent = `${Math.ceil(remMs / 1000)}s`;
+  }, 250);
+}
+
 function handleLocalFallback(path, options) {
   const method = (options.method || "GET").toUpperCase();
   const body = options.body ? JSON.parse(options.body) : null;
 
   if (path === "/packs" && method === "GET") return { packs: localFallbackDb.packs };
-  if (path === "/packs" && method === "POST") {
-    const idx = localFallbackDb.packs.findIndex((p) => p.id === body.id);
-    if (idx >= 0) localFallbackDb.packs[idx] = body;
-    else localFallbackDb.packs.push(body);
-    const custom = JSON.parse(localStorage.getItem("kv_custom_packs") || "[]");
-    custom.push(body);
-    localStorage.setItem("kv_custom_packs", JSON.stringify(custom));
-    return { ok: true, id: body.id };
-  }
+  if (path === "/community" && method === "GET") return { openLobbies: [], posts: localFallbackDb.posts };
+  if (path === "/leaderboard" && method === "GET") return { topPlayers: [], recentMatches: [] };
   if (path === "/rooms" && method === "POST") {
     const pack = localFallbackDb.packs.find((p) => p.id === body.packId);
     const code = "KV" + Math.floor(10 + Math.random() * 89);
@@ -160,7 +204,6 @@ function handleLocalFallback(path, options) {
   const actionMatch = path.match(/^\/rooms\/([A-Z0-9]+)\/action$/);
   if (actionMatch && method === "POST") {
     const entry = localFallbackDb.rooms.get(actionMatch[1]);
-    if (!entry) throw new Error("Room not found");
     entry.state = applyRoomAction(entry.state, body.playerId, body);
     entry.version += 1;
     return { version: entry.version, room: sanitizeRoomForClient(entry.state, body.playerId) };
@@ -168,10 +211,9 @@ function handleLocalFallback(path, options) {
   const getMatch = path.match(/^\/rooms\/([A-Z0-9]+)/);
   if (getMatch && method === "GET") {
     const entry = localFallbackDb.rooms.get(getMatch[1]);
-    if (!entry) throw new Error("Room not found");
     return { unchanged: false, version: entry.version, room: sanitizeRoomForClient(entry.state, PLAYER_ID) };
   }
-  throw new Error("Unsupported fallback route");
+  return { ok: true };
 }
 
 function escapeHtml(s) {
@@ -184,7 +226,8 @@ function escapeHtml(s) {
 
 function formatName(fmt) {
   if (fmt === "buzz_grid") return "Buzzing 5×5 Grid";
-  if (fmt === "pounce_bounce") return "Pounce & Bounce QF";
+  if (fmt === "pounce_bounce") return "Pounce & Bounce";
+  if (fmt === "rapid_buzzer") return "Quick Buzzer Sprint";
   return "4-Clue Connect";
 }
 
@@ -194,7 +237,7 @@ function decoratedName(rawName) {
 }
 
 // ============================================================================
-// ROOM ACTIONS, CAREER PROGRESSION & SYNC
+// ROOM ACTIONS & MULTIPLAYER SYNC
 // ============================================================================
 
 async function createRoom(packId) {
@@ -206,7 +249,7 @@ async function createRoom(packId) {
 
   const res = await apiRequest("/rooms", {
     method: "POST",
-    body: JSON.stringify({ packId, hostId: PLAYER_ID, hostName: decoratedName(raw) }),
+    body: JSON.stringify({ packId, hostId: PLAYER_ID, hostName: decoratedName(raw), isPublic: true }),
   });
   sfx.buzz();
   enterRoom(res.room, res.version);
@@ -272,7 +315,9 @@ async function sendAction(type, extra = {}) {
   const payload = {
     playerId: PLAYER_ID,
     type,
-    ...(isHost && state.actingPlayerId !== PLAYER_ID ? { asPlayerId: state.actingPlayerId } : {}),
+    ...(isHost && state.actingPlayerId !== PLAYER_ID && type !== "chat" && type !== "host_override"
+      ? { asPlayerId: state.actingPlayerId }
+      : {}),
     ...extra,
   };
   try {
@@ -298,7 +343,6 @@ function trackCareerDiff(prevRoom, nextRoom) {
   if (!prevMe || !nextMe) return;
 
   const delta = nextMe.score - prevMe.score;
-  const evText = nextRoom.lastEvent || "";
   const highTile = delta >= 40 && nextRoom.format === "buzz_grid";
   const clue1Hit = delta >= 40 && nextRoom.format === "progressive_connect";
   const pounceHit =
@@ -327,14 +371,15 @@ function trackCareerDiff(prevRoom, nextRoom) {
     });
     syncCareerRankPill();
     showBadgeUnlockToast(newlyUnlocked);
+    syncCareerToBackend();
   }
 }
 
 function reactToGameEvent(ev) {
   if (!ev) return;
-  if (ev.includes("buzzed")) {
+  if (ev.includes("buzzed") || ev.includes("Quick Buzzer")) {
     sfx.buzz();
-  } else if (ev.includes("✅") || ev.includes("🎯") || ev.includes("🔥") || ev.includes("🏆")) {
+  } else if (ev.includes("✅") || ev.includes("🎯") || ev.includes("🔥") || ev.includes("🏆") || ev.includes("👍")) {
     sfx.correct();
     burstConfetti();
   } else if (ev.includes("❌") || ev.includes("💥")) {
@@ -346,17 +391,28 @@ function reactToGameEvent(ev) {
 }
 
 // ============================================================================
-// VIEW ROUTER
+// ROUTER
 // ============================================================================
+
+async function switchView(nextView) {
+  state.view = nextView;
+  if (nextView === "adda" && state.backendMode === "sqlite-api") {
+    state.community = await apiRequest("/community").catch(() => state.community);
+    const pRes = await apiRequest("/packs").catch(() => null);
+    if (pRes?.packs) state.packs = pRes.packs;
+  } else if (nextView === "hof" && state.backendMode === "sqlite-api") {
+    await syncCareerToBackend();
+    state.dbLeaderboard = await apiRequest("/leaderboard").catch(() => state.dbLeaderboard);
+  }
+  render();
+}
 
 function render() {
   const root = document.getElementById("app-root");
-  const hofBtn = document.getElementById("nav-hof-btn");
-  if (hofBtn) {
-    hofBtn.innerHTML =
-      state.view === "hof" ? "&#127916; Back to Quiz Stage" : "&#127942; Hall of Fame &amp; Badges";
+  if (state.view === "adda") {
+    renderCommunityAdda(root);
+    return;
   }
-
   if (state.view === "hof") {
     renderHallOfFame(root);
     return;
@@ -371,13 +427,240 @@ function render() {
 }
 
 // ============================================================================
-// HALL OF FAME, COMEDIAN LEADERBOARD, CAREER BADGES & 759-VIDEO SEARCH
+// VIEW 1: KVIZZERS COMMUNITY ADDA (Open Lobbies, Playable Fan Clues & Banter!)
+// ============================================================================
+
+function renderCommunityAdda(root) {
+  const profile = loadCareer();
+  const tier = getCurrentTier(profile.careerPoints, state.hof?.rankTiers || []);
+  const lobbies = state.community.openLobbies || [];
+  const posts = state.community.posts || [];
+
+  root.innerHTML = `
+    <section class="marquee-banner">
+      <div class="kv-tagline">&#128172; ZERO-LOGIN COMMUNITY CLUBHOUSE &middot; AUTO-COMPILES FAN CLUES INTO PLAYABLE PACKS!</div>
+      <h1 class="marquee-h1">THE KVIZZERS ADDA</h1>
+      <p class="marquee-sub">
+        Drop your own workable <strong>Funda Clues</strong> for fellow fans to crack (+10 XP!), debate iconic KV moments, or hop straight into an open live lobby!
+      </p>
+    </section>
+
+    <!-- Open Live Rooms Waiting for Players! -->
+    ${
+      lobbies.length > 0
+        ? `<div class="cue-card" style="background:var(--gold); margin-bottom:1.8rem;">
+             <div class="bungee" style="font-size:1rem; margin-bottom:0.6rem;">&#128308; LIVE OPEN ROOMS LOOKING FOR PANELISTS (${lobbies.length})</div>
+             <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:0.75rem;">
+               ${lobbies
+                 .map(
+                   (l) => `
+                 <div style="background:var(--cue-cream); border:2.5px solid var(--ink-dark); border-radius:13px; padding:0.8rem; display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+                   <div>
+                     <div class="mono" style="font-size:0.74rem; font-weight:800; color:var(--coral);">ROOM ${escapeHtml(l.code)} &middot; ${l.playerCount}/8 Players</div>
+                     <div style="font-weight:800; font-size:0.88rem;">${escapeHtml(l.packTitle)}</div>
+                     <div style="font-size:0.75rem; color:var(--ink-muted);">QM: ${escapeHtml(l.hostName)}</div>
+                   </div>
+                   <button class="arcade-btn btn-lime" data-hop-room="${escapeHtml(l.code)}" type="button">Hop In &rarr;</button>
+                 </div>`
+                 )
+                 .join("")}
+             </div>
+           </div>`
+        : ""
+    }
+
+    <div class="adda-grid">
+      <!-- Left Column: Visual No-Code Question / Discussion Composer -->
+      <div class="cue-card">
+        <span class="tape-strip">&#9997;&#65039; BE THE QUIZMASTER</span>
+        <h2 class="bungee" style="margin:0 0 0.7rem; font-size:1.35rem;">Post to the Adda</h2>
+
+        <div class="show-tabs" style="margin-bottom:1rem;">
+          <button class="show-tab ${state.composerKind === "funda_clue" ? "active" : ""}" data-ckind="funda_clue" type="button">&#129513; Drop a Funda Clue</button>
+          <button class="show-tab ${state.composerKind === "discussion" ? "active" : ""}" data-ckind="discussion" type="button">&#127897;&#65039; Episode Discussion</button>
+        </div>
+
+        <form id="adda-post-form" style="display:flex; flex-direction:column; gap:0.75rem;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.55rem;">
+            <input id="post-author" class="stage-input" placeholder="Your Handle (e.g. Aditi / ShaksFan)" value="${escapeHtml(PLAYER_NAME || "Kvizzer")}" required />
+            <input id="post-tag" class="stage-input" placeholder="#TopicTag" value="${state.composerKind === "funda_clue" ? "#WorkableFunda" : "#KVizzingLore"}" />
+          </div>
+          <input id="post-title" class="stage-input" placeholder="${state.composerKind === "funda_clue" ? "Clue Headline (e.g. Bollywood Cameo Funda!)" : "Discussion Topic / Hot-Take"}" required />
+          <textarea id="post-body" class="stage-input" rows="4" placeholder="${state.composerKind === "funda_clue" ? "Write a 2-3 sentence workable KV-style story clue..." : "Share your favourite KV episode moment, rule idea, or quiz story..."}" required></textarea>
+
+          ${
+            state.composerKind === "funda_clue"
+              ? `<input id="post-hint" class="stage-input" placeholder="Optional KV Nudge / Hint (e.g. 'Think 1990s Bengaluru...')" />
+                 <input id="post-answer" class="stage-input" placeholder="Canonical Answer (hidden on server; auto-added to Community Pack!)" required />`
+              : ""
+          }
+
+          <button class="arcade-btn btn-coral" type="submit" style="padding:0.8rem; font-size:1rem;">
+            ${state.composerKind === "funda_clue" ? "&#128640; Publish Playable Clue (+Auto-Add to Community Pack!)" : "&#128172; Post to Adda Wall"}
+          </button>
+        </form>
+      </div>
+
+      <!-- Right Column: Live Playable Adda Feed -->
+      <div>
+        ${posts
+          .map((post) => {
+            const solvedAns = state.solvedPostAnswers[post.id];
+            return `
+              <article class="adda-post">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.45rem; margin-bottom:0.45rem;">
+                  <div>
+                    <strong>${escapeHtml(post.author_name)}</strong>
+                    <span style="font-size:0.74rem; background:var(--cue-warm); border:1.5px solid var(--ink-dark); padding:0.1rem 0.45rem; border-radius:999px; margin-left:0.3rem; font-weight:700;">
+                      ${escapeHtml(post.author_rank)}
+                    </span>
+                  </div>
+                  <span class="mono" style="font-size:0.74rem; color:var(--coral); font-weight:800;">${escapeHtml(post.topic_tag)}</span>
+                </div>
+
+                <h3 class="fredoka" style="margin:0 0 0.45rem; font-size:1.22rem;">
+                  ${post.kind === "funda_clue" ? "🧩 " : "🎙️ "}${escapeHtml(post.title)}
+                </h3>
+                <p style="margin:0 0 0.85rem; font-size:0.95rem; line-height:1.55;">${escapeHtml(post.body)}</p>
+
+                ${
+                  post.kind === "funda_clue"
+                    ? solvedAns
+                      ? `<div style="background:var(--lime); border:2.5px solid var(--ink-dark); border-radius:12px; padding:0.75rem; margin-bottom:0.8rem; font-weight:800;">
+                           &#127881; Cracked! Answer: ${escapeHtml(solvedAns)} (+10 XP earned!)
+                         </div>`
+                      : `<div style="background:var(--cue-warm); border:2px dashed var(--ink-dark); border-radius:12px; padding:0.75rem; margin-bottom:0.8rem;">
+                           ${post.funda_hint ? `<div style="font-size:0.78rem; color:#9A3412; font-weight:700; margin-bottom:0.45rem;">&#128161; Nudge: ${escapeHtml(post.funda_hint)}</div>` : ""}
+                           <form class="solve-clue-form" data-post-id="${post.id}" style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+                             <input class="stage-input" style="flex:1; min-width:160px; padding:0.45rem 0.7rem; font-size:0.86rem;" placeholder="Crack this fan clue (+10 XP)..." required />
+                             <button class="arcade-btn btn-lime" type="submit" style="padding:0.45rem 0.85rem; font-size:0.84rem;">Buzz Answer</button>
+                           </form>
+                           <div class="mono" style="font-size:0.72rem; color:var(--ink-muted); margin-top:0.35rem;">&#128293; ${post.solve_count} Kvizzers cracked this so far</div>
+                         </div>`
+                    : ""
+                }
+
+                <!-- Reactions Strip -->
+                <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+                  <button class="reaction-pill" data-react="${post.id}:fire" type="button">&#128293; What a Crack (${post.fire_count})</button>
+                  <button class="reaction-pill" data-react="${post.id}:laugh" type="button">&#128514; Good Joke, 0 Pts (${post.laugh_count})</button>
+                  <button class="reaction-pill" data-react="${post.id}:brain" type="button">&#129504; Workable! (${post.brain_count})</button>
+                </div>
+
+                <!-- Replies Thread -->
+                <div style="border-top:2px solid #E8DFC8; padding-top:0.65rem;">
+                  ${(post.replies || [])
+                    .map(
+                      (r) => `
+                    <div style="font-size:0.83rem; margin-bottom:0.35rem;">
+                      <strong>${escapeHtml(r.author_name)}:</strong> ${escapeHtml(r.body)}
+                    </div>`
+                    )
+                    .join("")}
+                  <form class="reply-form" data-post-id="${post.id}" style="display:flex; gap:0.4rem; margin-top:0.45rem;">
+                    <input class="stage-input" style="flex:1; padding:0.36rem 0.65rem; font-size:0.82rem;" placeholder="Add banter or comment..." required />
+                    <button class="arcade-btn" type="submit" style="padding:0.36rem 0.7rem; font-size:0.8rem;">Reply</button>
+                  </form>
+                </div>
+              </article>`;
+          })
+          .join("")}
+      </div>
+    </div>
+  `;
+
+  root.querySelectorAll("[data-hop-room]").forEach((btn) => {
+    btn.addEventListener("click", () => joinRoomByCode(btn.dataset.hopRoom, PLAYER_NAME || "Kvizzer"));
+  });
+
+  root.querySelectorAll("[data-ckind]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.composerKind = btn.dataset.ckind;
+      render();
+    });
+  });
+
+  document.getElementById("adda-post-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const author = document.getElementById("post-author").value.trim();
+    PLAYER_NAME = author;
+    localStorage.setItem("kv_player_name", author);
+    const payload = {
+      kind: state.composerKind,
+      authorId: PLAYER_ID,
+      authorName: decoratedName(author),
+      authorRank: `${tier.badge} ${tier.rankTitle.replace(/^The\s+/, "")}`,
+      topicTag: document.getElementById("post-tag").value.trim() || "#WorkableHai",
+      title: document.getElementById("post-title").value.trim(),
+      body: document.getElementById("post-body").value.trim(),
+      fundaHint: document.getElementById("post-hint")?.value.trim() || undefined,
+      canonicalAnswer: document.getElementById("post-answer")?.value.trim() || undefined,
+    };
+    await apiRequest("/community/posts", { method: "POST", body: JSON.stringify(payload) });
+    sfx.correct();
+    burstConfetti();
+    await switchView("adda");
+  });
+
+  root.querySelectorAll(".solve-clue-form").forEach((form) => {
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const postId = form.dataset.postId;
+      const guess = form.querySelector("input").value;
+      const res = await apiRequest(`/community/posts/${postId}/solve`, {
+        method: "POST",
+        body: JSON.stringify({ guess }),
+      });
+      if (res.correct) {
+        state.solvedPostAnswers[postId] = res.answer;
+        const { newlyUnlocked } = recordCareerEvent({ pointsDelta: 10 });
+        syncCareerRankPill();
+        showBadgeUnlockToast(newlyUnlocked);
+        syncCareerToBackend();
+        sfx.correct();
+        burstConfetti();
+        await switchView("adda");
+      } else {
+        sfx.wrong();
+        triggerStageShake();
+      }
+    });
+  });
+
+  root.querySelectorAll("[data-react]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const [postId, reaction] = btn.dataset.react.split(":");
+      await apiRequest(`/community/posts/${postId}/react`, {
+        method: "POST",
+        body: JSON.stringify({ reaction }),
+      });
+      await switchView("adda");
+    });
+  });
+
+  root.querySelectorAll(".reply-form").forEach((form) => {
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const postId = form.dataset.postId;
+      const body = form.querySelector("input").value.trim();
+      if (!body) return;
+      await apiRequest(`/community/posts/${postId}/reply`, {
+        method: "POST",
+        body: JSON.stringify({ authorName: decoratedName(PLAYER_NAME || "Kvizzer"), body }),
+      });
+      await switchView("adda");
+    });
+  });
+}
+
+// ============================================================================
+// VIEW 2: HALL OF FAME, SQLITE COMMUNITY LEADERBOARD & 759-VIDEO SEARCH
 // ============================================================================
 
 function renderHallOfFame(root) {
   const hof = state.hof;
   if (!hof) {
-    root.innerHTML = `<div class="cue-card"><p>Loading KVizzing Hall of Fame...</p></div>`;
+    root.innerHTML = `<div class="cue-card"><p>Loading Hall of Fame...</p></div>`;
     return;
   }
 
@@ -398,17 +681,14 @@ function renderHallOfFame(root) {
   const top3 = sortedComics.slice(0, 3);
   const restComics = sortedComics.slice(3);
   const maxEps = Math.max(...hof.comedianLeaderboard.map((c) => c.episodesPlayed));
+  const dbTopPlayers = state.dbLeaderboard.topPlayers || [];
 
   root.innerHTML = `
     <section class="marquee-banner">
       <div class="kv-tagline">&#127942; MINED FROM ALL ${hof.corpusStats.totalChannelVideosIndexed} CHANNEL VIDEOS &amp; ${hof.corpusStats.publicTranscriptsHarvested} FULL TRANSCRIPTS</div>
       <h1 class="marquee-h1">KVIZZING HALL OF FAME<br/>&amp; COMEDIAN RANKS</h1>
-      <p class="marquee-sub">
-        Every tournament Kumar Varun ran, who lifted the trophy, which comics showed up the most, and your own journey up the Comedian Rank Ladder!
-      </p>
     </section>
 
-    <!-- Corpus Stats Strip -->
     <div class="hof-stats-strip">
       <div class="hof-stat-tile">
         <div class="hof-stat-num">${hof.corpusStats.totalChannelVideosIndexed}</div>
@@ -419,8 +699,8 @@ function renderHallOfFame(root) {
         <div style="font-weight:800; font-size:0.84rem;">Full Transcripts Harvested</div>
       </div>
       <div class="hof-stat-tile">
-        <div class="hof-stat-num" style="color:#6D28D9;">${(hof.corpusStats.totalTimestampedSegments / 1000).toFixed(1)}K</div>
-        <div style="font-weight:800; font-size:0.84rem;">Timestamped Caption Lines</div>
+        <div class="hof-stat-num" style="color:#6D28D9;">${state.packs.length}</div>
+        <div style="font-weight:800; font-size:0.84rem;">Playable Episode Packs</div>
       </div>
       <div class="hof-stat-tile">
         <div class="hof-stat-num" style="color:#C99700;">${hof.tournaments.length}</div>
@@ -428,8 +708,8 @@ function renderHallOfFame(root) {
       </div>
     </div>
 
-    <!-- SECTION 1: PLAYER'S COMEDIAN CAREER RANK & ENAMEL BADGES -->
-    <section class="cue-card" style="margin-bottom:2.5rem;">
+    <!-- Player Career Card & Badges -->
+    <section class="cue-card" style="margin-bottom:2.25rem;">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem;">
         <div>
           <span class="tape-strip" style="background:var(--gold); color:var(--ink-dark);">YOUR PANELIST CAREER CARD</span>
@@ -446,27 +726,12 @@ function renderHallOfFame(root) {
         </div>
       </div>
 
-      <div class="xp-track">
-        <div class="xp-fill" style="width:${pct}%;"></div>
-      </div>
+      <div class="xp-track"><div class="xp-fill" style="width:${pct}%;"></div></div>
       <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:800; color:var(--ink-muted);">
         <span>Current Tier (${tier.minPoints} XP)</span>
         <span>${tier.nextTier ? `Next Rank: ${tier.nextTier.badge} ${tier.nextTier.rankTitle} at ${tier.nextTier.minPoints} XP` : "MAX RANK UNLOCKED — YOU ARE MOJOROJO! 👑"}</span>
       </div>
 
-      <!-- All 6 Rank Ladder Steps -->
-      <div style="display:flex; flex-wrap:wrap; gap:0.45rem; margin-top:0.95rem;">
-        ${hof.rankTiers
-          .map(
-            (rt) => `
-          <span style="padding:0.3rem 0.65rem; border-radius:999px; border:2px solid var(--ink-dark); font-size:0.76rem; font-weight:800; background:${profile.careerPoints >= rt.minPoints ? "var(--gold)" : "#EFE9D8"}; opacity:${profile.careerPoints >= rt.minPoints ? "1" : "0.6"};">
-            ${rt.badge} ${escapeHtml(rt.rankTitle.replace(/^The\s+/, ""))} (${rt.minPoints}+)
-          </span>`
-          )
-          .join("")}
-      </div>
-
-      <h3 class="bungee" style="font-size:1rem; margin:1.35rem 0 0.2rem;">Collectible Show Badges (${profile.unlockedBadges.length}/${hof.achievementBadges.length} Unlocked)</h3>
       <div class="badges-shelf">
         ${hof.achievementBadges
           .map((b) => {
@@ -482,9 +747,28 @@ function renderHallOfFame(root) {
           })
           .join("")}
       </div>
+
+      ${
+        dbTopPlayers.length > 0
+          ? `<div style="margin-top:1.35rem; padding-top:1rem; border-top:2px dashed #DDD3BA;">
+               <div class="bungee" style="font-size:0.95rem; margin-bottom:0.6rem;">&#127775; LIVE COMMUNITY KVIZZERS STANDINGS (SQLITE DB)</div>
+               <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+                 ${dbTopPlayers
+                   .slice(0, 8)
+                   .map((pl, idx) => {
+                     const plTier = getCurrentTier(pl.career_xp, hof.rankTiers);
+                     return `<span style="background:var(--cue-warm); border:2px solid var(--ink-dark); border-radius:10px; padding:0.4rem 0.75rem; font-size:0.82rem; font-weight:800;">
+                       #${idx + 1} ${escapeHtml(pl.avatar)} ${escapeHtml(pl.display_name)} &middot; ${plTier.badge} ${pl.career_xp} XP
+                     </span>`;
+                   })
+                   .join("")}
+               </div>
+             </div>`
+          : ""
+      }
     </section>
 
-    <!-- SECTION 2: COMEDIAN POWER RANKINGS -->
+    <!-- Comedian Power Rankings -->
     <section style="margin-bottom:2.75rem;">
       <div class="show-shelf-head">
         <div>
@@ -546,13 +830,9 @@ function renderHallOfFame(root) {
       </div>
     </section>
 
-    <!-- SECTION 3: ALL 16 TOURNAMENTS & VERIFIED CHAMPIONS -->
+    <!-- All 16 Major Competitions -->
     <section style="margin-bottom:2.75rem;">
-      <div style="margin-bottom:1.1rem;">
-        <div class="mono" style="font-size:0.76rem; color:var(--gold); font-weight:800;">CHAMPIONSHIP ROLL OF HONOUR (2020–2026)</div>
-        <h2 class="bungee" style="margin:0.2rem 0 0; font-size:1.7rem;">Every Major KVizzing Competition &amp; Winner</h2>
-      </div>
-
+      <h2 class="bungee" style="margin:0 0 1rem; font-size:1.7rem;">Every Major KVizzing Competition &amp; Winner</h2>
       <div class="tournaments-grid">
         ${hof.tournaments
           .map(
@@ -576,14 +856,13 @@ function renderHallOfFame(root) {
       </div>
     </section>
 
-    <!-- SECTION 4: SEARCH ALL 759 HARVESTED CHANNEL TRANSCRIPTS -->
     ${
       state.backendMode === "sqlite-api"
         ? `<section class="cue-card">
              <span class="tape-strip" style="background:var(--cyan); color:var(--ink-dark);">FULL-TEXT TRANSCRIPT SEARCH (759 VIDEOS)</span>
-             <h2 class="bungee" style="margin:0 0 0.4rem; font-size:1.4rem;">Search Every Episode Spoken on KV's Channel</h2>
+             <h2 class="bungee" style="margin:0 0 0.5rem; font-size:1.4rem;">Search Every Episode Spoken on KV's Channel</h2>
              <form id="corpus-search-form" style="display:flex; gap:0.55rem; flex-wrap:wrap; margin-bottom:1.1rem;">
-               <input id="corpus-q-input" class="stage-input" style="flex:1; min-width:220px;" placeholder="Search transcripts (e.g. Wasseypur, Hogwarts, Tendulkar, Cassini, Sholay)..." value="${escapeHtml(state.corpusQuery)}" />
+               <input id="corpus-q-input" class="stage-input" style="flex:1; min-width:220px;" placeholder="Search transcripts (e.g. Wasseypur, Hogwarts, Tendulkar, Cassini)..." value="${escapeHtml(state.corpusQuery)}" />
                <button class="arcade-btn btn-coral" type="submit">&#128269; Search 759 Transcripts</button>
              </form>
              <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:0.8rem;">
@@ -622,23 +901,26 @@ function renderHallOfFame(root) {
 }
 
 // ============================================================================
-// LANDING STAGE, GREEN ROOM & LIVE SHOW VIEWS
+// VIEW 3: PLAY STUDIO (36 PACKS, 4 KV FORMATS, OVERRIDE, SHOT CLOCK & BANTER)
 // ============================================================================
 
 function renderLandingStage(root) {
   const urlCode = (new URLSearchParams(window.location.search).get("room") || "").toUpperCase().slice(0, 4);
   const codeChars = [0, 1, 2, 3].map((i) => urlCode[i] || "");
   const wCard = WARMUP_CARDS[state.warmupIdx % WARMUP_CARDS.length];
-  const visiblePacks = state.packs.filter(
-    (p) => state.formatFilter === "all" || p.format === state.formatFilter
-  );
+  const qFilter = state.packSearch.toLowerCase();
+  const visiblePacks = state.packs.filter((p) => {
+    const fmtOk = state.formatFilter === "all" || p.format === state.formatFilter;
+    const qOk = !qFilter || `${p.title} ${p.description} ${p.source_tag}`.toLowerCase().includes(qFilter);
+    return fmtOk && qOk;
+  });
 
   root.innerHTML = `
     <section class="marquee-banner">
-      <div class="kv-tagline">&#127897;&#65039; "Workable Hai! Work Out Karo!" &mdash; 759 Channel Transcripts Indexed!</div>
+      <div class="kv-tagline">&#127897;&#65039; "Workable Hai! Work Out Karo!" &mdash; ${state.packs.length} Playable Episode Packs from 759 Channel Transcripts!</div>
       <h1 class="marquee-h1">GRAB YOUR BUZZER.<br/>POUNCE ON YOUR FRIENDS.</h1>
       <p class="marquee-sub">
-        Play <strong>Buzzing w/ KVizzing (5&times;5 Grids)</strong>, <strong>Comedians Quarterfinal Pounce &amp; Bounce</strong>, and <strong>World Cup / KViz Show Transcript Packs</strong> live from your phones. Earn XP to rank up from Open-Mic to <strong>Rohan "Mojorojo" Tier</strong>!
+        Host <strong>5&times;5 Buzzing Grids</strong>, <strong>Comedians Pounce &amp; InfiBounce</strong>, <strong>4-Clue Connects</strong>, and <strong>Quick Buzzer Sprints</strong>&mdash;or drop your own clues in the <strong>KVizzers Adda</strong>!
       </p>
     </section>
 
@@ -648,15 +930,15 @@ function renderLandingStage(root) {
         <h2 class="bungee" style="font-size:1.45rem; margin:0 0 0.4rem;">Pick Your Panelist Seat</h2>
 
         <label style="font-size:0.78rem; font-weight:800; color:var(--ink-muted); display:block;">1. YOUR STAGE NAME &amp; COMIC AVATAR</label>
-        <div class="avatar-picker" id="avatar-picker">
+        <div class="avatar-picker">
           ${AVATARS.map(
             (av) => `<button type="button" class="avatar-chip ${PLAYER_AVATAR === av ? "selected" : ""}" data-av="${av}">${av}</button>`
           ).join("")}
         </div>
         <input id="player-stage-name" class="stage-input" placeholder="Your Name (e.g. Shakya / Urooj / Diya)" value="${escapeHtml(PLAYER_NAME)}" style="margin-bottom:1.1rem;" />
 
-        <label style="font-size:0.78rem; font-weight:800; color:var(--ink-muted); display:block;">2. GOT A 4-LETTER ROOM CODE FROM THE QUIZMASTER?</label>
-        <div class="code-boxes" id="code-boxes">
+        <label style="font-size:0.78rem; font-weight:800; color:var(--ink-muted); display:block;">2. GOT A 4-LETTER ROOM CODE?</label>
+        <div class="code-boxes">
           ${codeChars
             .map(
               (ch, idx) => `<input class="code-slot" data-slot="${idx}" maxlength="1" value="${escapeHtml(ch)}" placeholder="&bull;" aria-label="Room code character ${idx + 1}" />`
@@ -675,18 +957,16 @@ function renderLandingStage(root) {
             <span class="tape-strip" style="background:var(--gold); color:var(--ink-dark); margin:0;">&#9889; LIVE SOUNDCHECK (+5 XP)</span>
             <button id="next-warmup-btn" class="arcade-btn" type="button" style="padding:0.3rem 0.7rem; font-size:0.78rem;">Shuffle Cue-Card &#8635;</button>
           </div>
-
           <div class="warmup-q-box">
             <div class="mono" style="font-size:0.72rem; font-weight:800; color:var(--coral); margin-bottom:0.35rem;">${escapeHtml(wCard.tag)}</div>
             <p style="margin:0; font-size:0.98rem; font-weight:700; line-height:1.5;">${escapeHtml(wCard.clue)}</p>
             ${state.warmupHint ? `<div style="margin-top:0.6rem; padding-top:0.5rem; border-top:2px dashed #E2D9C5; font-size:0.84rem; color:#9A3412; font-weight:700;">&#128483;&#65039; KV Nudge: "${escapeHtml(wCard.hint)}"</div>` : ""}
           </div>
         </div>
-
         ${
           state.warmupSolved
             ? `<div style="background:var(--lime); color:var(--ink-dark); border:3px solid var(--ink-dark); border-radius:14px; padding:0.9rem; text-align:center; font-weight:800;">
-                 &#127881; +5 CAREER XP! Answer: ${escapeHtml(wCard.answer)} — Pick an episode below to host!
+                 &#127881; +5 CAREER XP! Answer: ${escapeHtml(wCard.answer)}
                </div>`
             : `<form id="warmup-form" style="display:flex; gap:0.5rem; flex-wrap:wrap;">
                  <input id="warmup-ans" class="stage-input" style="flex:1; min-width:160px;" placeholder="Crack this funda right here..." />
@@ -701,13 +981,17 @@ function renderLandingStage(root) {
       <div class="show-shelf-head">
         <div>
           <div class="mono" style="font-size:0.76rem; color:var(--gold); font-weight:800;">CHOOSE AN EPISODE TAPE TO HOST</div>
-          <h2 class="bungee" style="margin:0.2rem 0 0; font-size:1.7rem;">Studio Episode Vault (${state.packs.length})</h2>
+          <h2 class="bungee" style="margin:0.2rem 0 0; font-size:1.7rem;">Studio Episode Vault (${visiblePacks.length})</h2>
         </div>
-        <div class="show-tabs">
-          <button class="show-tab ${state.formatFilter === "all" ? "active" : ""}" data-fmt="all" type="button">All Shows (${state.packs.length})</button>
-          <button class="show-tab ${state.formatFilter === "buzz_grid" ? "active" : ""}" data-fmt="buzz_grid" type="button">&#9889; Buzzing 5&times;5</button>
-          <button class="show-tab ${state.formatFilter === "pounce_bounce" ? "active" : ""}" data-fmt="pounce_bounce" type="button">&#127897;&#65039; Pounce &amp; Bounce</button>
-          <button class="show-tab ${state.formatFilter === "progressive_connect" ? "active" : ""}" data-fmt="progressive_connect" type="button">&#129513; 4-Clue Connect</button>
+        <div style="display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center;">
+          <input id="pack-search-input" class="stage-input" style="width:220px; padding:0.45rem 0.8rem; font-size:0.86rem;" placeholder="Filter World Cup, IPL, Movies..." value="${escapeHtml(state.packSearch)}" />
+          <div class="show-tabs">
+            <button class="show-tab ${state.formatFilter === "all" ? "active" : ""}" data-fmt="all" type="button">All (${state.packs.length})</button>
+            <button class="show-tab ${state.formatFilter === "buzz_grid" ? "active" : ""}" data-fmt="buzz_grid" type="button">&#9889; 5&times;5 Grid</button>
+            <button class="show-tab ${state.formatFilter === "pounce_bounce" ? "active" : ""}" data-fmt="pounce_bounce" type="button">&#127897;&#65039; Pounce/Bounce</button>
+            <button class="show-tab ${state.formatFilter === "rapid_buzzer" ? "active" : ""}" data-fmt="rapid_buzzer" type="button">&#128293; Quick Buzzer</button>
+            <button class="show-tab ${state.formatFilter === "progressive_connect" ? "active" : ""}" data-fmt="progressive_connect" type="button">&#129513; Connect</button>
+          </div>
         </div>
       </div>
 
@@ -757,6 +1041,17 @@ function renderLandingStage(root) {
     joinRoomByCode(code, name);
   });
 
+  document.getElementById("pack-search-input")?.addEventListener("input", (e) => {
+    state.packSearch = e.target.value;
+    const pos = e.target.selectionStart;
+    render();
+    const nextInp = document.getElementById("pack-search-input");
+    if (nextInp) {
+      nextInp.focus();
+      nextInp.setSelectionRange(pos, pos);
+    }
+  });
+
   document.getElementById("warmup-hint-btn")?.addEventListener("click", () => {
     state.warmupHint = true;
     sfx.reveal();
@@ -777,6 +1072,7 @@ function renderLandingStage(root) {
       const { newlyUnlocked } = recordCareerEvent({ pointsDelta: 5 });
       syncCareerRankPill();
       showBadgeUnlockToast(newlyUnlocked);
+      syncCareerToBackend();
       sfx.correct();
       burstConfetti();
       render();
@@ -800,21 +1096,13 @@ function renderLandingStage(root) {
 function renderEpisodePoster(p) {
   let diagramHtml = "";
   if (p.format === "buzz_grid") {
-    diagramHtml = `
-      <div class="format-mini-diagram">
-        <div class="mini-5x5">${"<span></span>".repeat(25)}</div>
-        <span>5 Categories &times; 10..50 pts &middot; Wrong Buzz = -50%</span>
-      </div>`;
+    diagramHtml = `<div class="format-mini-diagram"><div class="mini-5x5">${"<span></span>".repeat(25)}</div><span>5&times;5 Buzzer Grid &middot; -50% Wrong Buzz</span></div>`;
   } else if (p.format === "pounce_bounce") {
-    diagramHtml = `
-      <div class="format-mini-diagram">
-        <span>&#128062; Secret Pounce (+10 / -5) &rarr; &#8618;&#65039; Clockwise Bounce (+10 / 0)</span>
-      </div>`;
+    diagramHtml = `<div class="format-mini-diagram"><span>&#128062; Pounce (+10/-5) &rarr; &#8618;&#65039; Bounce / InfiBounce (+10..+13)</span></div>`;
+  } else if (p.format === "rapid_buzzer") {
+    diagramHtml = `<div class="format-mini-diagram"><span>&#9889; Open Buzzer Sprint (+10 / -5 &middot; 25s Shot Clock)</span></div>`;
   } else {
-    diagramHtml = `
-      <div class="format-mini-diagram">
-        <span>&#129692; Clue 1 (+40) &rarr; Clue 2 (+30) &rarr; Clue 3 (+20) &rarr; Clue 4 (+10)</span>
-      </div>`;
+    diagramHtml = `<div class="format-mini-diagram"><span>&#129692; Clue 1 (+40) &rarr; Clue 2 (+30) &rarr; Clue 3 (+20) &rarr; Clue 4 (+10)</span></div>`;
   }
 
   return `
@@ -826,18 +1114,46 @@ function renderEpisodePoster(p) {
         </span>
       </div>
       <div class="poster-body">
-        <h3 class="fredoka" style="margin:0; font-size:1.3rem; line-height:1.22;">${escapeHtml(p.title)}</h3>
-        <p style="margin:0; font-size:0.9rem; color:var(--ink-muted); flex:1;">${escapeHtml(p.description)}</p>
+        <h3 class="fredoka" style="margin:0; font-size:1.25rem; line-height:1.22;">${escapeHtml(p.title)}</h3>
+        <p style="margin:0; font-size:0.88rem; color:var(--ink-muted); flex:1;">${escapeHtml(p.description)}</p>
         ${diagramHtml}
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; padding-top:0.4rem;">
-          <span class="mono" style="font-size:0.73rem; color:var(--ink-muted);">${escapeHtml(p.source_tag)}</span>
-          <button class="arcade-btn btn-coral" data-host-pack="${escapeHtml(p.id)}" type="button">
-            &#127916; Host Episode &rarr;
-          </button>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; padding-top:0.35rem;">
+          <span class="mono" style="font-size:0.72rem; color:var(--ink-muted);">${escapeHtml(p.source_tag)}</span>
+          <button class="arcade-btn btn-coral" data-host-pack="${escapeHtml(p.id)}" type="button">&#127916; Host Episode &rarr;</button>
         </div>
       </div>
     </article>
   `;
+}
+
+function renderBanterRail(room) {
+  const msgs = room.chat || [];
+  return `
+    <div class="banter-rail">
+      <div class="mono" style="font-size:0.72rem; color:var(--gold); font-weight:800; margin-bottom:0.45rem;">&#128172; STUDIO PANEL BANTER</div>
+      <div class="banter-log">
+        ${msgs.map((m) => `<div><strong style="color:var(--gold);">${escapeHtml(m.sender)}:</strong> ${escapeHtml(m.text)}</div>`).join("")}
+      </div>
+      <div style="display:flex; gap:0.35rem; flex-wrap:wrap; margin-bottom:0.55rem;">
+        ${QUICK_STICKERS.map((st) => `<button class="arcade-btn" data-sticker="${escapeHtml(st)}" type="button" style="padding:0.22rem 0.55rem; font-size:0.74rem;">${escapeHtml(st)}</button>`).join("")}
+      </div>
+      <form id="chat-form" style="display:flex; gap:0.45rem;">
+        <input id="chat-input" class="stage-input" style="flex:1; padding:0.42rem 0.7rem; font-size:0.85rem;" placeholder="Drop banter to the room..." />
+        <button class="arcade-btn btn-gold" type="submit" style="padding:0.42rem 0.85rem;">Send</button>
+      </form>
+    </div>
+  `;
+}
+
+function bindBanterEvents() {
+  document.querySelectorAll("[data-sticker]").forEach((btn) => {
+    btn.addEventListener("click", () => sendAction("chat", { text: btn.dataset.sticker }));
+  });
+  document.getElementById("chat-form")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const inp = document.getElementById("chat-input");
+    if (inp.value.trim()) sendAction("chat", { text: inp.value.trim() });
+  });
 }
 
 function renderGreenRoom(root, room) {
@@ -846,55 +1162,58 @@ function renderGreenRoom(root, room) {
   const inviteUrl = `${window.location.origin}${window.location.pathname}?room=${room.code}`;
 
   root.innerHTML = `
-    <div class="cue-card" style="max-width:720px; margin:0 auto;">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.8rem;">
-        <span class="tape-strip" style="margin:0;">&#127916; GREEN ROOM LOBBY &middot; ${formatName(room.format)}</span>
-        <span class="mono" style="font-size:0.78rem; font-weight:800; color:var(--ink-muted);">Rule #1: No Googling! &#128064;</span>
-      </div>
-
-      <h1 class="fredoka" style="margin:0 0 0.9rem; font-size:1.75rem;">${escapeHtml(room.packTitle)}</h1>
-
-      <div style="background:var(--stage-deep); color:var(--gold); border:3px solid var(--ink-dark); border-radius:16px; padding:1.1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem;">
-        <div>
-          <div class="mono" style="font-size:0.72rem; color:#D8B4FE;">SHARE THIS 4-LETTER CODE ON WHATSAPP / ZOOM</div>
-          <div class="bungee" style="font-size:2.4rem; letter-spacing:0.14em; line-height:1.1;">${room.code}</div>
+    <div style="max-width:740px; margin:0 auto;">
+      <div class="cue-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.8rem;">
+          <span class="tape-strip" style="margin:0;">&#127916; GREEN ROOM LOBBY &middot; ${formatName(room.format)}</span>
+          <span class="mono" style="font-size:0.76rem; font-weight:800; color:#057A55;">&#128226; Listed in KVizzers Adda Open Lobbies!</span>
         </div>
-        <button id="copy-invite-btn" class="arcade-btn btn-gold" type="button">&#128279; Copy Invite Link</button>
-      </div>
 
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
-        <strong class="bungee" style="font-size:0.9rem;">Panelists on the Couch (${room.players.length}/8)</strong>
+        <h1 class="fredoka" style="margin:0 0 0.9rem; font-size:1.75rem;">${escapeHtml(room.packTitle)}</h1>
+
+        <div style="background:var(--stage-deep); color:var(--gold); border:3px solid var(--ink-dark); border-radius:16px; padding:1.1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem;">
+          <div>
+            <div class="mono" style="font-size:0.72rem; color:#D8B4FE;">SHARE 4-LETTER CODE OR WAIT FOR ADDA PLAYERS</div>
+            <div class="bungee" style="font-size:2.4rem; letter-spacing:0.14em; line-height:1.1;">${room.code}</div>
+          </div>
+          <button id="copy-invite-btn" class="arcade-btn btn-gold" type="button">&#128279; Copy Invite Link</button>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
+          <strong class="bungee" style="font-size:0.9rem;">Panelists on the Couch (${room.players.length}/8)</strong>
+          ${
+            isHost
+              ? `<div style="display:flex; gap:0.4rem;">
+                   <input id="couch-friend-input" class="stage-input" style="width:195px; padding:0.42rem 0.7rem; font-size:0.84rem;" placeholder="+ Add Zoom/Couch friend" />
+                   <button id="add-couch-btn" class="arcade-btn btn-cyan" type="button" style="padding:0.42rem 0.75rem;">Add</button>
+                 </div>`
+              : ""
+          }
+        </div>
+
+        <div class="comedian-desk" style="margin-bottom:1.4rem;">
+          ${room.players
+            .map(
+              (p) => `
+            <div class="contestant-podium" style="background:var(--cue-warm);">
+              <strong>${escapeHtml(p.name)} ${p.isHost ? "👑" : ""}</strong>
+              <span class="mono" style="font-size:0.74rem; color:#057A55; font-weight:800;">MIC ON</span>
+            </div>`
+            )
+            .join("")}
+        </div>
+
         ${
           isHost
-            ? `<div style="display:flex; gap:0.4rem;">
-                 <input id="couch-friend-input" class="stage-input" style="width:195px; padding:0.42rem 0.7rem; font-size:0.84rem;" placeholder="+ Add Zoom/Couch friend" />
-                 <button id="add-couch-btn" class="arcade-btn btn-cyan" type="button" style="padding:0.42rem 0.75rem;">Add</button>
+            ? `<button id="start-match-btn" class="arcade-btn btn-lime" type="button" style="width:100%; padding:0.95rem; font-size:1.15rem;">
+                 &#127916; ROLL CAMERAS &amp; START QUIZ! &rarr;
+               </button>`
+            : `<div class="mono" style="text-align:center; padding:0.8rem; background:var(--cue-warm); border-radius:12px; font-weight:800;">
+                 Waiting for Quizmaster to roll Episode 1...
                </div>`
-            : ""
         }
       </div>
-
-      <div class="comedian-desk" style="margin-bottom:1.4rem;">
-        ${room.players
-          .map(
-            (p) => `
-          <div class="contestant-podium" style="background:var(--cue-warm);">
-            <strong>${escapeHtml(p.name)} ${p.isHost ? "👑" : ""}</strong>
-            <span class="mono" style="font-size:0.74rem; color:#057A55; font-weight:800;">MIC ON</span>
-          </div>`
-          )
-          .join("")}
-      </div>
-
-      ${
-        isHost
-          ? `<button id="start-match-btn" class="arcade-btn btn-lime" type="button" style="width:100%; padding:0.95rem; font-size:1.15rem;">
-               &#127916; ROLL CAMERAS &amp; START QUIZ! &rarr;
-             </button>`
-          : `<div class="mono" style="text-align:center; padding:0.8rem; background:var(--cue-warm); border-radius:12px; font-weight:800;">
-               Waiting for Quizmaster to roll Episode 1...
-             </div>`
-      }
+      ${renderBanterRail(room)}
     </div>
   `;
 
@@ -909,6 +1228,32 @@ function renderGreenRoom(root, room) {
     if (inp.value.trim()) sendAction("add_couch_player", { name: `🎙️ ${inp.value.trim()}` });
   });
   document.getElementById("start-match-btn")?.addEventListener("click", () => sendAction("start_game"));
+  bindBanterEvents();
+}
+
+function renderHostOverrideBanner(room, isHost) {
+  const disp = room.board?.lastDisputed;
+  if (!isHost || !disp) return "";
+  return `
+    <div style="background:var(--gold); color:var(--ink-dark); border:3px solid var(--ink-dark); border-radius:14px; padding:0.75rem 1rem; margin-bottom:1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem;">
+      <span style="font-weight:800; font-size:0.88rem;">
+        &#129300; ${escapeHtml(disp.playerName)} answered <em>"${escapeHtml(disp.typedAnswer)}"</em> &mdash; close enough?
+      </span>
+      <button id="host-override-btn" class="arcade-btn btn-lime" type="button" style="padding:0.4rem 0.85rem; font-size:0.84rem;">
+        &#128077; KV: "I'll Give It To You!" (+${disp.awardPoints} pts)
+      </button>
+    </div>
+  `;
+}
+
+function renderShotClock(board) {
+  if (!board?.shotClockDeadline || board.phase === "resolved") return "";
+  return `
+    <div style="display:flex; align-items:center; gap:0.6rem; margin-bottom:0.75rem;">
+      <div class="shot-clock-track" style="flex:1; margin:0;"><div id="shot-clock-fill" class="shot-clock-fill" style="width:100%;"></div></div>
+      <span id="shot-clock-sec" class="mono" style="font-size:0.78rem; font-weight:800; color:var(--coral);">25s</span>
+    </div>
+  `;
 }
 
 function renderLiveShow(root, room) {
@@ -968,28 +1313,27 @@ function renderLiveShow(root, room) {
             .join("")}
         </div>
         <p style="font-weight:700; color:var(--ink-muted); margin-bottom:1.1rem;">
-          Your Current KVizzing Rank: <strong>${tier.badge} ${escapeHtml(tier.rankTitle)} (${profile.careerPoints} XP)</strong>
+          Your KVizzing Rank: <strong>${tier.badge} ${escapeHtml(tier.rankTitle)} (${profile.careerPoints} XP)</strong>
         </p>
         <div style="display:flex; justify-content:center; gap:0.65rem; flex-wrap:wrap;">
           <button id="back-lobby-btn" class="arcade-btn btn-coral" type="button">&#127916; Pick Another Episode</button>
-          <button id="view-badges-btn" class="arcade-btn btn-gold" type="button">&#127942; View My Comedian Rank &amp; Badges</button>
+          <button id="view-badges-btn" class="arcade-btn btn-gold" type="button">&#127942; View Leaderboard &amp; Badges</button>
         </div>
       </div>
     `;
     document.getElementById("back-lobby-btn")?.addEventListener("click", exitRoom);
-    document.getElementById("view-badges-btn")?.addEventListener("click", () => {
-      state.view = "hof";
-      render();
-    });
+    document.getElementById("view-badges-btn")?.addEventListener("click", () => switchView("hof"));
     return;
   }
 
+  const overrideHtml = renderHostOverrideBanner(room, isHost);
   let stageHtml = "";
   if (room.format === "buzz_grid") stageHtml = renderBuzzGridStage(room, isHost);
   else if (room.format === "pounce_bounce") stageHtml = renderPounceStage(room, isHost);
+  else if (room.format === "rapid_buzzer") stageHtml = renderRapidBuzzerStage(room, isHost);
   else stageHtml = renderConnectStage(room, isHost);
 
-  root.innerHTML = deskHtml + stageHtml;
+  root.innerHTML = deskHtml + overrideHtml + stageHtml + renderBanterRail(room);
 
   if (hasCouchPlayers) {
     root.querySelectorAll("[data-act-as]").forEach((tile) => {
@@ -1001,6 +1345,7 @@ function renderLiveShow(root, room) {
   }
 
   bindStageActions();
+  bindBanterEvents();
 }
 
 function renderBuzzGridStage(room, isHost) {
@@ -1015,6 +1360,7 @@ function renderBuzzGridStage(room, isHost) {
 
     activeCue = `
       <div class="cue-card" style="margin-bottom:1.4rem;">
+        ${renderShotClock(b)}
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
           <span class="tape-strip" style="margin:0;">${escapeHtml(b.activeCell.categoryTitle)} &middot; +${b.activeCell.points} / -${penalty} PTS</span>
           ${isHost ? `<button id="skip-q-btn" class="arcade-btn" type="button" style="font-size:0.8rem;">Pass &amp; Reveal Answer</button>` : ""}
@@ -1056,25 +1402,13 @@ function renderBuzzGridStage(room, isHost) {
   const cells = b.cells
     .flat()
     .map((cell) => {
-      if (cell.status === "solved") {
-        return `<button class="tv-tile solved" disabled>&#10003; ${escapeHtml(cell.winnerName || "")}</button>`;
-      }
-      if (cell.status === "skipped") {
-        return `<button class="tv-tile skipped" disabled>&mdash;</button>`;
-      }
+      if (cell.status === "solved") return `<button class="tv-tile solved" disabled>&#10003; ${escapeHtml(cell.winnerName || "")}</button>`;
+      if (cell.status === "skipped") return `<button class="tv-tile skipped" disabled>&mdash;</button>`;
       return `<button class="tv-tile" data-cell="${cell.row},${cell.col}" ${b.activeCell ? "disabled" : ""}>${cell.points}</button>`;
     })
     .join("");
 
-  return `
-    ${activeCue}
-    <div class="tv-wall-scroll">
-      <div class="tv-wall">
-        ${headers}
-        ${cells}
-      </div>
-    </div>
-  `;
+  return `${activeCue}<div class="tv-wall-scroll"><div class="tv-wall">${headers}${cells}</div></div>`;
 }
 
 function renderPounceStage(room, isHost) {
@@ -1083,6 +1417,7 @@ function renderPounceStage(room, isHost) {
   const directPlayer = room.players.find((p) => p.id === b.directPlayerId);
   const turnPlayer = room.players[b.bounceTurnIdx % room.players.length];
   const myPounce = b.pounces?.[actorId];
+  const activeBouncePts = 10 + (b.infibounce ? b.passBonus || 0 : 0);
 
   const pounceEnvelopes = room.players
     .filter((p) => p.id !== b.directPlayerId)
@@ -1098,13 +1433,13 @@ function renderPounceStage(room, isHost) {
     if (actorId === b.directPlayerId) {
       controls = `
         <div style="background:var(--cue-warm); border:2.5px solid var(--ink-dark); border-radius:14px; padding:1rem;">
-          <strong>&#127919; Direct Question is yours (${escapeHtml(directPlayer?.name)})!</strong> Hold tight while the rest of the panel decides whether to Pounce (+10 / -5)...
+          <strong>&#127919; Direct Question is yours (${escapeHtml(directPlayer?.name)})!</strong> Hold tight while the panel decides whether to Pounce (+10 / -5)...
           ${isHost ? `<div style="margin-top:0.75rem;"><button id="close-pounce-btn" class="arcade-btn btn-coral" type="button">Pounce Band! Go Direct &rarr;</button></div>` : ""}
         </div>`;
     } else if (myPounce) {
       controls = `
         <div style="background:var(--cue-warm); border:2px solid var(--ink-dark); border-radius:12px; padding:0.85rem; font-weight:700;">
-          ${myPounce.passed ? "You passed on Pounce — get ready in case it bounces!" : `✉️ Your secret Pounce ("${escapeHtml(myPounce.answer)}") is sealed!`}
+          ${myPounce.passed ? "You passed on Pounce!" : `✉️ Secret Pounce ("${escapeHtml(myPounce.answer)}") sealed!`}
           ${isHost ? `<div style="margin-top:0.65rem;"><button id="close-pounce-btn" class="arcade-btn" type="button">Close Pounce Window</button></div>` : ""}
         </div>`;
     } else {
@@ -1119,7 +1454,7 @@ function renderPounceStage(room, isHost) {
     if (turnPlayer?.id === actorId) {
       controls = `
         <div style="margin-bottom:0.65rem; font-weight:800; color:var(--coral);">
-          &#8618;&#65039; ON THE MIC (${turnPlayer.id === b.directPlayerId ? "DIRECT" : "CLOCKWISE BOUNCE"} &middot; +10 PTS, ZERO NEGATIVES!): ${escapeHtml(turnPlayer.name)}
+          &#8618;&#65039; ON THE MIC (${turnPlayer.id === b.directPlayerId ? "DIRECT" : "BOUNCE"} &middot; +${activeBouncePts} PTS, ZERO NEGATIVES!): ${escapeHtml(turnPlayer.name)}
         </div>
         <form id="bounce-form" style="display:flex; gap:0.55rem; flex-wrap:wrap;">
           <input id="bounce-input" class="stage-input" style="flex:1; min-width:210px;" placeholder="Work it out! Zero negatives on bounce..." autofocus />
@@ -1127,7 +1462,7 @@ function renderPounceStage(room, isHost) {
           <button id="pass-bounce-btn" class="arcade-btn" type="button">Pass Clockwise &#8618;</button>
         </form>`;
     } else {
-      controls = `<div style="padding:0.85rem; background:var(--cue-warm); border-radius:12px; font-weight:800;">&#127908; Spotlight is on ${escapeHtml(turnPlayer?.name)} (${turnPlayer?.id === b.directPlayerId ? "Direct" : "Bounce"})...</div>`;
+      controls = `<div style="padding:0.85rem; background:var(--cue-warm); border-radius:12px; font-weight:800;">&#127908; Spotlight is on ${escapeHtml(turnPlayer?.name)} (+${activeBouncePts} pts)...</div>`;
     }
   } else {
     controls = `
@@ -1145,31 +1480,62 @@ function renderPounceStage(room, isHost) {
 
   return `
     <div class="cue-card">
+      ${renderShotClock(b)}
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
         <span class="tape-strip" style="background:#FF6B9D; color:var(--ink-dark); margin:0;">
-          QUESTION ${b.qIndex + 1} OF ${b.totalQuestions} &middot; DIRECT: ${escapeHtml(directPlayer?.name || "")}
+          Q ${b.qIndex + 1}/${b.totalQuestions} &middot; ${b.infibounce ? `INFIBOUNCE (+${activeBouncePts} PTS)` : `DIRECT: ${escapeHtml(directPlayer?.name || "")}`}
         </span>
-        ${
-          isHost && b.fundaHint && !b.hintShown && b.phase !== "resolved"
-            ? `<button id="show-hint-btn" class="arcade-btn btn-gold" type="button" style="font-size:0.82rem;">&#128483;&#65039; KV, Hint De Do! ("Workable hai!")</button>`
-            : ""
-        }
+        ${isHost && b.fundaHint && !b.hintShown && b.phase !== "resolved" ? `<button id="show-hint-btn" class="arcade-btn btn-gold" type="button" style="font-size:0.82rem;">&#128483;&#65039; KV, Hint De Do!</button>` : ""}
       </div>
-
-      <p class="fredoka" style="font-size:clamp(1.12rem, 2.2vw, 1.38rem); font-weight:600; line-height:1.55; margin:0.95rem 0;">
-        ${escapeHtml(b.clue)}
-      </p>
-
-      ${
-        b.hintShown && b.fundaHint
-          ? `<div style="background:var(--cue-warm); border:2px dashed var(--gold-dark); border-radius:11px; padding:0.65rem 0.9rem; margin-bottom:0.95rem; font-weight:700; color:#9A3412;">
-               &#128483;&#65039; KV's Nudge: "${escapeHtml(b.fundaHint)}"
-             </div>`
-          : ""
-      }
-
+      <p class="fredoka" style="font-size:clamp(1.12rem, 2.2vw, 1.38rem); font-weight:600; line-height:1.55; margin:0.95rem 0;">${escapeHtml(b.clue)}</p>
+      ${b.hintShown && b.fundaHint ? `<div style="background:var(--cue-warm); border:2px dashed var(--gold-dark); border-radius:11px; padding:0.65rem 0.9rem; margin-bottom:0.95rem; font-weight:700; color:#9A3412;">&#128483;&#65039; Source / Nudge: ${escapeHtml(b.fundaHint)}</div>` : ""}
       ${pounceEnvelopes ? `<div class="pounce-slips-row">${pounceEnvelopes}</div>` : ""}
       ${controls}
+    </div>
+  `;
+}
+
+function renderRapidBuzzerStage(room, isHost) {
+  const b = room.board;
+  const actorId = isHost ? state.actingPlayerId : PLAYER_ID;
+  const buzzerPlayer = room.players.find((p) => p.id === b.buzzerPlayerId);
+  const alreadyTried = b.attemptedIds.includes(actorId);
+
+  return `
+    <div class="cue-card">
+      ${renderShotClock(b)}
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+        <span class="tape-strip" style="background:var(--lime); color:var(--ink-dark); margin:0;">
+          RAPID BUZZER ${b.qIndex + 1}/${b.totalQuestions} &middot; +${b.points} / -${b.wrongPenalty} PTS
+        </span>
+        ${isHost && b.phase === "active" ? `<button id="skip-q-btn" class="arcade-btn" type="button" style="font-size:0.8rem;">Reveal Answer</button>` : ""}
+      </div>
+
+      <p class="fredoka" style="font-size:clamp(1.15rem, 2.3vw, 1.42rem); font-weight:600; margin:0.95rem 0 1.2rem;">${escapeHtml(b.clue)}</p>
+
+      ${
+        b.phase === "resolved"
+          ? `<div style="background:var(--lime); border:3px solid var(--ink-dark); border-radius:15px; padding:1.1rem; margin-bottom:1rem;">
+               <div class="bungee" style="font-size:1.45rem;">ANSWER: ${escapeHtml(b.revealedAnswer)}</div>
+             </div>
+             <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+               ${isHost ? `<button id="next-q-btn" class="arcade-btn btn-gold" type="button">Next Rapid Buzzer &rarr;</button>` : ""}
+               ${b.videoUrl ? `<a href="${escapeHtml(b.videoUrl)}" target="_blank" rel="noopener" class="arcade-btn" style="text-decoration:none;">&#9654; Watch on KV's YouTube &nearr;</a>` : ""}
+             </div>`
+          : !b.buzzerPlayerId
+          ? `<button id="buzz-btn" class="dome-buzzer" type="button" ${alreadyTried ? "disabled" : ""}>
+               <span>${alreadyTried ? "LOCKED" : "BUZZ!"}</span>
+               <span style="font-size:0.76rem; font-family:'Space Grotesk',sans-serif;">${alreadyTried ? "Wait for steal" : "[Spacebar]"}</span>
+             </button>`
+          : b.buzzerPlayerId === actorId
+          ? `<form id="answer-form" style="display:flex; gap:0.55rem; flex-wrap:wrap;">
+               <input id="answer-input" class="stage-input" style="flex:1; min-width:200px;" placeholder="Type rapid answer..." autofocus />
+               <button class="arcade-btn btn-lime" type="submit">Lock Answer &rarr;</button>
+             </form>`
+          : `<div style="background:var(--gold); border:2.5px solid var(--ink-dark); border-radius:12px; padding:0.85rem; text-align:center; font-weight:800;">
+               &#9889; ${escapeHtml(buzzerPlayer?.name)} hit the Quick Buzzer!
+             </div>`
+      }
     </div>
   `;
 }
@@ -1182,6 +1548,7 @@ function renderConnectStage(room, isHost) {
 
   return `
     <div class="cue-card">
+      ${renderShotClock(b)}
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.95rem;">
         <span class="tape-strip" style="background:var(--cyan); color:var(--ink-dark); margin:0;">
           CONNECT ROUND ${b.roundIdx + 1}/${b.totalRounds} &middot; CURRENT VALUE: +${b.currentPoints} PTS
@@ -1228,6 +1595,7 @@ function bindStageActions() {
     });
   });
 
+  document.getElementById("host-override-btn")?.addEventListener("click", () => sendAction("host_override"));
   document.getElementById("buzz-btn")?.addEventListener("click", () => sendAction("buzz"));
   document.getElementById("skip-q-btn")?.addEventListener("click", () => sendAction("skip_question"));
   document.getElementById("reveal-clue-btn")?.addEventListener("click", () => sendAction("reveal_clue"));
@@ -1278,16 +1646,17 @@ const TEMPLATES = {
     difficulty: "medium",
     thumbnail: "🎙️",
     description: "Workable lateral KV-style questions with +10/-5 Pounce.",
-    source_tag: "Custom Pack",
+    source_tag: "Community QM",
     question_count: 2,
     payload: {
       pouncePoints: 10,
       pouncePenalty: -5,
       directPoints: 10,
+      infibounce: true,
       questions: [
         {
           clue: "In 1969, India's first rocket nose-cone in Thumba was carried to the launchpad on what two-wheeled vehicle?",
-          fundaHint: "Iconic Henri Cartier-Bresson / ISRO archival photograph",
+          fundaHint: "Iconic ISRO archival photograph",
           answer: "Bicycle",
           aliases: ["Cycle"],
         },
@@ -1300,6 +1669,24 @@ const TEMPLATES = {
       ],
     },
   },
+  rapid_buzzer: {
+    id: "custom-rapid-sprint",
+    title: "Custom Quick Buzzer Sprint",
+    format: "rapid_buzzer",
+    difficulty: "medium",
+    thumbnail: "🔥",
+    description: "Fastest-finger open buzzer round (+10 / -5, 25s shot clock).",
+    source_tag: "Community QM",
+    question_count: 2,
+    payload: {
+      points: 10,
+      wrongPenalty: 5,
+      questions: [
+        { clue: "Which Indian city is nicknamed the City of Joy?", answer: "Kolkata", aliases: ["Calcutta"] },
+        { clue: "Who directed the 2001 Bollywood classic Dil Chahta Hai?", answer: "Farhan Akhtar", aliases: [] },
+      ],
+    },
+  },
   progressive_connect: {
     id: "custom-connect-pack",
     title: "Custom 4-Clue Connect Round",
@@ -1307,7 +1694,7 @@ const TEMPLATES = {
     difficulty: "medium",
     thumbnail: "🧩",
     description: "4 progressive clues (+40 -> +30 -> +20 -> +10).",
-    source_tag: "Custom Pack",
+    source_tag: "Community QM",
     question_count: 1,
     payload: {
       pointsLadder: [40, 30, 20, 10],
@@ -1335,7 +1722,7 @@ const TEMPLATES = {
     difficulty: "easy",
     thumbnail: "⚡",
     description: "Custom 5x5 buzzer board.",
-    source_tag: "Custom Pack",
+    source_tag: "Community QM",
     question_count: 25,
     payload: {
       negativeRatio: 0.5,
@@ -1366,14 +1753,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   document.getElementById("nav-home-btn").addEventListener("click", exitRoom);
-  document.getElementById("nav-hof-btn").addEventListener("click", () => {
-    state.view = state.view === "hof" ? "play" : "hof";
-    render();
-  });
-  document.getElementById("career-rank-pill").addEventListener("click", () => {
-    state.view = "hof";
-    render();
-  });
+  document.getElementById("nav-play-btn").addEventListener("click", () => switchView("play"));
+  document.getElementById("nav-adda-btn").addEventListener("click", () => switchView("adda"));
+  document.getElementById("nav-hof-btn").addEventListener("click", () => switchView("hof"));
+  document.getElementById("career-rank-pill").addEventListener("click", () => switchView("hof"));
 
   const soundBtn = document.getElementById("sound-toggle-btn");
   soundBtn.addEventListener("click", () => {

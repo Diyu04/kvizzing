@@ -1,7 +1,7 @@
 [
   {
     "id": "buzz-kv-vol1",
-    "title": "Buzzing w/ KVizzing · Vol. 1 (Wordplay, Flags & India)",
+    "title": "Buzzing w/ KVizzing · Grid Vol. 1 (Wordplay, Flags & India)",
     "format": "buzz_grid",
     "difficulty": "medium",
     "thumbnail": "⚡",
@@ -201,7 +201,7 @@
   },
   {
     "id": "buzz-kv-vol2",
-    "title": "Buzzing w/ KVizzing · Vol. 2 (Cinema, Sports & World)",
+    "title": "Buzzing w/ KVizzing · Grid Vol. 2 (Cinema, Sports & World)",
     "format": "buzz_grid",
     "difficulty": "hard",
     "thumbnail": "🎬",
@@ -400,103 +400,103 @@
     }
   },
   {
-    "id": "buzz-channel-harvest-1",
-    "title": "Buzzing w/ KVizzing · YouTube Channel Vault (Ep. 1–28)",
+    "id": "buzz-youtube-vault-1",
+    "title": "Buzzing w/ KVizzing · YouTube Transcript Grid #1",
     "format": "buzz_grid",
     "difficulty": "medium",
     "thumbnail": "📺",
-    "description": "25 real buzzer clues mined directly from @KumarVarunOfficial's Buzzing with KVizzing YouTube transcripts (with timestamp links!).",
-    "source_tag": "Harvested from YouTube",
+    "description": "25 real buzzer clues harvested from Buzzing with KVizzing episodes on YouTube (with exact video timestamp links!).",
+    "source_tag": "YouTube Transcripts",
     "question_count": 25,
     "payload": {
       "categories": [
         {
-          "title": "Ep. 25-28 Highlights",
-          "description": "Extracted from @KumarVarunOfficial Buzzing transcripts",
+          "title": "Buzzing Vault #1",
+          "description": "Harvested from @KumarVarunOfficial Buzzing transcripts",
           "specialRule": null,
           "questions": [
             {
               "points": 10,
               "clue": "I have a vague memory of basically it is something that kind of glows to make like that's your signal. I don't remember what it is exactly. And if I'm not mistaken, Neville I think used it in the battle when when was rushing and he was one side and I think he used it then I'm not sure but like aur uska bhai bhi use karta tha kya?",
-              "answer": "Hmm. Uh your memory",
+              "answer": "Your Memory",
               "aliases": [],
               "videoUrl": "https://youtu.be/n0KtbIZhLD8?t=1203"
             },
             {
               "points": 20,
-              "clue": "Is something that kind of glows to make like that's your signal. I don't remember what it is exactly. And if I'm not mistaken, Neville I think used it in the battle when when was rushing and he was one side and I think he used it then I'm not sure but like aur uska bhai bhi use karta tha kya?",
-              "answer": "Uh your memory",
+              "clue": "Identify the film. What film is this from 1991? Kenny. Silence of the Lambs. Silence of the Lambs is correct. Plus 10 to Kenny. Man Bi also burst. Rashi also burst. Kenneth was faster. Now how this category works. This is of course a reference to Silence of the L. Okay, cool. Control still with Kenneth. Same category 20?",
+              "answer": "Godfather",
               "aliases": [],
-              "videoUrl": "https://youtu.be/n0KtbIZhLD8?t=1207"
+              "videoUrl": "https://youtu.be/XgxdBsmxBy8?t=704"
             },
             {
               "points": 30,
-              "clue": "Identify the film. What film is this from 1991? Kenny?",
-              "answer": "Silence of the Lambs",
+              "clue": "The girl who played TV's Blossom. She got a PhD in neuroscience and later joined the permanent cast of a hit show as?",
+              "answer": "Amy Farah Fowler",
               "aliases": [],
-              "videoUrl": "https://youtu.be/XgxdBsmxBy8?t=681"
+              "videoUrl": "https://youtu.be/XgxdBsmxBy8?t=1211"
             },
             {
               "points": 40,
-              "clue": "The girl who played TV's Blossom. She got a PhD in neuroscience and later joined the permanent cast of a hit show as neurobiologist as X Mandi?",
-              "answer": "Amy Farah Fowler",
+              "clue": "Ex watched her friend play a neurosurgeon on a daytime soap opra days of her life. In real life, her father John who was born Yianis Antonius Anastasis who famously played Victor Kiryakis on?",
+              "answer": "Jennifer Aniston",
               "aliases": [],
-              "videoUrl": "https://youtu.be/XgxdBsmxBy8?t=1216"
+              "videoUrl": "https://youtu.be/XgxdBsmxBy8?t=1344"
             },
             {
               "points": 50,
-              "clue": "Ex watched her friend play a neurosurgeon on a daytime soap opra days of her life. In real life, her father John who was born Yianis Antonius Anastasis who famously played Victor Kiryakis on that exact same soap opra for 37 years?",
-              "answer": "Jennifer Aniston",
-              "aliases": [],
-              "videoUrl": "https://youtu.be/XgxdBsmxBy8?t=1350"
-            }
-          ]
-        },
-        {
-          "title": "Pop & Fandom Buzzers",
-          "description": "Extracted from @KumarVarunOfficial Buzzing transcripts",
-          "specialRule": null,
-          "questions": [
-            {
-              "points": 10,
               "clue": "Mani Game of Thrones. Game of Thrones. Yes, this is the famous poison from Game of Thrones that later of course kills Joffrey Barathian. Okay. control now moves to Manvi. Maaga 30. Okay. Muna 30. What what TV show or movie is this poison shot from?",
               "answer": "Breaking Bad",
               "aliases": [],
               "videoUrl": "https://youtu.be/XgxdBsmxBy8?t=1533"
-            },
-            {
-              "points": 20,
-              "clue": "Board with four piat. Yes. Panchayat. Little panchay pad. The first one is called pancha. This is panchay. Okay. Control still with wow. Wow. Episode dispute 20. What TV show is this?",
-              "answer": "Sacred Games",
-              "aliases": [],
-              "videoUrl": "https://youtu.be/XgxdBsmxBy8?t=2386"
-            },
-            {
-              "points": 30,
-              "clue": "Kenny. Die Hard. Die Hard. The greatest Christmas movie of all time ever. So yeah, you get the drift drift. But like exaggerated everything. this is die hard die hard booster. okay. Control now is yeah this second board is not working for me at all so far. Anyway, second same category 20 masterpieces sort of 20. What movie is this?",
-              "answer": "Get Out",
-              "aliases": [],
-              "videoUrl": "https://youtu.be/XgxdBsmxBy8?t=2582"
-            },
-            {
-              "points": 40,
-              "clue": "Okay, control now moves to Mani. Man, where do we go?",
-              "answer": "Momento",
-              "aliases": [],
-              "videoUrl": "https://youtu.be/XgxdBsmxBy8?t=2697"
-            },
-            {
-              "points": 50,
-              "clue": "Is Yeah. Yeah. Yeah. Is the Okay. Okay. No stress no stress minus 40 to both mani and stress control control. Still with Kenneth. , masterpieces for Vaughty. Masterpieces. Sort of. Identify. What film is this?",
-              "answer": "Mummy. Crazy. The Mummy",
-              "aliases": [],
-              "videoUrl": "https://youtu.be/XgxdBsmxBy8?t=3004"
             }
           ]
         },
         {
-          "title": "World & Wordplay",
-          "description": "Extracted from @KumarVarunOfficial Buzzing transcripts",
+          "title": "Buzzing Vault #2",
+          "description": "Harvested from @KumarVarunOfficial Buzzing transcripts",
+          "specialRule": null,
+          "questions": [
+            {
+              "points": 10,
+              "clue": "As you all know, we'll give you an address. Just tell me who lives there. , what fictional?",
+              "answer": "Sherlock Holmes",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/XgxdBsmxBy8?t=1575"
+            },
+            {
+              "points": 20,
+              "clue": "It is panchayat. Yes. Great on this board with four piat. Yes. Panchayat. Little panchay pad. The first one is called pancha. This is panchay. Okay. Control still with wow. Wow. Episode dispute 20. What TV show is this?",
+              "answer": "Sacred Games",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/XgxdBsmxBy8?t=2383"
+            },
+            {
+              "points": 30,
+              "clue": "Just identify the movie this poster is for. What movie poster is this? Kenny. Die Hard. Die Hard. The greatest Christmas movie of all time ever. So yeah, you get the drift drift. But like exaggerated everything. this is die hard die hard booster. okay. Control now is yeah this second board is not working for me at all so far. Anyway, second same category 20?",
+              "answer": "Get Out",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/XgxdBsmxBy8?t=2565"
+            },
+            {
+              "points": 40,
+              "clue": "The best. Okay, control now moves to Mani. Man, where do we go?",
+              "answer": "Momento",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/XgxdBsmxBy8?t=2696"
+            },
+            {
+              "points": 50,
+              "clue": "Which was right. So I didn't even think on this question while director because that's how brain works because this is from Tumbard. Okay. This is Yeah. Yeah. Yeah. Is the Okay. Okay. No stress no stress minus 40 to both mani and stress control control. Still with Kenneth. , masterpieces for Vaughty. Masterpieces. Sort of. Identify. What film is this?",
+              "answer": "Mummy",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/XgxdBsmxBy8?t=2995"
+            }
+          ]
+        },
+        {
+          "title": "Buzzing Vault #3",
+          "description": "Harvested from @KumarVarunOfficial Buzzing transcripts",
           "specialRule": null,
           "questions": [
             {
@@ -504,41 +504,41 @@
               "clue": "Mirabel Garden Salsburg in Austria was backdrop for an iconic film. Of course. Pressi has burst. Pasti. Hey, I b sorry. Is it before sunrise?",
               "answer": "Sound of Music",
               "aliases": [],
-              "videoUrl": "https://youtu.be/XgxdBsmxBy8?t=3514"
+              "videoUrl": "https://youtu.be/XgxdBsmxBy8?t=3509"
             },
             {
               "points": 20,
-              "clue": "Every answer will have the word here inside the answer. Wish You Were Here 30. Sanjay Leela Bhansali's first streaming series released in 2024 is set among the?",
+              "clue": "Every answer will have the word here inside the answer. Wish You Were Here 30. Sanjay Leela Bhansali's first streaming series?",
               "answer": "Heeramandi",
               "aliases": [],
-              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=1032"
+              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=1029"
             },
             {
               "points": 30,
-              "clue": "Will have the word here inside the answer. Wish You Were Here 30. Sanjay Leela Bhansali's first streaming series released in 2024 is set among the courtesans of a famous Lahore quarter. Arjun. Heeramandi. Heeramandi is correct. Plus 30 to Arjun. How you press so fast?",
-              "answer": "Kartik. Heeramandi",
+              "clue": "Every answer will have the word here inside the answer. Wish You Were Here 30. Sanjay Leela Bhansali's first streaming series released in 2024 is set among the courtesans of a famous Lahore quarter. Arjun. Heeramandi. Heeramandi is correct. Plus 30 to Arjun. How you press so fast?",
+              "answer": "Kartik",
               "aliases": [],
-              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=1058"
+              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=1056"
             },
             {
               "points": 40,
-              "clue": "I think KV is famously a Liverpool fan, if I'm not wrong. Yes, yeah. You did I have no understanding, knowledge, or anything of football, so yeah. Okay, Liverpool is correct. Penny Lane, of course, famous Beatles song by Paul McCartney. Manvi, control now moves to you. Where do we go?",
+              "clue": "Because of your setting. But, yes, yes. We can see. We can see. I think KV is famously a Liverpool fan, if I'm not wrong. Yes, yeah. You did I have no understanding, knowledge, or anything of football, so yeah. Okay, Liverpool is correct. Penny Lane, of course, famous Beatles song by Paul McCartney. Manvi, control now moves to you. Where do we go?",
               "answer": "Goa",
               "aliases": [],
-              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=1144"
+              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=1138"
             },
             {
               "points": 50,
-              "clue": "Yes, Kartik had also come down to Goa for a for a month or so, I think. And we were working on the music in Goa. Wow. A movie about road trip starting in Goa is just like a wonderful, wonderful homage. Like are you what?",
+              "clue": "The music process started in Goa. I was in Goa that time. Yes, Kartik had also come down to Goa for a for a month or so, I think. And we were working on the music in Goa. Wow. A movie about road trip starting in Goa is just like a wonderful, wonderful homage. Like are you what?",
               "answer": "New Zealand",
               "aliases": [],
-              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=1209"
+              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=1206"
             }
           ]
         },
         {
-          "title": "Cinema & TV Cracks",
-          "description": "Extracted from @KumarVarunOfficial Buzzing transcripts",
+          "title": "Buzzing Vault #4",
+          "description": "Harvested from @KumarVarunOfficial Buzzing transcripts",
           "specialRule": null,
           "questions": [
             {
@@ -546,77 +546,77 @@
               "clue": "Meryl Streep and Abba made a tiny chapel on a rock famous in Mamma Mia. The island that hosted the shoot belongs to this country. What country?",
               "answer": "Greece that",
               "aliases": [],
-              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=1381"
+              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=1377"
             },
             {
               "points": 20,
-              "clue": "Every answer will have Here. An American sitcom set in a Boston bar where everybody knows your name. Which ran from 1982 to 1983 and spun off?",
+              "clue": "Every answer will have Here. An American sitcom set in a Boston bar where everybody knows your name. Which?",
               "answer": "Cheers",
               "aliases": [],
-              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=1442"
+              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=1438"
             },
             {
               "points": 30,
-              "clue": "Yes, Heer Ranjha. And it's quite interesting to watch this film because everyone's talking in like Mhm. Mhm. poetry, . Oh, that's Oh, interesting. Yeah, yeah, yeah. Beautiful. Beautiful. Okay. Manvi?",
+              "clue": "Gets plus 50. Arjun also burst. Manvi was faster. Yes, Heer Ranjha. And it's quite interesting to watch this film because everyone's talking in like Mhm. Mhm. poetry, . Oh, that's Oh, interesting. Yeah, yeah, yeah. Beautiful. Beautiful. Okay. Manvi?",
               "answer": "Pondicherry",
               "aliases": [],
-              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=1575"
+              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=1572"
             },
             {
               "points": 40,
-              "clue": "Okay. They're not dating you and not letting you go. Texting just enough to keep you in reserve. Named after a sports term for substitutes waiting on the sidelines?",
+              "clue": "Okay. They're not dating you and not letting you go. Texting just enough to keep you in reserve. Named after a sports term for?",
               "answer": "Benching",
               "aliases": [],
-              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=1685"
+              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=1679"
             },
             {
               "points": 50,
               "clue": "Flowers on day three. I've never felt this way before by week two. Planning holidays by week three. The two-word term is often traced to the?",
               "answer": "Love bombing",
               "aliases": [],
-              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=1790"
+              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=1788"
             }
           ]
         },
         {
-          "title": "Speed Buzzer Vault",
-          "description": "Extracted from @KumarVarunOfficial Buzzing transcripts",
+          "title": "Buzzing Vault #5",
+          "description": "Harvested from @KumarVarunOfficial Buzzing transcripts",
           "specialRule": null,
           "questions": [
             {
               "points": 10,
-              "clue": "Identify the food item that we are hinting at. Take the Konkan detour and a Malvani thali ends with this pink drink. Kokum?",
-              "answer": "Sol Kadi",
+              "clue": "Which platform or which station is this? Manvi. King's Cross. King's Cross is correct. Plus 20 to Manvi. This of course is a Harry Potter reference. Arjun also buzzed. Manvi was faster. Platform 9 3/4 in King's Cross, London. Okay. Manvi. Let's do Senorita 10. Finish?",
+              "answer": "Las Vegas",
               "aliases": [],
-              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=2878"
+              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=2110"
             },
             {
               "points": 20,
+              "clue": "Identify the food item that we are hinting at. Take the Konkan detour and a Malvani?",
+              "answer": "Sol Kadi",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=2873"
+            },
+            {
+              "points": 30,
               "clue": "Yeah. Chettinad. What a great guess. Yes. Yes. Good one, dude. Yes. Arjun also buzzed. Manvi was faster. It's Chettinad. Mercantile communities, Chettiars and Chettinad. Chettinad. Nicely done. Control now move to Manvi. I want to do Call Me By Your Name. Mhm. 30. Identify the film?",
               "answer": "Seeta Aur Geeta",
               "aliases": [],
               "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=3182"
             },
             {
-              "points": 30,
+              "points": 40,
               "clue": "Somebody wrote a bunch of old temples that were in a serious state of disrepair. This comment is about the largest religious monument on Earth and this also appears on a national flag. Manvi?",
               "answer": "Angkor Wat",
               "aliases": [],
-              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=3359"
-            },
-            {
-              "points": 40,
-              "clue": "Sera. She played Carrie Bradshaw. the columnist at the center of Sex and the City. Manvi. Sarah Jessica Parker. Yeah. Sarah Jessica Parker. I didn't get that. Yeah. Left 10 to 1. To Manvi, and we get back to the board, and Manvi, where do we go?",
-              "answer": "Saraswati",
-              "aliases": [],
-              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=3795"
+              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=3357"
             },
             {
               "points": 50,
-              "clue": "Sonam Kapoor played a 22-year-old flight attendant who saved passengers during the '86 hijacking of Pan Am Flight 73, became the youngest recipient of the?",
-              "answer": "Neerja",
+              "clue": "Keh Sera Sera. Every answer will have Sera. She played Carrie Bradshaw. the columnist at the center of Sex and the City. Manvi. Sarah Jessica Parker. Yeah. Sarah Jessica Parker. I didn't get that. Yeah. Left 10 to 1. To Manvi, and we get back to the board, and Manvi, where do we go?",
+              "answer": "Saraswati",
               "aliases": [],
-              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=3813"
+              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=3790"
             }
           ]
         }
@@ -625,195 +625,2764 @@
     }
   },
   {
-    "id": "kv-world-cup-masters-harvest",
-    "title": "KVizzing World Cup 2026 & Masters · Real Transcript Pack",
+    "id": "buzz-youtube-vault-2",
+    "title": "Buzzing w/ KVizzing · YouTube Transcript Grid #2",
+    "format": "buzz_grid",
+    "difficulty": "medium",
+    "thumbnail": "📺",
+    "description": "25 real buzzer clues harvested from Buzzing with KVizzing episodes on YouTube (with exact video timestamp links!).",
+    "source_tag": "YouTube Transcripts",
+    "question_count": 25,
+    "payload": {
+      "categories": [
+        {
+          "title": "Buzzing Vault #6",
+          "description": "Harvested from @KumarVarunOfficial Buzzing transcripts",
+          "specialRule": null,
+          "questions": [
+            {
+              "points": 10,
+              "clue": "Sonam Kapoor played a 22-year-old flight attendant who saved passengers during the '86 hijacking of Pan Am Flight 73?",
+              "answer": "Neerja",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=3809"
+            },
+            {
+              "points": 20,
+              "clue": "Which movie is this vehicle from? 1975. Manvi? Sholay. Sholay, no. Plus 20 to Manvi. All of you burst Manvi, Karthik, Arjun. That was the order. Okay, Manvi, last two questions left. Okay, Call Me By Your Name 10. Finishing off Call Me By Your Name. Alia Bhatt played a woman sold into a?",
+              "answer": "Gangubai Kathiawadi",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=3932"
+            },
+            {
+              "points": 30,
+              "clue": "Identify this sports person. X has a tattoo of his daughter's name, which is an anagram of a legendary stadium he called home?",
+              "answer": "Luis Suarez",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/lJFge_gqG-c?t=805"
+            },
+            {
+              "points": 40,
+              "clue": "This country X was banned by Vada from all major sporting events including World Cups and Olympics for four years on evidence of a?",
+              "answer": "Russia",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/lJFge_gqG-c?t=1581"
+            },
+            {
+              "points": 50,
+              "clue": "Yes, you're right. Well done. You're right. I Well done. What a great answer. What a great crack. Nobody else must fantast with Leicester City and then with Chelsea. and of course one World Cup with France. fantastic plus 20 to Vishal. Vishal where do we go?",
+              "answer": "David Beckham",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/lJFge_gqG-c?t=1796"
+            }
+          ]
+        },
+        {
+          "title": "Buzzing Vault #7",
+          "description": "Harvested from @KumarVarunOfficial Buzzing transcripts",
+          "specialRule": null,
+          "questions": [
+            {
+              "points": 10,
+              "clue": "Chip 10. Finishing off chip of the old block. Identify the sports?",
+              "answer": "Timber Babuma",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/lJFge_gqG-c?t=1826"
+            },
+            {
+              "points": 20,
+              "clue": "These are sports people with Indian connection. A Mumbai bonded software engineer who became a?",
+              "answer": "Netraulkar",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/lJFge_gqG-c?t=2072"
+            },
+            {
+              "points": 30,
+              "clue": "The only tennis player in history to achieve a calendar golden slam which is all four grand slams and Olympic gold in the same year. An Stefy Graph this time it's Steffy Graph. It is Stefy Graph from 1988 solic fantastic and was faster. Last five questions to go and where do we go?",
+              "answer": "Bayern 1999 babyfaced assassin",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/lJFge_gqG-c?t=3276"
+            },
+            {
+              "points": 40,
+              "clue": "Born in Madras. This legendary captain led England in 45 tests transforming their cricket culture during the early 2000s?",
+              "answer": "Nasirusan",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/lJFge_gqG-c?t=3407"
+            },
+            {
+              "points": 50,
+              "clue": "Born in Madras. This legendary captain led England in 45 tests transforming their cricket culture during the early 2000s. Anerba. Nasirusan. Nasirusan is correct. + 10 born in Madras now Chennai. And the last question picture says a single name. Just identify the sports?",
+              "answer": "Shaker Dhan",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/lJFge_gqG-c?t=3431"
+            }
+          ]
+        },
+        {
+          "title": "Buzzing Vault #8",
+          "description": "Harvested from @KumarVarunOfficial Buzzing transcripts",
+          "specialRule": null,
+          "questions": [
+            {
+              "points": 10,
+              "clue": "She arrived in red sari with borrowed grace, black shawl, shadows on a forbidden face, music madness, Gujarat skies. Which film made love say it's goodbyes, Preeti?",
+              "answer": "Man's Best Friend 40",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/C1bHN3fs62U?t=1295"
+            },
+            {
+              "points": 20,
+              "clue": "Oh nice. This is the plot for 3 Idiots. Plus 42 Sumera, identity fraud, Ranchoddas, all of that. Those are not December 3 Idiots. Plus 42 Sumera. Sumera. Where's the lie?",
+              "answer": "Euphoria",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/C1bHN3fs62U?t=3059"
+            },
+            {
+              "points": 30,
+              "clue": "Reverse 40. Uno reverse 40. Fear. Which Hindi film do you think inspired this movie called Fear?",
+              "answer": "Mohabbatein",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/C1bHN3fs62U?t=3299"
+            },
+            {
+              "points": 40,
+              "clue": "In the kitchen, it's a melt in your mouth dessert made of sugar and butter. In conversation, it's the polite way to say another f word?",
+              "answer": "Fudge",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/tRqI-Y9KI74?t=391"
+            },
+            {
+              "points": 50,
+              "clue": "A superhero film that turned a fictional African nation into a global style moment?",
+              "answer": "Black Panther",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/tRqI-Y9KI74?t=578"
+            }
+          ]
+        },
+        {
+          "title": "Buzzing Vault #9",
+          "description": "Harvested from @KumarVarunOfficial Buzzing transcripts",
+          "specialRule": null,
+          "questions": [
+            {
+              "points": 10,
+              "clue": "Founded in 1968 by French woman Mira Alfasa, known as the mother. This experimental?",
+              "answer": "Oruroville",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/tRqI-Y9KI74?t=982"
+            },
+            {
+              "points": 20,
+              "clue": "2009 Priya Daran directed co-starred Lara Duta and Shah Ruk Khan Rohan?",
+              "answer": "Bilu that",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/tRqI-Y9KI74?t=1327"
+            },
+            {
+              "points": 30,
+              "clue": "Once a fundraiser for a museum, now a global fashion event where celebrities climb?",
+              "answer": "Met Gala",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/tRqI-Y9KI74?t=1638"
+            },
+            {
+              "points": 40,
+              "clue": "Finishing off where art thou? French crown jewels aren't the first heist from Louv. In 1911 this lady quietly walked?",
+              "answer": "Mona Lisa",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/tRqI-Y9KI74?t=2432"
+            },
+            {
+              "points": 50,
+              "clue": "With its regent's name and usually grated over pasta. Sahil. Parmesan. Parmesan. Yes. Yes. Nice. Nice. Is there a lag in my voice?",
+              "answer": "Parisan",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/DfEnWMSsxns?t=727"
+            }
+          ]
+        },
+        {
+          "title": "Buzzing Vault #10",
+          "description": "Harvested from @KumarVarunOfficial Buzzing transcripts",
+          "specialRule": null,
+          "questions": [
+            {
+              "points": 10,
+              "clue": "Slight lag. Slight lag, but that's okay. yeah, nicely done. can I Yeah, because what is happening is I Thank you. I said it and then there was a bit of a lag. So do you want me to just switch headphones or something?",
+              "answer": "Reano",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/DfEnWMSsxns?t=743"
+            },
+            {
+              "points": 20,
+              "clue": "Late Scottish actor and the first to portray the role of James Bond on screen. Sahil?",
+              "answer": "Sean Conre",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/DfEnWMSsxns?t=1692"
+            },
+            {
+              "points": 30,
+              "clue": "Former Russian tennis player and model, also part of a?",
+              "answer": "Cornikova",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/DfEnWMSsxns?t=1880"
+            },
+            {
+              "points": 40,
+              "clue": "Indian model and actor slapped by his now ex-wife Jennifer Wingit on the set of their show Dil Mill dude I know this I'm sure Dave it's right I'm sure Dave Dave has Karan Grover yes it is well done well done it is Karan Singh Grover okay now married to Basha but Yeah. Oh, that guy. Okay. Plus 40 to Dave. Dave. Okay. Di slab 30?",
+              "answer": "Raika Gupta",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/DfEnWMSsxns?t=2867"
+            },
+            {
+              "points": 50,
+              "clue": "Let's go howo an anise flavored apparatus is traditionally produced in this Mediterranean country s Greece Greece?",
+              "answer": "Greece Greece that",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/7LCyXdBZGbs?t=927"
+            }
+          ]
+        }
+      ],
+      "negativeRatio": 0.5
+    }
+  },
+  {
+    "id": "buzz-youtube-vault-3",
+    "title": "Buzzing w/ KVizzing · YouTube Transcript Grid #3",
+    "format": "buzz_grid",
+    "difficulty": "medium",
+    "thumbnail": "📺",
+    "description": "25 real buzzer clues harvested from Buzzing with KVizzing episodes on YouTube (with exact video timestamp links!).",
+    "source_tag": "YouTube Transcripts",
+    "question_count": 25,
+    "payload": {
+      "categories": [
+        {
+          "title": "Buzzing Vault #11",
+          "description": "Harvested from @KumarVarunOfficial Buzzing transcripts",
+          "specialRule": null,
+          "questions": [
+            {
+              "points": 10,
+              "clue": "Every answer will be a prime min Minister this Japanese prime minister oversaw the Tokyo 2020 Olympics which?",
+              "answer": "Shinzo AB yes that",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/7LCyXdBZGbs?t=1399"
+            },
+            {
+              "points": 20,
+              "clue": "These are movie plots Andy duin a successful Banker is arrested for the murders of?",
+              "answer": "Shank Redemption Shank Redemption",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/NtbfpocOTJA?t=262"
+            },
+            {
+              "points": 30,
+              "clue": "Let's do this finishing off movie plots Nana a girl living a dreary life finds a new meaning to her life when she meets Amon even though she loves him Aman claims to be a married man and convinces Rohit her friend to V her?",
+              "answer": "V her damn",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/NtbfpocOTJA?t=797"
+            },
+            {
+              "points": 40,
+              "clue": "Okay finishing Off song lyrics now and she's got eyes of the bluest Skies as if they thought of rain and hate to look into those eyes see an ounce of Ashish what the hell Ashish Sweet Sweet Child of Mine Sweet Child of Mine Sweet Child of M Guns and Roses that is correct Kenneth also B asish was?",
+              "answer": "Asar abish Asar that",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/NtbfpocOTJA?t=2204"
+            },
+            {
+              "points": 50,
+              "clue": "This 19 century German philosopher is known as the father of existentialism and P dop zatra Fredrick?",
+              "answer": "Fredrick Nisha Nisha",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/Tku6Mk5zMjE?t=1665"
+            }
+          ]
+        },
+        {
+          "title": "Buzzing Vault #12",
+          "description": "Harvested from @KumarVarunOfficial Buzzing transcripts",
+          "specialRule": null,
+          "questions": [
+            {
+              "points": 10,
+              "clue": "50 this began as a steel mill founded in 1810 by Brothers John fredri and John?",
+              "answer": "Canan P yes that",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/Tku6Mk5zMjE?t=1800"
+            },
+            {
+              "points": 20,
+              "clue": "Listed in the guine Book of World Records as the as the world's oldest toy store this was founded by William H as Noah's Arc in high hurn London in 1760 why did I bu is it H's it is H okay thank goodness in London was the first toy store they also bu Kanan was faster it is H's two categories completely untouched Kanan where do we Jen pop for?",
+              "answer": "Jania Desa yes that",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/Tku6Mk5zMjE?t=1852"
+            },
+            {
+              "points": 30,
+              "clue": "Let's go. Long time headline dominating Middle Eastern leader. He's the kind of politician who makes people whisper strategy and plots. If you were to subtitle his latest drama, it will?",
+              "answer": "Benjamin Netanyahu",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/AQcOOZnVnlU?t=420"
+            },
+            {
+              "points": 40,
+              "clue": "Loosely inspired by an Indian tycoon's life and starring a real life couple. This 2007 film is about ambition?",
+              "answer": "Guru that",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/AQcOOZnVnlU?t=1527"
+            },
+            {
+              "points": 50,
+              "clue": "On the road it's an Enfield motorcycle in films it's what?",
+              "answer": "Bullet",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/AQcOOZnVnlU?t=1897"
+            }
+          ]
+        },
+        {
+          "title": "Buzzing Vault #13",
+          "description": "Harvested from @KumarVarunOfficial Buzzing transcripts",
+          "specialRule": null,
+          "questions": [
+            {
+              "points": 10,
+              "clue": "Casablanca is the largest city in X and this country's economic and business?",
+              "answer": "Morocco",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/GOuiyHN5B98?t=206"
+            },
+            {
+              "points": 20,
+              "clue": "Of the country. Very small name country. Should I take another risk?",
+              "answer": "Hyderabad",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/GOuiyHN5B98?t=341"
+            },
+            {
+              "points": 30,
+              "clue": "Holy river or rivers ray jar gap. Anba Rayag Raj. Yes. Well done. Nice recovery Raj. What a great crack. Holy River or river?",
+              "answer": "Priyag Raj that",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/GOuiyHN5B98?t=497"
+            },
+            {
+              "points": 40,
+              "clue": "Sophie, how I Met Your Mother. How I Met Your Mother. Yes. Sophie Beat Shu by Microscond. I feel both of us came together. It is How I Met Your Mother. It's City of New York and the iconic yellow umbrella. It is How I Met Your Mother Plus 40 to Sophie. Sophie, you still have the control of the ball?",
+              "answer": "Stranger Things",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/GOuiyHN5B98?t=584"
+            },
+            {
+              "points": 50,
+              "clue": "From 2007 to 2009, the makers of the X chips stood in front of three different levels of the British judiciary trying to defend the decision that X chips were not potato chips. Proctor and Gamble claimed WATC exemption arguing that X didn't contain enough potato to have the quality of potatoes. What is X?",
+              "answer": "Manchester United",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/GOuiyHN5B98?t=888"
+            }
+          ]
+        },
+        {
+          "title": "Buzzing Vault #14",
+          "description": "Harvested from @KumarVarunOfficial Buzzing transcripts",
+          "specialRule": null,
+          "questions": [
+            {
+              "points": 10,
+              "clue": "Anan where do we go? United FC 20. United FC 20 based in X upon time. It was formed in 1881 when X East End absorbed the assets of X- West End to become X United. They play their home?",
+              "answer": "Newcastle United that",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/GOuiyHN5B98?t=978"
+            },
+            {
+              "points": 20,
+              "clue": "Which movie is this? Sophie. Reso dogs. Reso dogs plus 20 to Sophie?",
+              "answer": "It's not buzzing",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/GOuiyHN5B98?t=1511"
+            },
+            {
+              "points": 30,
+              "clue": "Okay. Pakistan. An PMLN. Wow. Oh, PMLN. Beautifully done. Beautifully done. It is PMLN. Very nice. It is PMLN which is Pakistan Muslim League Nawas. PML. Oh my god?",
+              "answer": "BJP",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/GOuiyHN5B98?t=2156"
+            },
+            {
+              "points": 40,
+              "clue": "Kind, moral, trauma. Debut in 1977 in a film called Karm?",
+              "answer": "Urmila Matondkar",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/f1lYjtI_nPk?t=1975"
+            },
+            {
+              "points": 50,
+              "clue": "One meaning, a plump bird often served around festive gatherings. Another, a transcontinental republic whose main capital sits not far from the?",
+              "answer": "Turkey",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/0lCQYXdx3Cs?t=388"
+            }
+          ]
+        },
+        {
+          "title": "Buzzing Vault #15",
+          "description": "Harvested from @KumarVarunOfficial Buzzing transcripts",
+          "specialRule": null,
+          "questions": [
+            {
+              "points": 10,
+              "clue": "One meaning, a plump bird often served around festive gatherings. Another, a transcontinental republic whose main capital sits not far from the Bosphorus. Shantnu, Turkey, Turkey. Yes. Plus 30 to Shantu. Rahul and Shamik also bust in that order. This is how this category works. Two hints both pointing to Turkey. Okay. Shant no?",
+              "answer": "Zero R",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/0lCQYXdx3Cs?t=401"
+            },
+            {
+              "points": 20,
+              "clue": "In contract law, if an agreement has no legal effect, it's labeled with this term also meaning an empty space. Shamik void. Void. Yes, that is correct. 40 points there to Shamik Rahul also burst. Shamik was faster. Void. Void. Void. Okay, Shamik, now you get to pick. , I'll go with same name, different worlds. 20. Okay. Same name, different?",
+              "answer": "Stomach seal",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/0lCQYXdx3Cs?t=478"
+            },
+            {
+              "points": 30,
+              "clue": "Beneath the arch in a capital land. Three lions road to glory untold. Spinals are fought?",
+              "answer": "Wembley",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/0lCQYXdx3Cs?t=1226"
+            },
+            {
+              "points": 40,
+              "clue": "Borrowed from ancient Greek, this nine-letter word refers to a?",
+              "answer": "Shantnu",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/0lCQYXdx3Cs?t=1997"
+            },
+            {
+              "points": 50,
+              "clue": "National aeronautics and dash administration it is it space it is space it's the full form of NASA which is national aeronautics and space administration it is NASA space also found on your keyboard plus 22 shamik which means the last question for all of you also on your keyboard when the night crew clocks?",
+              "answer": "Rahul shift",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/0lCQYXdx3Cs?t=2123"
+            }
+          ]
+        }
+      ],
+      "negativeRatio": 0.5
+    }
+  },
+  {
+    "id": "buzzing-infibounce-v1",
+    "title": "Buzzing Round 1 · Escalating InfiBounce (+10/+11/+12/+13) · Vol. 1",
     "format": "pounce_bounce",
-    "difficulty": "hard",
-    "thumbnail": "🌍",
-    "description": "Real questions mined from KVizzing World Cup 2026 Finals/SFs, KVizzing Masters & Live Streams—complete with YouTube timestamp links!",
-    "source_tag": "Harvested from YouTube",
-    "question_count": 10,
+    "difficulty": "medium",
+    "thumbnail": "🔺",
+    "description": "Just like Buzzing Ep. 28 Round 1! Pounce (+10/-5), or let it pass clockwise for escalating +10, +11, +12, +13 points!",
+    "source_tag": "Buzzing Transcripts",
+    "question_count": 8,
     "payload": {
       "pouncePoints": 10,
       "pouncePenalty": -5,
       "directPoints": 10,
+      "infibounce": true,
       "questions": [
         {
-          "clue": "Yet the 2026 tournament is remarkably his first World Cup from the dugout. And but it is not his his first World Cup because as an Argentina defender in 2002 his clumsy lunge on Michael Owen gifted England the penalty David Beckham drove home that famous penalty to win the group game 1-0. Just name the manager?",
-          "fundaHint": "From 'FIFA World Cup KViz || Football KVizzing Evenings With Mem' (@ 33m55s on YouTube)",
+          "clue": "Also B Sophie was faster this is Mona Lisa in Paris okay Sophie anagram country 10 let's finish off anagram?",
+          "fundaHint": "From 'Buzzing with KVizzing ep 8 I Kumar Varun | Anirban Dasgu' (@ 23m06s)",
+          "answer": "China China yes that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/dJv6OkEQINM?t=1386",
+          "episodeTitle": "Buzzing with KVizzing ep 8 I Kumar Varun | Anirban Dasgupta I Shreeja Chaturvedi I Smrutika"
+        },
+        {
+          "clue": "This everyday temperature scale used in weather forecast is named after a German physicist who originally based it on a?",
+          "fundaHint": "From 'Buzzing with KVizzing EP. 14 I Quiz I Facts I Trivia I D' (@ 11m35s)",
+          "answer": "Fahrenheit",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/CO3jBypQ47k?t=695",
+          "episodeTitle": "Buzzing with KVizzing EP. 14 I Quiz I Facts I Trivia I Did You Know @KumarVarunOfficial‬"
+        },
+        {
+          "clue": "Before the rock and Kevin Hart rebooted this the original 1995 fantasy adventure film?",
+          "fundaHint": "From 'Buzzing with KVizzing EP. 14 I Quiz I Facts I Trivia I D' (@ 22m49s)",
+          "answer": "Jumanji that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/CO3jBypQ47k?t=1369",
+          "episodeTitle": "Buzzing with KVizzing EP. 14 I Quiz I Facts I Trivia I Did You Know @KumarVarunOfficial‬"
+        },
+        {
+          "clue": "Our innovation turning centuries of courtship rituals into a binary decision you make while pooping. Sora Tinder Tinder. Yes, that is correct. We shall also burst. Sor was faster. Talking about Tinder. Okay, three questions left. Sor where do we go?",
+          "fundaHint": "From 'Buzzing with KVizzing EP. 14 I Quiz I Facts I Trivia I D' (@ 35m44s)",
+          "answer": "Freddy Mercury",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/CO3jBypQ47k?t=2144",
+          "episodeTitle": "Buzzing with KVizzing EP. 14 I Quiz I Facts I Trivia I Did You Know @KumarVarunOfficial‬"
+        },
+        {
+          "clue": "You make while pooping. Sora Tinder Tinder. Yes, that is correct. We shall also burst. Sor was faster. Talking about Tinder. Okay, three questions left. Sor where do we go?",
+          "fundaHint": "From 'Buzzing with KVizzing EP. 14 I Quiz I Facts I Trivia I D' (@ 36m13s)",
+          "answer": "Sholay that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/CO3jBypQ47k?t=2173",
+          "episodeTitle": "Buzzing with KVizzing EP. 14 I Quiz I Facts I Trivia I Did You Know @KumarVarunOfficial‬"
+        },
+        {
+          "clue": "In 1984 this popular action movie featuring Arnold swega as a cyborg?",
+          "fundaHint": "From 'Buzzing with KVizzing ep 9 I Kumar Varun I @AnirbanDasgu' (@ 32m09s)",
+          "answer": "Terminator Terminator that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/41eiSJ60AMo?t=1929",
+          "episodeTitle": "Buzzing with KVizzing ep 9 I Kumar Varun I @AnirbanDasgupta5 @KennySebastian Smrutika I Quiz"
+        },
+        {
+          "clue": "The first Summer Olympics in this city since 1932 were?",
+          "fundaHint": "From 'Buzzing with KVizzing ep 9 I Kumar Varun I @AnirbanDasgu' (@ 32m57s)",
+          "answer": "Los Angeles Los Angeles",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/41eiSJ60AMo?t=1977",
+          "episodeTitle": "Buzzing with KVizzing ep 9 I Kumar Varun I @AnirbanDasgupta5 @KennySebastian Smrutika I Quiz"
+        },
+        {
+          "clue": "Like I said a poem talking about somebody a queen of pop in flashy attire Like a Virgin should set the fire who's the material?",
+          "fundaHint": "From 'Buzzing with KVizzing ep. 4 II Ft. Ashish Shakya, Sahil ' (@ 27m00s)",
+          "answer": "Madonna Madonna that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/gezHnIFAkJk?t=1620",
+          "episodeTitle": "Buzzing with KVizzing ep. 4 II Ft. Ashish Shakya, Sahil Shah, Sulagna with @KumarVarunOfficial"
+        }
+      ]
+    }
+  },
+  {
+    "id": "buzzing-infibounce-v2",
+    "title": "Buzzing Round 1 · Escalating InfiBounce (+10/+11/+12/+13) · Vol. 2",
+    "format": "pounce_bounce",
+    "difficulty": "medium",
+    "thumbnail": "🔺",
+    "description": "Just like Buzzing Ep. 28 Round 1! Pounce (+10/-5), or let it pass clockwise for escalating +10, +11, +12, +13 points!",
+    "source_tag": "Buzzing Transcripts",
+    "question_count": 8,
+    "payload": {
+      "pouncePoints": 10,
+      "pouncePenalty": -5,
+      "directPoints": 10,
+      "infibounce": true,
+      "questions": [
+        {
+          "clue": "A speed ster on the track so wide lightning strikes with every stride Olympic Glory medals Galore who's the Sprinter we Ador?",
+          "fundaHint": "From 'Buzzing with KVizzing ep. 4 II Ft. Ashish Shakya, Sahil ' (@ 28m14s)",
+          "answer": "H bolt",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/gezHnIFAkJk?t=1694",
+          "episodeTitle": "Buzzing with KVizzing ep. 4 II Ft. Ashish Shakya, Sahil Shah, Sulagna with @KumarVarunOfficial"
+        },
+        {
+          "clue": "Founded in 2010 this ride hailing platform is one of India's most successful startups?",
+          "fundaHint": "From 'Buzzing with KVizzing ep. 4 II Ft. Ashish Shakya, Sahil ' (@ 30m49s)",
+          "answer": "Ola Ola that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/gezHnIFAkJk?t=1849",
+          "episodeTitle": "Buzzing with KVizzing ep. 4 II Ft. Ashish Shakya, Sahil Shah, Sulagna with @KumarVarunOfficial"
+        },
+        {
+          "clue": "Sam made this. okay, cool. Rahul, you still have the control. Okay, only for my friend Sum meta. 20 music video snapshots. 20 music video snapshots. Let's do it. What famous music video is this?",
+          "fundaHint": "From 'Buzzing with KVizzing ep 11 I @AnirbanDasgupta5 @randomc' (@ 35m50s)",
+          "answer": "Single ladies",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/PDXkXvASsGk?t=2150",
+          "episodeTitle": "Buzzing with KVizzing ep 11 I @AnirbanDasgupta5 @randomchikibumofficial @SauravMehta"
+        },
+        {
+          "clue": "Let's finish off. Music video snapshots. Which music video is this?",
+          "fundaHint": "From 'Buzzing with KVizzing ep 11 I @AnirbanDasgupta5 @randomc' (@ 36m05s)",
+          "answer": "Beyonce",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/PDXkXvASsGk?t=2165",
+          "episodeTitle": "Buzzing with KVizzing ep 11 I @AnirbanDasgupta5 @randomchikibumofficial @SauravMehta"
+        },
+        {
+          "clue": "Let's finish off. Music video snapshots. Which music video is this?",
+          "fundaHint": "From 'Buzzing with KVizzing ep 11 I @AnirbanDasgupta5 @randomc' (@ 36m22s)",
+          "answer": "Anil",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/PDXkXvASsGk?t=2182",
+          "episodeTitle": "Buzzing with KVizzing ep 11 I @AnirbanDasgupta5 @randomchikibumofficial @SauravMehta"
+        },
+        {
+          "clue": "We all know this category now let's do this the daughter of an Indian cricket Legend shares her?",
+          "fundaHint": "From 'Buzzing with Kvizzing | Episode 3 ft. Anirban, Sahil, an' (@ 11m51s)",
+          "answer": "Gangi that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/v2AYO22Cl8Q?t=711",
+          "episodeTitle": "Buzzing with Kvizzing | Episode 3 ft. Anirban, Sahil, and Shantanu with @KumarVarunOfficial"
+        },
+        {
+          "clue": "Faruk Bulsara. His first solo album was called Mr. Bad Guy in 1985. Sophie Freddy Mercury. Freddy Mercury. That is well done. Very well done. Is Freddy Mercury S and Vishal also burst in that order. It is Freddy?",
+          "fundaHint": "From 'Buzzing with KVizzing ep 13 I Quiz I Quizzing I Trivia I' (@ 5m48s)",
+          "answer": "Sophie vitamin C",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/bJDTUlCpWj0?t=348",
+          "episodeTitle": "Buzzing with KVizzing ep 13 I Quiz I Quizzing I Trivia I Did You Know? I @KumarVarunOfficial"
+        },
+        {
+          "clue": "Cordar Calvin Broadis Jr. first album doggy style in 1993. Sahil. Snoop Dog. Snoop Dog. Dogg doggy style was a big big clue. This is Snoop Dog. Vishal also. Sil was faster. Plus 10 to Sahil?",
+          "fundaHint": "From 'Buzzing with KVizzing ep 13 I Quiz I Quizzing I Trivia I' (@ 10m49s)",
+          "answer": "Anemia",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/bJDTUlCpWj0?t=649",
+          "episodeTitle": "Buzzing with KVizzing ep 13 I Quiz I Quizzing I Trivia I Did You Know? I @KumarVarunOfficial"
+        }
+      ]
+    }
+  },
+  {
+    "id": "kv-worldcup-masters-v1",
+    "title": "KVizzing World Cup 2026 & Masters · Vol. 1",
+    "format": "pounce_bounce",
+    "difficulty": "hard",
+    "thumbnail": "🌍",
+    "description": "Real championship questions mined from KVizzing World Cup 2026 & KVizzing Masters (Dhoni, Harry Potter & SRK Specials)!",
+    "source_tag": "World Cup & Masters",
+    "question_count": 8,
+    "payload": {
+      "pouncePoints": 10,
+      "pouncePenalty": -5,
+      "directPoints": 10,
+      "infibounce": true,
+      "questions": [
+        {
+          "clue": "Final and won a league title at PSG. Yet the 2026 tournament is remarkably his first World Cup from the dugout. And but it is not his his first World Cup because as an Argentina defender in 2002 his clumsy lunge on Michael Owen gifted England the penalty David Beckham drove home that famous penalty to win the group game 1-0. Just name the manager?",
+          "fundaHint": "From 'FIFA World Cup KViz || Football KVizzing Evenings With M' (@ 33m50s)",
           "answer": "Pochettino of course",
           "aliases": [],
-          "videoUrl": "https://youtu.be/oHhQQ5MJhUU?t=2035",
+          "videoUrl": "https://youtu.be/oHhQQ5MJhUU?t=2030",
           "episodeTitle": "FIFA World Cup KViz || Football KVizzing Evenings With Members"
         },
         {
-          "clue": "Will be to Rahul Okay order is Rahul shivankit tan then second half order will be tan shivankit Rahul R very basic short question who was the only player in India's 20 7 T20 World Cup winning Squad who is also a part of 2023 World Cup squad okay only that famous?",
-          "fundaHint": "From 'Kvizzing Evenings: Cricket World Cup Edition Week 6' (@ 7m14s on YouTube)",
+          "clue": "Will be to Rahul Okay order is Rahul shivankit tan then second half order will be tan shivankit Rahul R very basic short question who was the only player in India's 20 7 T20 World Cup winning Squad who is also a part of 2023?",
+          "fundaHint": "From 'Kvizzing Evenings: Cricket World Cup Edition Week 6' (@ 7m09s)",
           "answer": "Rohit Sharma",
           "aliases": [],
-          "videoUrl": "https://youtu.be/goGBHObFBu4?t=434",
+          "videoUrl": "https://youtu.be/goGBHObFBu4?t=429",
           "episodeTitle": "Kvizzing Evenings: Cricket World Cup Edition Week 6"
         },
         {
-          "clue": "About 12,000 runs and test career so leftand l elimin 2006 H okay H exactly 12000 huh yes that is yeset Al beautiful answer one of the greatest opening test almost almost okay Al cook recently retired from county cricket as well yes okay okay great answer L says yes T20 World cool 10 points to vishwas and I come to sidhar do name the only?",
-          "fundaHint": "From 'Kvizzing Evenings: Cricket World Cup Edition Week 3' (@ 16m17s on YouTube)",
+          "clue": "And I come to sidhar do name the only two players in the current Indian World Cup squad?",
+          "fundaHint": "From 'Kvizzing Evenings: Cricket World Cup Edition Week 3' (@ 16m17s)",
           "answer": "Ashwin yes that",
           "aliases": [],
           "videoUrl": "https://youtu.be/h6LnUk-ILq8?t=977",
           "episodeTitle": "Kvizzing Evenings: Cricket World Cup Edition Week 3"
         },
         {
+          "clue": "Suspended by the ICC in 2016 on grounds of government inter interference and the suspension was lifted only 3 years later at the senior level their first break came when they qualified for T20 World Cup for the first time in 2014 in their first World Cup game which was their first T20 ever they beat Hong Kong by 80 runs which country are we talking about?",
+          "fundaHint": "From 'Kvizzing Evenings With Members : ICC Men's T20 World Cup' (@ 26m57s)",
+          "answer": "New Guinea but Nepal",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/ZCM_mkiI-AY?t=1617",
+          "episodeTitle": "Kvizzing Evenings With Members : ICC Men's T20 World Cup edition"
+        },
+        {
+          "clue": "NASA officially named the last phase of this spacecraft's mission, its grand finale. In 2017 after 22 daring dives between a planet and its rings, it was deliberately plunged into the planet so it could never contaminate the moons it?",
+          "fundaHint": "From 'KVizzing World Cup 2026 Final Ep. 31 ft. Dhruva🇺🇸 Kartik' (@ 43m27s)",
+          "answer": "Cassini",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/4cvD_mZbVWs?t=2607",
+          "episodeTitle": "KVizzing World Cup 2026 Final Ep. 31 ft. Dhruva🇺🇸 Kartikeya🇦🇪 Nikunj🇮🇳 Pavan🇺🇸"
+        },
+        {
+          "clue": "NASA officially named the last phase of this spacecraft's mission, its grand finale. In 2017 after 22 daring dives between a planet and its rings, it was deliberately plunged into the planet so it could never contaminate the moons it had studied. Just name the spacecraft?",
+          "fundaHint": "From 'KVizzing World Cup 2026 Final Ep. 31 ft. Dhruva🇺🇸 Kartik' (@ 43m59s)",
+          "answer": "Tempest",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/4cvD_mZbVWs?t=2639",
+          "episodeTitle": "KVizzing World Cup 2026 Final Ep. 31 ft. Dhruva🇺🇸 Kartikeya🇦🇪 Nikunj🇮🇳 Pavan🇺🇸"
+        },
+        {
+          "clue": "Pawan also buzz, Nikunj also buzz seconds after. The answer is Tempest. Okay. Last question of the entire tournament. Most champions are dethroned in 2023. He simply walked away after five world title matches. He had never lost a single one, but he declined to defend his crown saying he no longer had the motivation. Name this person?",
+          "fundaHint": "From 'KVizzing World Cup 2026 Final Ep. 31 ft. Dhruva🇺🇸 Kartik' (@ 44m34s)",
+          "answer": "Magnus Carlsen",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/4cvD_mZbVWs?t=2674",
+          "episodeTitle": "KVizzing World Cup 2026 Final Ep. 31 ft. Dhruva🇺🇸 Kartikeya🇦🇪 Nikunj🇮🇳 Pavan🇺🇸"
+        },
+        {
+          "clue": "For his girlfriend's 33rd birthday in 2013, a rapper hired out San Francisco's Baseball Stadium and an orchestra and had the giant scoreboard flash a three-word plea with far too many E's?",
+          "fundaHint": "From 'KVizzing World Cup 2026 Semi-Final II Ep. 30 ft. Kartike' (@ 16m26s)",
+          "answer": "Kanye West",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/OB-tcowSfWs?t=986",
+          "episodeTitle": "KVizzing World Cup 2026 Semi-Final II Ep. 30 ft. Kartikeya🇦🇪 Paavas🇺🇸 Pavan🇺🇸 Sapan 🇺🇸"
+        }
+      ]
+    }
+  },
+  {
+    "id": "kv-worldcup-masters-v2",
+    "title": "KVizzing World Cup 2026 & Masters · Vol. 2",
+    "format": "pounce_bounce",
+    "difficulty": "hard",
+    "thumbnail": "🌍",
+    "description": "Real championship questions mined from KVizzing World Cup 2026 & KVizzing Masters (Dhoni, Harry Potter & SRK Specials)!",
+    "source_tag": "World Cup & Masters",
+    "question_count": 8,
+    "payload": {
+      "pouncePoints": 10,
+      "pouncePenalty": -5,
+      "directPoints": 10,
+      "infibounce": true,
+      "questions": [
+        {
+          "clue": "On your screen is here. The aristocrat who funded the opening of a famous Egyptian tomb died in Cairo in 1923 of an infected mosquito bite just months later?",
+          "fundaHint": "From 'KVizzing World Cup 2026 Semi-Final I Ep. 29 ft. Dhruva🇺🇸' (@ 15m44s)",
+          "answer": "Tutankhamun",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/ubtb_H9MwGY?t=944",
+          "episodeTitle": "KVizzing World Cup 2026 Semi-Final I Ep. 29 ft. Dhruva🇺🇸 Nikunj🇮🇳 Shivendra🇮🇳 Shyam🇺🇸"
+        },
+        {
+          "clue": "On your screen. Open for all. Rose-red Nabataean city in Jordan entered through a narrow gorge that?",
+          "fundaHint": "From 'KVizzing World Cup 2026 Quarter Final II Ep.26 ft. Ayan ' (@ 36m32s)",
+          "answer": "Petra",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/q6QltFqcY3U?t=2192",
+          "episodeTitle": "KVizzing World Cup 2026 Quarter Final II Ep.26 ft. Ayan 🇬🇧 Dhruva🇺🇸 Pavan🇺🇸 Shabeer 🇮🇳"
+        },
+        {
+          "clue": "Son. Name these two authors. Just one name for both the authors. Nikhil has buzzed. Nikhil. this would be Victor Hugo. No, no, no, no, no. No, not Victor Hugo, but I know, I know when Nikhil buzzed. Nikhil is like tiger Lenny. Niharika?",
+          "fundaHint": "From 'KVizzing World Cup 2026 Quarter Final I Ep.25 ft. Neehaa' (@ 31m22s)",
+          "answer": "Dumas",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/pPDl_OpUJgQ?t=1882",
+          "episodeTitle": "KVizzing World Cup 2026 Quarter Final I Ep.25 ft. Neehaarika🇺🇸, Nikhil🇮🇳, Paavas🇺🇸, Shivendra🇮🇳"
+        },
+        {
+          "clue": "Of this round. An American politician's salamander-shaped electoral district coined this term for manipulating?",
+          "fundaHint": "From 'Kvizzing World Cup 2026 Pre QF8 I Ep 24 ft Abhishek 🇮🇳 A' (@ 24m32s)",
+          "answer": "Jerry or Jerrymandering",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/xhqmr1iNDZY?t=1472",
+          "episodeTitle": "Kvizzing World Cup 2026 Pre QF8 I Ep 24 ft Abhishek 🇮🇳 Akshay 🇺🇸 Neehaarika 🇺🇸 Saumay 🇺🇸"
+        },
+        {
+          "clue": "On your screen named in 1789 after a planet discovered Just 8 years earlier. What radioactive metal?",
+          "fundaHint": "From 'Kvizzing World Cup 2026 Pre QF8 I Ep 24 ft Abhishek 🇮🇳 A' (@ 42m07s)",
+          "answer": "Uranium",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/xhqmr1iNDZY?t=2527",
+          "episodeTitle": "Kvizzing World Cup 2026 Pre QF8 I Ep 24 ft Abhishek 🇮🇳 Akshay 🇺🇸 Neehaarika 🇺🇸 Saumay 🇺🇸"
+        },
+        {
+          "clue": "You have the band on your right in case the visual helps. It's an American band. Genre is given, timeline is given, but the big clue is in the middle. Where does the name come from?",
+          "fundaHint": "From 'Kvizzing World Cup 2026 Pre QF7 I Ep 23 ft Aditi 🇺🇸 Akri' (@ 38m00s)",
+          "answer": "Dandy Warhol",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/DaMjhp-CS1U?t=2280",
+          "episodeTitle": "Kvizzing World Cup 2026 Pre QF7 I Ep 23 ft Aditi 🇺🇸 Akrity 🇸🇪 Ayan 🇬🇧 Paavas 🇺🇸"
+        },
+        {
+          "clue": "What a fantastic Aditi had also burst Aditi had also burst p was faster it is Bhutan great great great great crack this is Bhutan last question on your screen ID country the tugg or tug is the money of this vast sparse ly people land of the eternal blue sky. Aditi they this is not correct but Philippines?",
+          "fundaHint": "From 'Kvizzing World Cup 2026 Pre QF7 I Ep 23 ft Aditi 🇺🇸 Akri' (@ 50m22s)",
+          "answer": "Mongolia that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/DaMjhp-CS1U?t=3022",
+          "episodeTitle": "Kvizzing World Cup 2026 Pre QF7 I Ep 23 ft Aditi 🇺🇸 Akrity 🇸🇪 Ayan 🇬🇧 Paavas 🇺🇸"
+        },
+        {
+          "clue": "Anurag and S also burst in that order. This is of course bacon, lettuce, and tomato which is BLT?",
+          "fundaHint": "From 'Kvizzing World Cup 2026 Pre QF6 I Ep 22 ft Abhishek 🇮🇳 A' (@ 18m55s)",
+          "answer": "Shven bi that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/gzo8-vyEvhg?t=1135",
+          "episodeTitle": "Kvizzing World Cup 2026 Pre QF6 I Ep 22 ft Abhishek 🇮🇳 Anurag 🇮🇳 Nikhil 🇮🇳 Shivendra 🇮🇳"
+        }
+      ]
+    }
+  },
+  {
+    "id": "kv-worldcup-masters-v3",
+    "title": "KVizzing World Cup 2026 & Masters · Vol. 3",
+    "format": "pounce_bounce",
+    "difficulty": "hard",
+    "thumbnail": "🌍",
+    "description": "Real championship questions mined from KVizzing World Cup 2026 & KVizzing Masters (Dhoni, Harry Potter & SRK Specials)!",
+    "source_tag": "World Cup & Masters",
+    "question_count": 8,
+    "payload": {
+      "pouncePoints": 10,
+      "pouncePenalty": -5,
+      "directPoints": 10,
+      "infibounce": true,
+      "questions": [
+        {
+          "clue": "Country will be highlighted. It's It'll be very clear. There'll be no confusion. Just tell me the country that is highlighted in that map. Your first country is this. Kint Italy Italy, Italia is correct. Sham and Tapish also buzzed in that order, but Kint was faster. It is Italy. Okay. Next one on your screen here. What country is this?",
+          "fundaHint": "From 'Kvizzing World Cup 2026 I Pre-QF 1 | Ep 17 | ft Kirtan 🇺' (@ 41m18s)",
+          "answer": "Libya",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/z6XgDcCfkx8?t=2478",
+          "episodeTitle": "Kvizzing World Cup 2026 I Pre-QF 1 | Ep 17 | ft Kirtan 🇺🇸 Shubhankar 🇮🇳 Shyam 🇺🇸 Tapish 🇮🇳"
+        },
+        {
+          "clue": "And self-indulgence, became a best-seller, translated into numerous languages, and adapted into various media, including a 1953 film. Now, big clue for the title. Its title hints at men's inclinations toward a particular dash color, which is humorously contrasted in its 1927 sequel. All I want from you is what is the name of this iconic novel?",
+          "fundaHint": "From 'Kvizzing World Cup I Ep15 ft Paavas 🇺🇸 Aakanksha 🇺🇸 Nama' (@ 10m07s)",
+          "answer": "Gentlemen Prefer Blondes",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/4InVG-6qAmY?t=607",
+          "episodeTitle": "Kvizzing World Cup I Ep15 ft Paavas 🇺🇸 Aakanksha 🇺🇸 Naman 🇺🇸 Anurag 🇬🇧"
+        },
+        {
+          "clue": "23°C. All I want from you is which song did he compare it to?",
+          "fundaHint": "From 'Kvizzing World Cup II Ep8 ft Ayan 🇬🇧 Prathamesh 🇺🇸 Sidhe' (@ 7m07s)",
+          "answer": "Breathless",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/GjBGIoO8guo?t=427",
+          "episodeTitle": "Kvizzing World Cup II Ep8 ft Ayan 🇬🇧 Prathamesh 🇺🇸 Sidhesh 🇮🇳 Vamsi 🇨🇦"
+        },
+        {
+          "clue": "Influenced by the Sicilian school and Tuscan poetry. Its main theme is divine love. The name was used for the first time by whom?",
+          "fundaHint": "From 'Kvizzing World Cup || Ep. 5 ft.  Dhruv 🇮🇳 Farhan 🇮🇳 Akri' (@ 5m03s)",
+          "answer": "Dante",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/kcnRdmn9D6U?t=303",
+          "episodeTitle": "Kvizzing World Cup || Ep. 5 ft.  Dhruv 🇮🇳 Farhan 🇮🇳 Akrity 🇸🇪 Tapish 🇮🇳"
+        },
+        {
+          "clue": "Virtuous sister of the demon on her behest. Now the rocks lying around this fort are believed to be used by them. When I say them the Pandava and the demon for throwing at each other. All I want from you is what was the name of the demon sister?",
+          "fundaHint": "From 'Kvizzing World Cup I Ep7 ft Kartikeya 🇦🇪 Shivendra 🇮🇳 Lz' (@ 8m38s)",
+          "answer": "Hidimba",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/s-07duPgDu0?t=518",
+          "episodeTitle": "Kvizzing World Cup I Ep7 ft Kartikeya 🇦🇪 Shivendra 🇮🇳 Lzafeer 🇮🇳 Sumit 🇮🇳"
+        },
+        {
+          "clue": "Which city is this a dedication to? Sumit. Is it So I know the state I mean I'm guessing?",
+          "fundaHint": "From 'Kvizzing World Cup I Ep7 ft Kartikeya 🇦🇪 Shivendra 🇮🇳 Lz' (@ 13m42s)",
+          "answer": "Colorado",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/s-07duPgDu0?t=822",
+          "episodeTitle": "Kvizzing World Cup I Ep7 ft Kartikeya 🇦🇪 Shivendra 🇮🇳 Lzafeer 🇮🇳 Sumit 🇮🇳"
+        },
+        {
           "clue": "Which actor played Om's loyal friend Papu Master in Om Shanti Om Gotham?",
-          "fundaHint": "From 'KVizzing Masters | Ep. 3: Shah Rukh Khan Special' (@ 25m35s on YouTube)",
+          "fundaHint": "From 'KVizzing Masters | Ep. 3: Shah Rukh Khan Special' (@ 25m33s)",
           "answer": "Talpare",
           "aliases": [],
-          "videoUrl": "https://youtu.be/3gwJmRWP6cQ?t=1535",
+          "videoUrl": "https://youtu.be/3gwJmRWP6cQ?t=1533",
           "episodeTitle": "KVizzing Masters | Ep. 3: Shah Rukh Khan Special"
         },
         {
           "clue": "Which actor played Om's loyal friend Papu Master in Om Shanti Om Gotham?",
-          "fundaHint": "From 'KVizzing Masters | Ep. 3: Shah Rukh Khan Special' (@ 26m03s on YouTube)",
+          "fundaHint": "From 'KVizzing Masters | Ep. 3: Shah Rukh Khan Special' (@ 26m00s)",
           "answer": "Maya Chadri",
           "aliases": [],
-          "videoUrl": "https://youtu.be/3gwJmRWP6cQ?t=1563",
-          "episodeTitle": "KVizzing Masters | Ep. 3: Shah Rukh Khan Special"
-        },
-        {
-          "clue": "The songs of Vir Zara were built from unreleased tunes By which late composer?",
-          "fundaHint": "From 'KVizzing Masters | Ep. 3: Shah Rukh Khan Special' (@ 26m28s on YouTube)",
-          "answer": "Madan moan",
-          "aliases": [],
-          "videoUrl": "https://youtu.be/3gwJmRWP6cQ?t=1588",
-          "episodeTitle": "KVizzing Masters | Ep. 3: Shah Rukh Khan Special"
-        },
-        {
-          "clue": "In My Name is Khan, Rizswan Khan lives with which condition?",
-          "fundaHint": "From 'KVizzing Masters | Ep. 3: Shah Rukh Khan Special' (@ 27m44s on YouTube)",
-          "answer": "Asperger",
-          "aliases": [],
-          "videoUrl": "https://youtu.be/3gwJmRWP6cQ?t=1664",
-          "episodeTitle": "KVizzing Masters | Ep. 3: Shah Rukh Khan Special"
-        },
-        {
-          "clue": "In My Name is Khan, Rizswan Khan lives with which condition?",
-          "fundaHint": "From 'KVizzing Masters | Ep. 3: Shah Rukh Khan Special' (@ 27m51s on YouTube)",
-          "answer": "Aspersure",
-          "aliases": [],
-          "videoUrl": "https://youtu.be/3gwJmRWP6cQ?t=1671",
-          "episodeTitle": "KVizzing Masters | Ep. 3: Shah Rukh Khan Special"
-        },
-        {
-          "clue": "In My Name is Khan, Rizswan Khan lives with which condition?",
-          "fundaHint": "From 'KVizzing Masters | Ep. 3: Shah Rukh Khan Special' (@ 28m13s on YouTube)",
-          "answer": "Dubai",
-          "aliases": [],
-          "videoUrl": "https://youtu.be/3gwJmRWP6cQ?t=1693",
-          "episodeTitle": "KVizzing Masters | Ep. 3: Shah Rukh Khan Special"
-        },
-        {
-          "clue": "Goam. Aspures. Asperger is correct. Aspersure is correct which is now classified as part of autism spectrum disorder. Last question. Happy New Year's heist takes place during a dance championship in which city?",
-          "fundaHint": "From 'KVizzing Masters | Ep. 3: Shah Rukh Khan Special' (@ 28m28s on YouTube)",
-          "answer": "Fantastic. Dubai",
-          "aliases": [],
-          "videoUrl": "https://youtu.be/3gwJmRWP6cQ?t=1708",
+          "videoUrl": "https://youtu.be/3gwJmRWP6cQ?t=1560",
           "episodeTitle": "KVizzing Masters | Ep. 3: Shah Rukh Khan Special"
         }
       ]
     }
   },
   {
-    "id": "kv-show-and-comedians-harvest",
-    "title": "The KViz Show & Comedians Tour · Real Transcript Pack",
+    "id": "kv-worldcup-masters-v4",
+    "title": "KVizzing World Cup 2026 & Masters · Vol. 4",
     "format": "pounce_bounce",
-    "difficulty": "medium",
-    "thumbnail": "🎟️",
-    "description": "Real stage & panel questions mined from The KViz Show city editions and KVizzing with the Comedians transcripts!",
-    "source_tag": "Harvested from YouTube",
-    "question_count": 10,
+    "difficulty": "hard",
+    "thumbnail": "🌍",
+    "description": "Real championship questions mined from KVizzing World Cup 2026 & KVizzing Masters (Dhoni, Harry Potter & SRK Specials)!",
+    "source_tag": "World Cup & Masters",
+    "question_count": 8,
     "payload": {
       "pouncePoints": 10,
       "pouncePenalty": -5,
       "directPoints": 10,
+      "infibounce": true,
       "questions": [
         {
-          "clue": "Campaign, etc. A lot of other famous campaigns. What is the subject matter of this book?",
-          "fundaHint": "From 'KVizzing With The Comedians | Independence Day Special' (@ 30m20s on YouTube)",
+          "clue": "The songs of Vir Zara were built from unreleased tunes By which late composer?",
+          "fundaHint": "From 'KVizzing Masters | Ep. 3: Shah Rukh Khan Special' (@ 26m26s)",
+          "answer": "Madan moan",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/3gwJmRWP6cQ?t=1586",
+          "episodeTitle": "KVizzing Masters | Ep. 3: Shah Rukh Khan Special"
+        },
+        {
+          "clue": "In My Name is Khan, Rizswan Khan lives with which condition?",
+          "fundaHint": "From 'KVizzing Masters | Ep. 3: Shah Rukh Khan Special' (@ 27m42s)",
+          "answer": "Asperger",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/3gwJmRWP6cQ?t=1662",
+          "episodeTitle": "KVizzing Masters | Ep. 3: Shah Rukh Khan Special"
+        },
+        {
+          "clue": "In My Name is Khan, Rizswan Khan lives with which condition?",
+          "fundaHint": "From 'KVizzing Masters | Ep. 3: Shah Rukh Khan Special' (@ 27m50s)",
+          "answer": "Aspersure",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/3gwJmRWP6cQ?t=1670",
+          "episodeTitle": "KVizzing Masters | Ep. 3: Shah Rukh Khan Special"
+        },
+        {
+          "clue": "In My Name is Khan, Rizswan Khan lives with which condition?",
+          "fundaHint": "From 'KVizzing Masters | Ep. 3: Shah Rukh Khan Special' (@ 28m07s)",
+          "answer": "Dubai",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/3gwJmRWP6cQ?t=1687",
+          "episodeTitle": "KVizzing Masters | Ep. 3: Shah Rukh Khan Special"
+        },
+        {
+          "clue": "What is the name of Hagrid's giant half brother? Nikon just give me two seconds. Just yes just yes just yes just yes just yes just yes just yes just yes just yes just yes just freaking hell. grab if I'm not wrong?",
+          "fundaHint": "From 'KVizzing Masters | Ep. 2: Harry Potter Special' (@ 21m20s)",
+          "answer": "Gro",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/EVHKixxfYPU?t=1280",
+          "episodeTitle": "KVizzing Masters | Ep. 2: Harry Potter Special"
+        },
+        {
+          "clue": "Who guards the entrance to the Gryffindor common room?",
+          "fundaHint": "From 'KVizzing Masters | Ep. 2: Harry Potter Special' (@ 21m38s)",
+          "answer": "Fat Lady",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/EVHKixxfYPU?t=1298",
+          "episodeTitle": "KVizzing Masters | Ep. 2: Harry Potter Special"
+        },
+        {
+          "clue": "Which other Hogwarts student born at the end of July could?",
+          "fundaHint": "From 'KVizzing Masters | Ep. 2: Harry Potter Special' (@ 21m53s)",
+          "answer": "Neville Long Bottom",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/EVHKixxfYPU?t=1313",
+          "episodeTitle": "KVizzing Masters | Ep. 2: Harry Potter Special"
+        },
+        {
+          "clue": "Questions to go. Before the first feast, Dumbledore's few words are four nonsense terms starting N, B, O, and T. Meaning a fool, veil fat, a leftover, and a pinch. What are the four words?",
+          "fundaHint": "From 'KVizzing Masters | Ep. 2: Harry Potter Special' (@ 23m08s)",
+          "answer": "Elen",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/EVHKixxfYPU?t=1388",
+          "episodeTitle": "KVizzing Masters | Ep. 2: Harry Potter Special"
+        }
+      ]
+    }
+  },
+  {
+    "id": "kv-worldcup-masters-v5",
+    "title": "KVizzing World Cup 2026 & Masters · Vol. 5",
+    "format": "pounce_bounce",
+    "difficulty": "hard",
+    "thumbnail": "🌍",
+    "description": "Real championship questions mined from KVizzing World Cup 2026 & KVizzing Masters (Dhoni, Harry Potter & SRK Specials)!",
+    "source_tag": "World Cup & Masters",
+    "question_count": 5,
+    "payload": {
+      "pouncePoints": 10,
+      "pouncePenalty": -5,
+      "directPoints": 10,
+      "infibounce": true,
+      "questions": [
+        {
+          "clue": "One for this round. Brian De Palma reportedly paid just $2,500 for the film rights to this 1974 debut novel. His 1976 film helped turn this novel paperback into a bestseller. In it, a bullied teenager with telekinetic powers takes her revenge at the prom after a bucket of pig's blood is tipped over her. What novel are we talking about?",
+          "fundaHint": "From 'KVizzing Masters | Ep. 1: Dhoni Special' (@ 12m59s)",
+          "answer": "Carrie",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/tEdhjXRh6E0?t=779",
+          "episodeTitle": "KVizzing Masters | Ep. 1: Dhoni Special"
+        },
+        {
+          "clue": "Before Jharkhand became a state Dhoni made his first class debut in 99 2000 for which team?",
+          "fundaHint": "From 'KVizzing Masters | Ep. 1: Dhoni Special' (@ 18m36s)",
+          "answer": "Bihar",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/tEdhjXRh6E0?t=1116",
+          "episodeTitle": "KVizzing Masters | Ep. 1: Dhoni Special"
+        },
+        {
+          "clue": "His only wicket in international cricket came in a 2009 ODI?",
+          "fundaHint": "From 'KVizzing Masters | Ep. 1: Dhoni Special' (@ 18m52s)",
+          "answer": "Travis Dowlin",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/tEdhjXRh6E0?t=1132",
+          "episodeTitle": "KVizzing Masters | Ep. 1: Dhoni Special"
+        },
+        {
+          "clue": "During India's 2006 tour of Pakistan, which head of state publicly advised Dhoni never to cut his long?",
+          "fundaHint": "From 'KVizzing Masters | Ep. 1: Dhoni Special' (@ 19m17s)",
+          "answer": "Parvez Musharraf",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/tEdhjXRh6E0?t=1157",
+          "episodeTitle": "KVizzing Masters | Ep. 1: Dhoni Special"
+        },
+        {
+          "clue": "Gautam. Got out for a duck. Got out for a duck plus seven to Gautam. Question number six. Dhoni sealed the 2011 World Cup final with a six which which which Sri Lankan bowler?",
+          "fundaHint": "From 'KVizzing Masters | Ep. 1: Dhoni Special' (@ 20m43s)",
+          "answer": "Australia",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/tEdhjXRh6E0?t=1243",
+          "episodeTitle": "KVizzing Masters | Ep. 1: Dhoni Special"
+        }
+      ]
+    }
+  },
+  {
+    "id": "kv-movies-pop-v1",
+    "title": "KVizzing Cinema, Bollywood & Pop Culture · Vol. 1",
+    "format": "pounce_bounce",
+    "difficulty": "medium",
+    "thumbnail": "🍿",
+    "description": "Real movie, music, Oscars & pop-culture clues mined from Movies Edition, Pop Culture Edition & themed streams!",
+    "source_tag": "Cinema & Pop Transcripts",
+    "question_count": 8,
+    "payload": {
+      "pouncePoints": 10,
+      "pouncePenalty": -5,
+      "directPoints": 10,
+      "infibounce": false,
+      "questions": [
+        {
+          "clue": "Stayed inescapable on the charts the whole time, lending his voice to a torch song duet with a pop provoc provocure and to a 2024 record shattering collaboration with a K-pop soloist. Then earlier this year, January 2026, he finally stepped out alone again and his comeback single, I just might debuted at number one, name the singer?",
+          "fundaHint": "From 'Music KViz || KVizzing Evenings With Members' (@ 34m11s)",
+          "answer": "Bruno Mars",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/fl9QfRE6C9s?t=2051",
+          "episodeTitle": "Music KViz || KVizzing Evenings With Members"
+        },
+        {
+          "clue": "The director, known for his feel-good narratives, initially cast SRK in the protagonist role, but destiny had other plans. His right hand man, which is the protagonist right hand fictional man in the film, was originally named Khujli, but was later given a name that sparked instant recall. What cult classic are we talking about?",
+          "fundaHint": "From 'Shah Rukh KViz I Quiz I Quizzing I Quiz Show I Shah Rukh' (@ 21m36s)",
+          "answer": "Munnabhai",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/hb5b3wmV-NM?t=1296",
+          "episodeTitle": "Shah Rukh KViz I Quiz I Quizzing I Quiz Show I Shah Rukh Khan I SRK I Movies I Bollywood"
+        },
+        {
+          "clue": "Battle on the bridge. Okay. Harlem Terror is the one where we're struggling a little. , is that just from Captain America one?",
+          "fundaHint": "From 'The KViz Show S4 E6 || Movies Edition || Bangalore' (@ 32m11s)",
+          "answer": "Battle of New York",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/vUKNLeI-J84?t=1931",
+          "episodeTitle": "The KViz Show S4 E6 || Movies Edition || Bangalore"
+        },
+        {
+          "clue": "In his villainy but with the X-Men split from the other Marvel entities due to movie studio rights the production team behind this 2015 movie gave X and Y A different origin story with no Magneto in the universe because there's no Magneto in the Marvel Universe X and Y are test subjects for hydras Baron Wolfgang one strucker so who are X and Y?",
+          "fundaHint": "From 'KVizzing with the Comedians - Pop Culture Edition || EP3' (@ 18m54s)",
+          "answer": "Scarlet Witch yes that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/WX2z4VTY8Yo?t=1134",
+          "episodeTitle": "KVizzing with the Comedians - Pop Culture Edition || EP3. Abish, Chirayu, Jose, Sulagna"
+        },
+        {
+          "clue": "The many injustices against the Mexicans. Now, the antics of this Mexican is believed to have inspired John Rollin Murieta and thus a character based upon him first appeared in a short story called The Curse of Capistrano in 1990. Okay, there's also the book cover of Curse of Capistrano. Tell me which character are we talking about?",
+          "fundaHint": "From 'KVizzing With The Comedians - MELA Edition | SF1 ft. Dev' (@ 19m42s)",
+          "answer": "Zorro",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/paI8r78JMxg?t=1182",
+          "episodeTitle": "KVizzing With The Comedians - MELA Edition | SF1 ft. Devaiah, Kenny, Prashasti & Tanmay"
+        },
+        {
+          "clue": "Wow. What a star That was good. I got confused cuz Snowball is in Stuart Little also. But this is a 1945 1945. Is it Pig?",
+          "fundaHint": "From 'KVizzing With The Comedians - MELA Edition | SF1 ft. Dev' (@ 35m41s)",
+          "answer": "Animal Farm",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/paI8r78JMxg?t=2141",
+          "episodeTitle": "KVizzing With The Comedians - MELA Edition | SF1 ft. Devaiah, Kenny, Prashasti & Tanmay"
+        },
+        {
+          "clue": "Movie, Jagdeep, central India, small-time businessman. Which film are we talking about?",
+          "fundaHint": "From 'KVizzing With The Comedians - MELA Edition | SF1 ft. Dev' (@ 46m46s)",
+          "answer": "Soorma Bhopali",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/paI8r78JMxg?t=2806",
+          "episodeTitle": "KVizzing With The Comedians - MELA Edition | SF1 ft. Devaiah, Kenny, Prashasti & Tanmay"
+        },
+        {
+          "clue": "Person lives with mother. Impressive camera work. Just to clarify this the character also lives with the mother, right, in the movie?",
+          "fundaHint": "From 'KVizzing With The Comedians - MELA Edition | SF1 ft. Dev' (@ 53m50s)",
+          "answer": "Mhm",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/paI8r78JMxg?t=3230",
+          "episodeTitle": "KVizzing With The Comedians - MELA Edition | SF1 ft. Devaiah, Kenny, Prashasti & Tanmay"
+        }
+      ]
+    }
+  },
+  {
+    "id": "kv-movies-pop-v2",
+    "title": "KVizzing Cinema, Bollywood & Pop Culture · Vol. 2",
+    "format": "pounce_bounce",
+    "difficulty": "medium",
+    "thumbnail": "🍿",
+    "description": "Real movie, music, Oscars & pop-culture clues mined from Movies Edition, Pop Culture Edition & themed streams!",
+    "source_tag": "Cinema & Pop Transcripts",
+    "question_count": 8,
+    "payload": {
+      "pouncePoints": 10,
+      "pouncePenalty": -5,
+      "directPoints": 10,
+      "infibounce": false,
+      "questions": [
+        {
+          "clue": "Why I was cuz the question was what which company of soup does Andy Warhol keep painting?",
+          "fundaHint": "From 'KVizzing With The Comedians - MELA Edition | Finale ft. ' (@ 13m08s)",
+          "answer": "Judas",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/yQuVXq57cY4?t=788",
+          "episodeTitle": "KVizzing With The Comedians - MELA Edition | Finale ft. Anuya, Devaiah, Kenny & Rohan"
+        },
+        {
+          "clue": "Will be to Devaiya. Devaiya, this is for you. It came to limelight in 1996 when it was responsible for bringing the Miss World pageant to India. Filmography is on the right. Tell me what are we talking about?",
+          "fundaHint": "From 'KVizzing With The Comedians - MELA Edition | Finale ft. ' (@ 19m32s)",
+          "answer": "Amitabh Oh",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/yQuVXq57cY4?t=1172",
+          "episodeTitle": "KVizzing With The Comedians - MELA Edition | Finale ft. Anuya, Devaiah, Kenny & Rohan"
+        },
+        {
+          "clue": "Devaiya, this is for you. It came to limelight in 1996 when it was responsible for bringing the Miss World pageant to India. Filmography is on the right. Tell me what are we talking about?",
+          "fundaHint": "From 'KVizzing With The Comedians - MELA Edition | Finale ft. ' (@ 19m45s)",
+          "answer": "ABCL",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/yQuVXq57cY4?t=1185",
+          "episodeTitle": "KVizzing With The Comedians - MELA Edition | Finale ft. Anuya, Devaiah, Kenny & Rohan"
+        },
+        {
+          "clue": "Jal Le Jaa Meme. 10 points there for Anuya. And I come to Devayya. Okay. Dave, this is your question. Yeah. This is a still from the movie Home Alone. Identify the work?",
+          "fundaHint": "From 'KVizzing With The Comedians - MELA Edition | Finale ft. ' (@ 28m49s)",
+          "answer": "Scream by Edvard Munch",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/yQuVXq57cY4?t=1729",
+          "episodeTitle": "KVizzing With The Comedians - MELA Edition | Finale ft. Anuya, Devaiah, Kenny & Rohan"
+        },
+        {
+          "clue": "Quiz begins. I just want to say that Kenny, shabash to you. Thank you. Shabash shabash, man. This is so beautiful. Kenny, shabash to you. Shabash to you. Okay, the order now will be Rohan, Kenneth, Dev and Anuya. This is Rohan's direct. we stick with we come back to Dali now. In 1969, Dali created these illustrations for which literary masterpiece from 1865?",
+          "fundaHint": "From 'KVizzing With The Comedians - MELA Edition | Finale ft. ' (@ 31m42s)",
+          "answer": "Alice in Wonderland",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/yQuVXq57cY4?t=1902",
+          "episodeTitle": "KVizzing With The Comedians - MELA Edition | Finale ft. Anuya, Devaiah, Kenny & Rohan"
+        },
+        {
+          "clue": "Massachusetts. Oh whatever. Tough name to choose. Nobody. There's a whole history behind it. It's quite Yeah yeah Harvard University is quite but not Can he Oxford College of Engineering in Bangalore?",
+          "fundaHint": "From 'KVizzing With The Comedians - MELA Edition | Finale ft. ' (@ 40m11s)",
+          "answer": "Toni Morrison",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/yQuVXq57cY4?t=2411",
+          "episodeTitle": "KVizzing With The Comedians - MELA Edition | Finale ft. Anuya, Devaiah, Kenny & Rohan"
+        },
+        {
+          "clue": "Dishwasher. Who a lot of women. Yeah what is this movie, dude?",
+          "fundaHint": "From 'KVizzing With The Comedians - MELA Edition | Finale ft. ' (@ 45m15s)",
+          "answer": "Midnight Cowboy",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/yQuVXq57cY4?t=2715",
+          "episodeTitle": "KVizzing With The Comedians - MELA Edition | Finale ft. Anuya, Devaiah, Kenny & Rohan"
+        },
+        {
+          "clue": "Eyewitnesses. It describes a situation in which an event is given contradictory interpretations or descriptions by the individuals involved. The effect is named after the film X which involves various characters providing subjective, alternative, self-serving, and contradictory versions of the same incident. Identify the movie?",
+          "fundaHint": "From 'KVizzing With The Comedians - MELA Edition | Finale ft. ' (@ 56m24s)",
+          "answer": "Rashomon effect",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/yQuVXq57cY4?t=3384",
+          "episodeTitle": "KVizzing With The Comedians - MELA Edition | Finale ft. Anuya, Devaiah, Kenny & Rohan"
+        }
+      ]
+    }
+  },
+  {
+    "id": "kv-movies-pop-v3",
+    "title": "KVizzing Cinema, Bollywood & Pop Culture · Vol. 3",
+    "format": "pounce_bounce",
+    "difficulty": "medium",
+    "thumbnail": "🍿",
+    "description": "Real movie, music, Oscars & pop-culture clues mined from Movies Edition, Pop Culture Edition & themed streams!",
+    "source_tag": "Cinema & Pop Transcripts",
+    "question_count": 8,
+    "payload": {
+      "pouncePoints": 10,
+      "pouncePenalty": -5,
+      "directPoints": 10,
+      "infibounce": false,
+      "questions": [
+        {
+          "clue": "Will be to hsh hsh this is for you amul's tribute is dedicated to which actor okay pus in Shakespeare magical in dash 1934 to 2024 from what I remember it's a Bengali?",
+          "fundaHint": "From 'The KViz Show S3E14 I Movies Quiz I Quizzing I Quiz Show' (@ 15m35s)",
+          "answer": "Maggie Smith that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/gshfs50Jkxk?t=935",
+          "episodeTitle": "The KViz Show S3E14 I Movies Quiz I Quizzing I Quiz Show I Trivia I Film Trivia I Movies"
+        },
+        {
+          "clue": "It was second in a string of nine films on which Shakti Samanta and Rajesh Khanna collaborated. According to the Hindu, on screen Rajesh Khanna never appeared to be lip syncing. So convincing were his expressions, his presence backed by the music remained the main source of strength for a movie success. Name the Bollywood?",
+          "fundaHint": "From 'The KViz Show S3E8 I Movies Quiz I Quizzing I Quiz Show ' (@ 14m15s)",
+          "answer": "Kati Patang",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/XYkBX0GZLzY?t=855",
+          "episodeTitle": "The KViz Show S3E8 I Movies Quiz I Quizzing I Quiz Show I Bengaluru I Trivia"
+        },
+        {
+          "clue": "Finds himself caught between loyalty and survival leading to a fierce showdown at the kuma with the help of a powerful political figure anud navigates through a web of betrayal and revenge what is the name of this film and identify the missing?",
+          "fundaHint": "From 'The KViz Show S3E2: Movies Quiz II Kumar Varun II Quiz I' (@ 4m53s)",
+          "answer": "Iran Khan yes that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/MMdoEXYuYGY?t=293",
+          "episodeTitle": "The KViz Show S3E2: Movies Quiz II Kumar Varun II Quiz II Quiz Show II Quizzing II Trivia"
+        },
+        {
+          "clue": "Finkel it was Finkel himself who suggested the name that we are looking for the name X which is based on a pop culture phenomenon of the 1960s what are we talking about?",
+          "fundaHint": "From 'KVizzing with the Comedians - Pop Culture Edition || SF1' (@ 11m08s)",
+          "answer": "Wrestlemania Wrestlemania that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/SfNGFVKSlTU?t=668",
+          "episodeTitle": "KVizzing with the Comedians - Pop Culture Edition || SF1 Anuya, Kenny, Smritika & Sulagna"
+        },
+        {
+          "clue": "IMAX and released early in its entirety as a teaser which movie and director are we talking about?",
+          "fundaHint": "From 'KVizzing with the Comedians - Pop Culture Edition || SF1' (@ 41m34s)",
+          "answer": "Nolan",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/SfNGFVKSlTU?t=2494",
+          "episodeTitle": "KVizzing with the Comedians - Pop Culture Edition || SF1 Anuya, Kenny, Smritika & Sulagna"
+        },
+        {
+          "clue": "Will be to Hussein Hussein Rohan and his father jog together each morning one day Rohan finally outruns his father metaphorically and literally which film?",
+          "fundaHint": "From 'KVizzing with the Comedians - Pop Culture Edition || EP4' (@ 26m07s)",
+          "answer": "Udan",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/V-s8UjEChTU?t=1567",
+          "episodeTitle": "KVizzing with the Comedians - Pop Culture Edition || EP4. Aanchal, Kenny, Hussain & Shaad"
+        },
+        {
+          "clue": "Hussain again I'm talking about a certain show Robert kirksman mature audiences comic comes to animated life in this series which details the struggles of newly?",
+          "fundaHint": "From 'KVizzing with the Comedians - Pop Culture Edition || EP4' (@ 33m51s)",
+          "answer": "Source Invincible that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/V-s8UjEChTU?t=2031",
+          "episodeTitle": "KVizzing with the Comedians - Pop Culture Edition || EP4. Aanchal, Kenny, Hussain & Shaad"
+        },
+        {
+          "clue": "Release and the story was told again in 2006 which movie are we talking about?",
+          "fundaHint": "From 'KVizzing with the Comedians - Pop Culture Edition || SF2' (@ 44m55s)",
+          "answer": "Tushar um that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/v1sbOSYmdo4?t=2695",
+          "episodeTitle": "KVizzing with the Comedians - Pop Culture Edition || SF2 Abish, Hussain, Nihal & Tushar"
+        }
+      ]
+    }
+  },
+  {
+    "id": "kv-cricket-sports-v1",
+    "title": "IPL, Kohli & Sports Quick Buzzer Sprint",
+    "format": "rapid_buzzer",
+    "difficulty": "medium",
+    "thumbnail": "🏏",
+    "description": "Open-to-all fastest-finger buzzer sprint (+10 / -5, 25s shot clock) mined from Cricket & Football Edition and IPL/Kohli KViz!",
+    "source_tag": "Sports Transcripts",
+    "question_count": 7,
+    "payload": {
+      "points": 10,
+      "wrongPenalty": -5,
+      "shotClockSec": 25,
+      "questions": [
+        {
+          "clue": "A very unwanted stat unwanted record that two players achieve. Only two players in the entire history of IPL who have batted who have been on the crease for more than an hour and did not hit a single boundary. One case happened very recently this IPL and before that it had happened only once back in 2017. Who are the two players?",
+          "fundaHint": "From 'IPL KViz || KVizzing Evenings With Members' (@ 14m33s)",
+          "answer": "Rutard",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/niK4qhDGQxA?t=873",
+          "episodeTitle": "IPL KViz || KVizzing Evenings With Members"
+        },
+        {
+          "clue": "Balvinder Sandhu, Manindra Singh, Ravi Shashri, Kiri Azad also bowled four. There's one guy on the end bowling 30 overs continuously. Who is this?",
+          "fundaHint": "From 'Cricket KViz With Members' (@ 21m19s)",
+          "answer": "Bishan Singh but Kapil",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/-rsK_Yia2D0?t=1279",
+          "episodeTitle": "Cricket KViz With Members"
+        },
+        {
+          "clue": "Completed yet another ignominous departure often remembered for one vicious encounter which happened at Trendbridge in 1998 during the fourth test between England and South Africa who is X essentially in one line was famous Glen McGrad rivalry and he was one of McGrad's most famous bunnies which cricketer are we talking about?",
+          "fundaHint": "From 'The KViz Show S4E3 || Sports Edition || Mumbai' (@ 30m14s)",
+          "answer": "Michael Atheertton",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/KcwoBeTa1nY?t=1814",
+          "episodeTitle": "The KViz Show S4E3 || Sports Edition || Mumbai"
+        },
+        {
+          "clue": "Anirban, this is a top 10 list. Just tell me what is this a top 10 of. Okay. Look at the players their career span is giving match innings and something is X. Essentially you just need to tell me what is X?",
+          "fundaHint": "From 'KVizzing With The Comedians Cricket & Football Edition  ' (@ 23m38s)",
+          "answer": "Number of ducks",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/28OX2yyOMU4?t=1418",
+          "episodeTitle": "KVizzing With The Comedians Cricket & Football Edition    Final ft  Angad, Anirban, Aravind & Rahul"
+        },
+        {
+          "clue": "Number six, honor the temples where he played and his sacred shirts. Number seven, don't proclaim X as a member of any single team. Number eight, preach and spread the principles of the church of X. Number nine, make X your middle name. Number 10, name your first son X. Okay?",
+          "fundaHint": "From 'KVizzing With The Comedians Cricket & Football Edition  ' (@ 35m23s)",
+          "answer": "X Maradona",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/28OX2yyOMU4?t=2123",
+          "episodeTitle": "KVizzing With The Comedians Cricket & Football Edition    Final ft  Angad, Anirban, Aravind & Rahul"
+        },
+        {
+          "clue": "What deterred me from Argentina? Because it's blue and white, which is why I asked if?",
+          "fundaHint": "From 'KVizzing With The Comedians Cricket & Football Edition  ' (@ 36m27s)",
+          "answer": "Arvind if say that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/28OX2yyOMU4?t=2187",
+          "episodeTitle": "KVizzing With The Comedians Cricket & Football Edition    Final ft  Angad, Anirban, Aravind & Rahul"
+        },
+        {
+          "clue": "To Anirban. Anirban, as you all know, Premier League Player of the Season is an award that started in '94-'95. It's an annual award to recognize the best player of the Premier League in each each season. Okay, Alan Shearer was its first recipient back in mid-'90s. Very simple question. Who is the only goalkeeper till date to win Premier?",
+          "fundaHint": "From 'KVizzing With The Comedians Cricket & Football Edition  ' (@ 42m02s)",
+          "answer": "Peter Schmeichel",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/28OX2yyOMU4?t=2522",
+          "episodeTitle": "KVizzing With The Comedians Cricket & Football Edition    Final ft  Angad, Anirban, Aravind & Rahul"
+        }
+      ]
+    }
+  },
+  {
+    "id": "kv-biztech-india-v1",
+    "title": "BizTech, Brands & India Quiz Vault · Vol. 1",
+    "format": "pounce_bounce",
+    "difficulty": "medium",
+    "thumbnail": "🇮🇳",
+    "description": "Startup origins, global geography, Indian history & brand stories mined from BizTech, Travel & India Quiz transcripts!",
+    "source_tag": "BizTech & India Transcripts",
+    "question_count": 8,
+    "payload": {
+      "pouncePoints": 10,
+      "pouncePenalty": -5,
+      "directPoints": 10,
+      "infibounce": false,
+      "questions": [
+        {
+          "clue": "Principality about 25 kilometers long west veg between Switzerland and Austria with a capital called Wadus a castle on the hill and an economy built on financial services and famously dentures. Bryson goes finds essentially nothing happening and reports that faithfully. What country are we talking about?",
+          "fundaHint": "From 'Travel KViz || KVizzing Evenings With Members' (@ 16m30s)",
+          "answer": "so Lenstein",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/bt8bIhmLOLM?t=990",
+          "episodeTitle": "Travel KViz || KVizzing Evenings With Members"
+        },
+        {
+          "clue": "Dentures. Bryson goes finds essentially nothing happening and reports that faithfully. What country are we talking about?",
+          "fundaHint": "From 'Travel KViz || KVizzing Evenings With Members' (@ 16m43s)",
+          "answer": "Lenstein",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/bt8bIhmLOLM?t=1003",
+          "episodeTitle": "Travel KViz || KVizzing Evenings With Members"
+        },
+        {
+          "clue": "Will be to Mahita. Okay. At the 2025 Medgala whose theme celebrated black dandism and tailoring. This man became the first Indian male actor to walk the carpet. Dressed head to toe in black sabisachi. Black diet sabisachi with a jeweled tiger head cane. All I want from you is who are we?",
+          "fundaHint": "From 'Fashion KViz || KVizzing Evenings With Members' (@ 11m43s)",
+          "answer": "Shah Ruk Khan",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/3yo5PtYo22o?t=703",
+          "episodeTitle": "Fashion KViz || KVizzing Evenings With Members"
+        },
+        {
+          "clue": "Roman brand almost 100 years old. They have a very iconic bag that Maria Gradzia Churi helped co-create that came out in late '90s. If all three of you No, I was saying if you guys want I can tell you the the bag type also without the brand like they are known as dash bags. Of course wants but Maha KP do you guys want to do you guys also want?",
+          "fundaHint": "From 'Fashion KViz || KVizzing Evenings With Members' (@ 30m36s)",
+          "answer": "Fendi",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/3yo5PtYo22o?t=1836",
+          "episodeTitle": "Fashion KViz || KVizzing Evenings With Members"
+        },
+        {
+          "clue": "Eight infy bounds, eight reverse infy bounds. last four questions we'll do buzzer. Did you guys see the movie squeeze and all?",
+          "fundaHint": "From 'The KViz Show S4 E7 || Business Edition || Bangalore' (@ 5m03s)",
+          "answer": "White Hat Jr",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/qUmfvo6jfM0?t=303",
+          "episodeTitle": "The KViz Show S4 E7 || Business Edition || Bangalore"
+        },
+        {
+          "clue": "What they call this incident if that's a tribute to Last Supper?",
+          "fundaHint": "From 'KVizzing With The Comedians - BizTech Edition | Finale f' (@ 8m08s)",
+          "answer": "Diners Club",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/4pWo1tmJlvI?t=488",
+          "episodeTitle": "KVizzing With The Comedians - BizTech Edition | Finale ft. Biswa, Devaiah, Kanan & Prashant"
+        },
+        {
+          "clue": "In skills. Maybe you should take quizzing classes there, Kannan. frontrow.com Okay. Please, give me equity or give me death. Sorry. What is mooring lines?",
+          "fundaHint": "From 'KVizzing With The Comedians - BizTech Edition | Finale f' (@ 11m21s)",
+          "answer": "Kevlar",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/4pWo1tmJlvI?t=681",
+          "episodeTitle": "KVizzing With The Comedians - BizTech Edition | Finale ft. Biswa, Devaiah, Kanan & Prashant"
+        },
+        {
+          "clue": "Will be to Kannan. Kannan, certain company while naming the second iteration of their wildly successful product came up with many different options for the name. According to executive Robby Bach or Bach, they didn't want to name it?",
+          "fundaHint": "From 'KVizzing With The Comedians - BizTech Edition | Finale f' (@ 19m00s)",
+          "answer": "Xbox 360",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/4pWo1tmJlvI?t=1140",
+          "episodeTitle": "KVizzing With The Comedians - BizTech Edition | Finale ft. Biswa, Devaiah, Kanan & Prashant"
+        }
+      ]
+    }
+  },
+  {
+    "id": "kv-biztech-india-v2",
+    "title": "BizTech, Brands & India Quiz Vault · Vol. 2",
+    "format": "pounce_bounce",
+    "difficulty": "medium",
+    "thumbnail": "🇮🇳",
+    "description": "Startup origins, global geography, Indian history & brand stories mined from BizTech, Travel & India Quiz transcripts!",
+    "source_tag": "BizTech & India Transcripts",
+    "question_count": 8,
+    "payload": {
+      "pouncePoints": 10,
+      "pouncePenalty": -5,
+      "directPoints": 10,
+      "infibounce": false,
+      "questions": [
+        {
+          "clue": "Yeah, for every question, biggest fan of Amul. Yeah. Amul ka ad, Super Bowl ka sara funda. What is the name of Amul girl?",
+          "fundaHint": "From 'KVizzing With The Comedians - BizTech Edition | Finale f' (@ 34m13s)",
+          "answer": "Enter the Dragon",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/4pWo1tmJlvI?t=2053",
+          "episodeTitle": "KVizzing With The Comedians - BizTech Edition | Finale ft. Biswa, Devaiah, Kanan & Prashant"
+        },
+        {
+          "clue": "The premium dig jaws. Well done guys. That's the most important answer that you needed to do. All this canva nothing. This is the most important thing. Yes. Two beers. Two beers. A to extra already know. And we'll give more if any other team feels generous. Young group of consultants. They need some beer. Okay. Cool. Okay. Who answered this?",
+          "fundaHint": "From 'Tech Meets Trivia! | Kumar Varun in Collaboration with H' (@ 34m22s)",
+          "answer": "Ubuntu",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/e1HFVtffV6A?t=2062",
+          "episodeTitle": "Tech Meets Trivia! | Kumar Varun in Collaboration with Hirist.tech"
+        },
+        {
+          "clue": "Is 15 will be open for everyone remember. And somebody else Natasha you can also see who raised their whatever. Okay, because last time they were asking for TRS and all. Okay, so now Natasha will decide?",
+          "fundaHint": "From 'Tech Meets Trivia! | Kumar Varun in Collaboration with H' (@ 34m59s)",
+          "answer": "Airbnb",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/e1HFVtffV6A?t=2099",
+          "episodeTitle": "Tech Meets Trivia! | Kumar Varun in Collaboration with Hirist.tech"
+        },
+        {
+          "clue": "Which brand did the following blanks refer to so you can fill in the blanks with a certain brand name this is?",
+          "fundaHint": "From 'KVizzing with the Comedians Business Edition || QF1 FT. ' (@ 18m33s)",
+          "answer": "Rolls-Royce Rolls-Royce that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/FQNzfDMGqZY?t=1113",
+          "episodeTitle": "KVizzing with the Comedians Business Edition || QF1 FT. Ashish, Rahul, Shamik & Sonali"
+        },
+        {
+          "clue": "Is to kanam kannan very straightforward question just identify the brand?",
+          "fundaHint": "From 'KVizzing With The Comedians - BizTech Edition | SF2 ft. ' (@ 30m23s)",
+          "answer": "KFC AFC that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/jxe8daGt-Ns?t=1823",
+          "episodeTitle": "KVizzing With The Comedians - BizTech Edition | SF2 ft. Angad, Kanan, Prashant & Sorabh"
+        },
+        {
+          "clue": "Derived from its original branding. The founder, who once faced a dramatic kidnapping incident in 1971, was listed among the world's richest individuals by Forbes in 2010. His business is split into two separate entities based on geography, reflecting a family dispute over cigarette sales. What is the name of this well-known discount supermarket chain?",
+          "fundaHint": "From 'The KViz Show S3E9 I BizTech I Kumar Varun I Quiz I Quiz' (@ 11m53s)",
+          "answer": "Aldi",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/S_w0dYjWPsw?t=713",
+          "episodeTitle": "The KViz Show S3E9 I BizTech I Kumar Varun I Quiz I Quizzing I Quiz Show I Trivia I Business"
+        },
+        {
+          "clue": "The country of origin. Achha nahi hai. Yeah. Yeah, you're right. And okay, so this is this year's time. This year's time, right?",
+          "fundaHint": "From 'The KViz Show S3E3: BizTech I Quiz I Quizzing I Quiz Sho' (@ 35m27s)",
+          "answer": "I'll say Royal Challengers",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/uGsH0NitQjw?t=2127",
+          "episodeTitle": "The KViz Show S3E3: BizTech I Quiz I Quizzing I Quiz Show I Trivia I Mumbai"
+        },
+        {
+          "clue": "Well done words. It is bone me. , what else are you saying?",
+          "fundaHint": "From 'India KViz || Republic Day Special KVizzing Evenings Wit' (@ 27m35s)",
+          "answer": "Ghana",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/ed6DQs0CVtQ?t=1655",
+          "episodeTitle": "India KViz || Republic Day Special KVizzing Evenings With Members"
+        }
+      ]
+    }
+  },
+  {
+    "id": "kv-biztech-india-v3",
+    "title": "BizTech, Brands & India Quiz Vault · Vol. 3",
+    "format": "pounce_bounce",
+    "difficulty": "medium",
+    "thumbnail": "🇮🇳",
+    "description": "Startup origins, global geography, Indian history & brand stories mined from BizTech, Travel & India Quiz transcripts!",
+    "source_tag": "BizTech & India Transcripts",
+    "question_count": 8,
+    "payload": {
+      "pouncePoints": 10,
+      "pouncePenalty": -5,
+      "directPoints": 10,
+      "infibounce": false,
+      "questions": [
+        {
+          "clue": "Fortnite. This Odia festival features three newly built wooden dashes carrying dash, Balabadra and Subadra from the Singadir along the Baradandanda to the Gundich temple with a return journey called Bahudatra that includes a customary halt near the Mossima temple for Podapita. What is the festival?",
+          "fundaHint": "From 'Festivals of India KViz With Members || Diwali Week' (@ 15m31s)",
+          "answer": "Ratatiatra",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/jNrUbxM7tOQ?t=931",
+          "episodeTitle": "Festivals of India KViz With Members || Diwali Week"
+        },
+        {
+          "clue": "Customary halt near the Mossima temple for Podapita. What is the festival?",
+          "fundaHint": "From 'Festivals of India KViz With Members || Diwali Week' (@ 15m46s)",
+          "answer": "Ratiatra",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/jNrUbxM7tOQ?t=946",
+          "episodeTitle": "Festivals of India KViz With Members || Diwali Week"
+        },
+        {
+          "clue": "Initially as a B2B supplier of condiments to QSR which means quick service restaurants such as Domino's, Pizza Hut and Burger King. The company later expanded the retail market with products like ketchup, mayonnaise and salad dressings. In 2014, he raised 3 crore rupees for his flagship brand at a valuation of 105 cr. Who is this?",
+          "fundaHint": "From 'Shark Tank India KViz I Quiz I Quizzing I Quiz Show I Tr' (@ 12m44s)",
+          "answer": "Val of course VBA",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/HbBeau02Kko?t=764",
+          "episodeTitle": "Shark Tank India KViz I Quiz I Quizzing I Quiz Show I Trivia I KVizzing Evenings I Business"
+        },
+        {
+          "clue": "Others were injured the incident left a lasting impact on the city leading to changes in engineering regulations and influencing the development of safety standards to this day locals still reminisce about the Oddity of a flood caused not by water but the sweet and sticky molasses that once flooded the streets of eggs which city are we talking about?",
+          "fundaHint": "From 'KVizzing Evenings: World History Edition feat.  Biswa Ka' (@ 17m10s)",
+          "answer": "Ravi jadav Boston",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/lrekRDYbyS4?t=1030",
+          "episodeTitle": "KVizzing Evenings: World History Edition feat.  Biswa Kalyan Rath | Nihal Parashar | Prashant Raj"
+        },
+        {
+          "clue": "Morti or something like that no passing to r is it salimali it is salimali 13 points there to Resh for Resh. this is Dr. Salimali, Birdman of India as we used to call in our school days, school quizzing days. Who is known as birdman of India?",
+          "fundaHint": "From 'KVizzing with Members Ep 66 | Science & History | Guess ' (@ 15m09s)",
+          "answer": "Simali",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/snzc8-LcFqM?t=909",
+          "episodeTitle": "KVizzing with Members Ep 66 | Science & History | Guess If You Can!"
+        },
+        {
+          "clue": "Members of Parliament. A master of disguises and an escape genius, he was jailed nine times and managed to escape each time. After his last escape attempt, he disappeared and he hasn't been found since. By what famous nickname do we know him because name of course is Mithilesh Kumar Srivastava, but what's the famous nickname do we know him?",
+          "fundaHint": "From 'Kvizzing With The Comedians | India Quiz Edition | SF1 f' (@ 9m39s)",
+          "answer": "Natwarlal",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/SPyP1-3HFIw?t=579",
+          "episodeTitle": "Kvizzing With The Comedians | India Quiz Edition | SF1 ft. Anirban, Devaiah, Shivankit & Sunny"
+        },
+        {
+          "clue": "They did something on They used Doordarshan. Okay, that's the clue. They used Doordarshan. and so, your guess would be what did they do using Doordarshan?",
+          "fundaHint": "From 'Kvizzing With The Comedians | India Quiz Edition | SF1 f' (@ 51m33s)",
+          "answer": "Bobby",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/SPyP1-3HFIw?t=3093",
+          "episodeTitle": "Kvizzing With The Comedians | India Quiz Edition | SF1 ft. Anirban, Devaiah, Shivankit & Sunny"
+        },
+        {
+          "clue": "To the 12th spot. However, the company struggled to adapt to the evolving digital landscape in the 2000s and to 2010s. Despite attempts to diversify its offerings, it failed to compete effectively against more nimble rivals. Which company that was the first Indian internet firm to list on Nasdaq back in the year 2000 are we talking about?",
+          "fundaHint": "From 'The KViz Show S3E12 I India Quiz I Quiz Show I Quizzing ' (@ 7m50s)",
+          "answer": "Same Nice",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/ZNDK5T89vHI?t=470",
+          "episodeTitle": "The KViz Show S3E12 I India Quiz I Quiz Show I Quizzing I Trivia I Kumar Varun I Did You Know?"
+        }
+      ]
+    }
+  },
+  {
+    "id": "kv-live-tour-v1",
+    "title": "The KViz Show & Comedians Editions Tour · Vol. 1",
+    "format": "pounce_bounce",
+    "difficulty": "medium",
+    "thumbnail": "🎙️",
+    "description": "Stage questions from Bengaluru/Mumbai/Delhi KViz Show finals and KVizzing with the Comedians!",
+    "source_tag": "KViz Show & Comedians",
+    "question_count": 8,
+    "payload": {
+      "pouncePoints": 10,
+      "pouncePenalty": -5,
+      "directPoints": 10,
+      "infibounce": false,
+      "questions": [
+        {
+          "clue": "Jingles and commercials to intersperse between tracks, creating a cohesive narrative narrative of a pirate radio broadcast. Hits like I can see for miles and fan favorites like Marianne with a shaky hand showcased its eclectic mix of rock, pop, and experimental elements, making it a groundbreaking album in concept and execution. Which band?",
+          "fundaHint": "From 'The KViz Show S4 || General Quiz || Mumbai' (@ 9m35s)",
+          "answer": "Nice",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/Gfii-zARQVQ?t=575",
+          "episodeTitle": "The KViz Show S4 || General Quiz || Mumbai"
+        },
+        {
+          "clue": "Look at the visual also. We'll go with Oompa Loompa. Not Oompa Loompa. Passing to click to add title. I want to say Grinch. Grinch. No. Passing to author. So in the words of a prominent quiz master without over complicating it, I'll say are you going with the first word that came to your mind?",
+          "fundaHint": "From 'The KViz Show S4 || General Quiz || Mumbai' (@ 21m42s)",
+          "answer": "Man",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/Gfii-zARQVQ?t=1302",
+          "episodeTitle": "The KViz Show S4 || General Quiz || Mumbai"
+        },
+        {
+          "clue": "Is to Rices Rices X is a shortened form of a Japanese word which translates to Barbarian subduing commanderin-chief the title was first given to military leaders Who had who led successful campaigns minamoto yorito was the first?",
+          "fundaHint": "From 'The KViz Show S3E4 I General Quiz I Quizzing I Quiz Show' (@ 16m20s)",
+          "answer": "F Shogun Shogun that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/7lvrihyGJcM?t=980",
+          "episodeTitle": "The KViz Show S3E4 I General Quiz I Quizzing I Quiz Show I Trivia I Kumar Varun I Did You Know?"
+        },
+        {
+          "clue": "Is to Rices Rices X is a shortened form of a Japanese word which translates to Barbarian subduing commanderin-chief the title was first given to military leaders Who had who led successful campaigns minamoto yorito was the first true ex gaining control of Japan in 1185 what are we talking about?",
+          "fundaHint": "From 'The KViz Show S3E4 I General Quiz I Quizzing I Quiz Show' (@ 16m33s)",
+          "answer": "Shogun",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/7lvrihyGJcM?t=993",
+          "episodeTitle": "The KViz Show S3E4 I General Quiz I Quizzing I Quiz Show I Trivia I Kumar Varun I Did You Know?"
+        },
+        {
+          "clue": "Conversation or negotiation through various kinds of deliberative or judicial groups often summoned by a monarch the first modern version of X was the Corte of Leon held in the Kingdom of leyon in 1188 what what are we talking about?",
+          "fundaHint": "From 'The KViz Show S2E19 with @KumarVarunOfficial II Happy Hi' (@ 22m10s)",
+          "answer": "Parliament Parliament yes that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/ulsSxXdKcPo?t=1330",
+          "episodeTitle": "The KViz Show S2E19 with @KumarVarunOfficial II Happy High, Delhi II Quiz II Trivia II Quizzing"
+        },
+        {
+          "clue": "Six for donut and 10 for shinger cat is on 20 points very close quiz because the difference between first and last just 12 points so literally one question so 20 25 32 everything can change in the second half let's begin second half order will be abishek Shivam Nishant okay abish this is your direct identify the person?",
+          "fundaHint": "From 'The KViz Show S2E13 from Comedy County, Noida with @Kuma' (@ 18m15s)",
+          "answer": "Harry Styles D that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/NM8mTYMCQqQ?t=1095",
+          "episodeTitle": "The KViz Show S2E13 from Comedy County, Noida with @KumarVarunOfficial #quiz #trivia"
+        },
+        {
+          "clue": "Europe at the time of the Crusades from early bantine and Arab Traditions the word originated from the Italian and Spanish word meaning little B ATT used by Crusaders to describe a combat preparation exercise and game played by Turkish and Arabian Horsemen in the 12th century which word are we talking about?",
+          "fundaHint": "From 'The Kviz Show S2 EP10 from Ahmedabad with @KumarVarunOff' (@ 8m17s)",
+          "answer": "Carousel yes that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/wVCJ1jpKLMg?t=497",
+          "episodeTitle": "The Kviz Show S2 EP10 from Ahmedabad with @KumarVarunOfficial"
+        },
+        {
+          "clue": "Pills the the aggressive advertising campaigns clearly worked X was America's best selling medication between 1968 and 1982 with sales peing in 19 78 when 2 billion tablets were sold in the United States alone what are we talking about?",
+          "fundaHint": "From 'The KViz Show S2E6 with @KumarVarunOfficial - your weekl' (@ 28m45s)",
+          "answer": "Valium",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/DpVrmdAj9H0?t=1725",
+          "episodeTitle": "The KViz Show S2E6 with @KumarVarunOfficial - your weekly dose of trivia! #trivia"
+        }
+      ]
+    }
+  },
+  {
+    "id": "kv-live-tour-v2",
+    "title": "The KViz Show & Comedians Editions Tour · Vol. 2",
+    "format": "pounce_bounce",
+    "difficulty": "medium",
+    "thumbnail": "🎙️",
+    "description": "Stage questions from Bengaluru/Mumbai/Delhi KViz Show finals and KVizzing with the Comedians!",
+    "source_tag": "KViz Show & Comedians",
+    "question_count": 8,
+    "payload": {
+      "pouncePoints": 10,
+      "pouncePenalty": -5,
+      "directPoints": 10,
+      "infibounce": false,
+      "questions": [
+        {
+          "clue": "Meaning garland of islands or from dash dash meaning island of women. Which country are we talking about?",
+          "fundaHint": "From 'The KViz Show S2E4 with @KumarVarunOfficial at Bengaluru' (@ 32m12s)",
+          "answer": "Maldives",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/QQ_JsoKz8cs?t=1932",
+          "episodeTitle": "The KViz Show S2E4 with @KumarVarunOfficial at Bengaluru!! Here's your weekly trivia dose!!"
+        },
+        {
+          "clue": "With number one on his flying license. Three years later he notably piloted the inaugural flight in Indian aviation history. On October 15th, 1932, the Air India flight, then called Tata Air Services, took off from this city, Access Brick Road Aerodrome, and landed at Mumbai's Juhu airstrip. Which city are we talking about?",
+          "fundaHint": "From 'The KViz Show with @KumarVarunOfficial S2E1 in Bengaluru' (@ 30m30s)",
+          "answer": "Karachi",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/xpFEALbxHwQ?t=1830",
+          "episodeTitle": "The KViz Show with @KumarVarunOfficial S2E1 in Bengaluru- for your weekly trivia dose!"
+        },
+        {
+          "clue": "Golfing world stunned. The shot naturally earned him a place in golf history. However, the record was later broken by a golfer called Ian Poulter, who sank a 162 foot putt at the Open Championship in July 2022. Just tell me the person we are talking about. Michael Jordan. Not Michael Jordan. Going to Gaurav. Did you also think of Michael Jordan?",
+          "fundaHint": "From 'The KViz Show - Episode 4' (@ 27m39s)",
+          "answer": "Michael Phelps",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/1VPVrWLYbKw?t=1659",
+          "episodeTitle": "The KViz Show - Episode 4"
+        },
+        {
+          "clue": "Broken by a golfer called Ian Poulter, who sank a 162 foot putt at the Open Championship in July 2022. Just tell me the person we are talking about. Michael Jordan. Not Michael Jordan. Going to Gaurav. Did you also think of Michael Jordan?",
+          "fundaHint": "From 'The KViz Show - Episode 4' (@ 27m46s)",
+          "answer": "Phelps",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/1VPVrWLYbKw?t=1666",
+          "episodeTitle": "The KViz Show - Episode 4"
+        },
+        {
+          "clue": "Okay seen often with celebrities like JFK as you can see and Sophia Lauren this Italian hotelier name is now found in all Italian menus because of his signature pasta dish just name him?",
+          "fundaHint": "From 'The KVIZ Show | Episode 2 #quiz #quizquestions #kvizzing' (@ 1m09s)",
+          "answer": "Alfredo yes that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/fEk5KSBaGTI?t=69",
+          "episodeTitle": "The KVIZ Show | Episode 2 #quiz #quizquestions #kvizzing #kumarvarun #triviaquestions"
+        },
+        {
+          "clue": "Right anud will come with one of those fun things I learned so we were like CH let's make a question very short question it is said that NASA shows this 1998 science fiction movie to its management traines for them to identify all the errors in the film which film okay NASA 1998 sci-fi to management traines identify?",
+          "fundaHint": "From 'The KVIZ Show | Episode 2 #quiz #quizquestions #kvizzing' (@ 6m29s)",
+          "answer": "Armageddon Armageddon yes that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/fEk5KSBaGTI?t=389",
+          "episodeTitle": "The KVIZ Show | Episode 2 #quiz #quizquestions #kvizzing #kumarvarun #triviaquestions"
+        },
+        {
+          "clue": "Dash Garcia and the X the the big chunks of X in the mix that X sounds very similar to Garcia's first name so invariably becomes a pun this whole this flavor's name what do you think is this flavor called pass passing to desant is it Rocky Road not Rocky Road going to vene the x is the in ingredient inside but we have to name the flavor?",
+          "fundaHint": "From 'The KVIZ Show | Episode 3 #quiz #quizquestions #kvizzing' (@ 16m52s)",
+          "answer": "Cherry Garcia yes that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/QT9X3sIc9oE?t=1012",
+          "episodeTitle": "The KVIZ Show | Episode 3 #quiz #quizquestions #kvizzing #kumarvarun #triviaquestions"
+        },
+        {
+          "clue": "This Empire which reached its peak under the reign of Emperor Justinian left a lasting Legacy of magnificent architecture including the higher Sophia it's legal code known for its comprehensive and influential nature continues to shape legal systems to this day name this powerful?",
+          "fundaHint": "From 'The KViz Show - Episode 6 #quiz #quizquestions #kvizzing' (@ 37m47s)",
+          "answer": "Byzantine Empire yes that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/FlmyhatSG1I?t=2267",
+          "episodeTitle": "The KViz Show - Episode 6 #quiz #quizquestions #kvizzing #kumarvarun #triviaquestions"
+        }
+      ]
+    }
+  },
+  {
+    "id": "kv-live-tour-v3",
+    "title": "The KViz Show & Comedians Editions Tour · Vol. 3",
+    "format": "pounce_bounce",
+    "difficulty": "medium",
+    "thumbnail": "🎙️",
+    "description": "Stage questions from Bengaluru/Mumbai/Delhi KViz Show finals and KVizzing with the Comedians!",
+    "source_tag": "KViz Show & Comedians",
+    "question_count": 8,
+    "payload": {
+      "pouncePoints": 10,
+      "pouncePenalty": -5,
+      "directPoints": 10,
+      "infibounce": false,
+      "questions": [
+        {
+          "clue": "Yeah, and this Brian Adams song from the same film came from here. Okay, you Vinayak, you want to tell Kunal how you got Robin Hood from Salman?",
+          "fundaHint": "From 'The Kviz Show | Episode 16 #kvizzing #kvizshow #liveshow' (@ 9m57s)",
+          "answer": "Japanese brand",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/cx81SCq72Zk?t=597",
+          "episodeTitle": "The Kviz Show | Episode 16 #kvizzing #kvizshow #liveshow #quiz #quiztime"
+        },
+        {
+          "clue": "Same film came from here. Okay, you Vinayak, you want to tell Kunal how you got Robin Hood from Salman?",
+          "fundaHint": "From 'The Kviz Show | Episode 16 #kvizzing #kvizshow #liveshow' (@ 10m01s)",
+          "answer": "Mazda",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/cx81SCq72Zk?t=601",
+          "episodeTitle": "The Kviz Show | Episode 16 #kvizzing #kvizshow #liveshow #quiz #quiztime"
+        },
+        {
+          "clue": "They also age the wines in clay casks and they put it under the ground. So it's one of the few places that actually do that. Wow, see. You've been here, what?",
+          "fundaHint": "From 'The Kviz Show | Episode 15 #kvizzing #kvizshow #liveshow' (@ 8m56s)",
+          "answer": "Pompeii",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/hVaHAQP8zRg?t=536",
+          "episodeTitle": "The Kviz Show | Episode 15 #kvizzing #kvizshow #liveshow #quiz #quiztime"
+        },
+        {
+          "clue": "Heritage sites in 1978 alongside Yellowstone National Park and Kyoto which is Ecuadorian capital. UNESCO's accompanying explanation read the 13th century Merchant's town has Europe's largest market square and numerous historical houses, palaces and churches with their magnificent interiors. Which city do you think we are talking about?",
+          "fundaHint": "From 'The Kviz Show | Episode 15 #kvizzing #kvizshow #liveshow' (@ 22m29s)",
+          "answer": "Krakow",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/hVaHAQP8zRg?t=1349",
+          "episodeTitle": "The Kviz Show | Episode 15 #kvizzing #kvizshow #liveshow #quiz #quiztime"
+        },
+        {
+          "clue": "Rohan X's most horrifying setting is Room 101 the ministry of Love's torture chamber in which victims are exposed to their worst nightmares what readers might not know is that why the author modeled the chilling Lo on an actual room as a propagandist why knew that much of what the BBC said had to be approved by the ministry of information possibly in the?",
+          "fundaHint": "From 'The Kviz Show | Episode 12 #kvizzing #kvizshow #liveshow' (@ 22m03s)",
+          "answer": "George or yes that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/ZTnXY0L4FX8?t=1323",
+          "episodeTitle": "The Kviz Show | Episode 12 #kvizzing #kvizshow #liveshow #quiz #quiztime"
+        },
+        {
+          "clue": "Musical although Miranda always had an KNE for the stage he began the show with the idea of a concept album in January 2012 he performed 12 musical numbers from the X mixtape at Lincoln cent American song book series and began workshopping the show in 2014 after a brief Off Broadway try out it made the jump to Broadway in July 2015 what are we talking about?",
+          "fundaHint": "From 'The Kviz Show | Episode 10 #kvizzing #kvizshow #liveshow' (@ 30m37s)",
+          "answer": "Hamilton Hamilton yes that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/PA-Ml3F5-1I?t=1837",
+          "episodeTitle": "The Kviz Show | Episode 10 #kvizzing #kvizshow #liveshow #quiz #quiztime"
+        },
+        {
+          "clue": "Light. It is Maggie. Okay, with that we go to Vishal. The last question in the first half for you guys. Christopher Hitchens documentary Hell's Angel argues that a particular person, this person, urged the poor to accept their fate. The rich are portrayed as favored by God. This was actually the precursor for Hitchens essay called The Missionary?",
+          "fundaHint": "From 'KVizzing With The Comedians | Independence Day Special' (@ 30m16s)",
           "answer": "Mother Teresa",
           "aliases": [],
-          "videoUrl": "https://youtu.be/aNB5fVAFkQs?t=1820",
+          "videoUrl": "https://youtu.be/aNB5fVAFkQs?t=1816",
           "episodeTitle": "KVizzing With The Comedians | Independence Day Special"
         },
         {
-          "clue": "I still have the very first one with me . Exactly, exactly, whoever's birthday it was, I used to think, I'll give them a Kindle, man, what could be a better gift in the world?",
-          "fundaHint": "From 'Matter of Facts Ep.2 || Books Edition || Vishal Dayama' (@ 18m40s on YouTube)",
+          "clue": "Akshay Kumar. Sorry. I didn't want TO LAUGH BECAUSE I WAS LIKE, WHAT IF IT'S RIGHT?",
+          "fundaHint": "From 'KVizzing With The Comedians | Independence Day Special' (@ 37m45s)",
+          "answer": "Doga",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/aNB5fVAFkQs?t=2265",
+          "episodeTitle": "KVizzing With The Comedians | Independence Day Special"
+        }
+      ]
+    }
+  },
+  {
+    "id": "kv-live-tour-v4",
+    "title": "The KViz Show & Comedians Editions Tour · Vol. 4",
+    "format": "pounce_bounce",
+    "difficulty": "medium",
+    "thumbnail": "🎙️",
+    "description": "Stage questions from Bengaluru/Mumbai/Delhi KViz Show finals and KVizzing with the Comedians!",
+    "source_tag": "KViz Show & Comedians",
+    "question_count": 8,
+    "payload": {
+      "pouncePoints": 10,
+      "pouncePenalty": -5,
+      "directPoints": 10,
+      "infibounce": false,
+      "questions": [
+        {
+          "clue": "Word is the company name. I will give part points to like if you guess only one. Is the Rajput princess Padmini?",
+          "fundaHint": "From 'KVizzing With The Comedians | Independence Day Special' (@ 57m51s)",
+          "answer": "Premier Padmini",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/aNB5fVAFkQs?t=3471",
+          "episodeTitle": "KVizzing With The Comedians | Independence Day Special"
+        },
+        {
+          "clue": "I'll upgrade, I'll do this, it was so much fun opening it, charging it. I still have the very first one with me . Exactly, exactly, whoever's birthday it was, I used to think, I'll give them a Kindle, man, what could be a better gift in the world?",
+          "fundaHint": "From 'Matter of Facts Ep.2 || Books Edition || Vishal Dayama' (@ 18m37s)",
           "answer": "Highlight and stuff",
           "aliases": [],
-          "videoUrl": "https://youtu.be/XUp26CQ2N4M?t=1120",
+          "videoUrl": "https://youtu.be/XUp26CQ2N4M?t=1117",
           "episodeTitle": "Matter of Facts Ep.2 || Books Edition || Vishal Dayama"
         },
         {
-          "clue": "Envisioned differently shifted to focus on a washed up actor in Hollywood after a successful pit to Netflix in 2013 the series premiered in 2014 known for it for its dark humor the series ran for six seasons concluding in 2020 with a split final season name this series?",
-          "fundaHint": "From 'Kvizzing Evenings With Members : Sitcoms edition ft. Maanv' (@ 28m16s on YouTube)",
-          "answer": "Bojack",
+          "clue": "Yes. Okay. Yes. This is the big there there was a waiting period first 800 came out and this was given by the then prime minister to Harpal Singh first and what a great car I still remember turning on the AC actively dropped your speed by 30%. Actively dropped your top speed by 30%. Did we all learn driving in in this car?",
+          "fundaHint": "From 'KVizzing with the Comedians Visual Edition QF3 I Quiz I ' (@ 7m56s)",
+          "answer": "the Berlin wall",
           "aliases": [],
-          "videoUrl": "https://youtu.be/7mO5iBnxvPc?t=1696",
-          "episodeTitle": "Kvizzing Evenings With Members : Sitcoms edition ft. Maanvi Gagroo"
-        },
-        {
-          "clue": "Came out and this was given by the then prime minister to Harpal Singh first and what a great car I still remember turning on the AC actively dropped your speed by 30%. Actively dropped your top speed by 30%. Did we all learn driving in in this car?",
-          "fundaHint": "From 'KVizzing with the Comedians Visual Edition QF3 I Quiz I Qu' (@ 8m03s on YouTube)",
-          "answer": "Berlin wall",
-          "aliases": [],
-          "videoUrl": "https://youtu.be/6i7CVpzu0KQ?t=483",
+          "videoUrl": "https://youtu.be/6i7CVpzu0KQ?t=476",
           "episodeTitle": "KVizzing with the Comedians Visual Edition QF3 I Quiz I Quizzing I Quiz show I Trivia I Kumar Varun"
         },
         {
-          "clue": "I can't believe this question is coming to you but something you can't plan Rahul. What?",
-          "fundaHint": "From 'KVizzing with the Comedians Visual Edition QF4 I Quiz I Qu' (@ 22m03s on YouTube)",
-          "answer": "Chelsea and yeah that",
+          "clue": "There was a waiting period first 800 came out and this was given by the then prime minister to Harpal Singh first and what a great car I still remember turning on the AC actively dropped your speed by 30%. Actively dropped your top speed by 30%. Did we all learn driving in in this car?",
+          "fundaHint": "From 'KVizzing with the Comedians Visual Edition QF3 I Quiz I ' (@ 8m01s)",
+          "answer": "Berlin wall",
           "aliases": [],
-          "videoUrl": "https://youtu.be/UceK8aI3HNw?t=1323",
+          "videoUrl": "https://youtu.be/6i7CVpzu0KQ?t=481",
+          "episodeTitle": "KVizzing with the Comedians Visual Edition QF3 I Quiz I Quizzing I Quiz show I Trivia I Kumar Varun"
+        },
+        {
+          "clue": "Think you guys are thinking too much. I'm just asking what is this?",
+          "fundaHint": "From 'KVizzing with the Comedians Visual Edition QF4 I Quiz I ' (@ 9m29s)",
+          "answer": "OPM",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/UceK8aI3HNw?t=569",
           "episodeTitle": "KVizzing with the Comedians Visual Edition QF4 I Quiz I Quizzing I Quiz Show I Trivia I Kumar Varun"
         },
         {
           "clue": "Was stranger more resonant than Ruiz do what appealed to me about that name well it was undoubtedly the double s which is fairly unusual in Spain why is of Italian origin as and the name a person Bears or adopts has its importance can you imagine me calling myself Ruiz X Ruiz Diego Jose Ruiz who are we talking about?",
-          "fundaHint": "From 'KVizzing With The Comedians 7th edition  QF4 Azeem, Kanan,' (@ 14m26s on YouTube)",
+          "fundaHint": "From 'KVizzing With The Comedians 7th edition  QF4 Azeem, Kana' (@ 14m26s)",
           "answer": "Pablo Picasso",
           "aliases": [],
           "videoUrl": "https://youtu.be/9QidKAGJIgw?t=866",
           "episodeTitle": "KVizzing With The Comedians 7th edition  QF4 Azeem, Kanan, Prashasti & Rohan #quiz #trivia"
         },
         {
-          "clue": "Donor what iconic Mumbai land oh good oh what iconic Mumbai Landmark are we talking about this Dash Mechanics Institute is irrelevant now yeah the dash Mechanics Institute was his name the dash?",
-          "fundaHint": "From 'KVizzing With The Comedians 7th edition  SF2 ft. Kanan, Ne' (@ 23m12s on YouTube)",
+          "clue": "X and reading room after its primary donor so it's named after its primary donor what iconic Mumbai land oh good oh what iconic Mumbai Landmark are we talking about this Dash Mechanics Institute is irrelevant now yeah the dash Mechanics Institute was his name the dash?",
+          "fundaHint": "From 'KVizzing With The Comedians 7th edition  SF2 ft. Kanan, ' (@ 23m07s)",
           "answer": "Library yes that",
           "aliases": [],
-          "videoUrl": "https://youtu.be/u4hKLi65_Ek?t=1392",
+          "videoUrl": "https://youtu.be/u4hKLi65_Ek?t=1387",
           "episodeTitle": "KVizzing With The Comedians 7th edition  SF2 ft. Kanan, Neville, Rahul & Saurav"
         },
         {
-          "clue": "Image logos. While talking about the last two letters where the negative space forms an arrow. The logo's designer, Lyndon Leader, said the arrow could connote forward direction, speed, and precision. And if it remained hidden, there might be an element of surprise, that aha moment. Which famous logo are we talking about?",
-          "fundaHint": "From 'KVizzing With The Comedians - BizTech Edition | Finale ft.' (@ 4m03s on YouTube)",
-          "answer": "Cool. FedEx",
+          "clue": "While being taken to Central Asia so while slaves from subcontinent were being taken to Central Asia they used to die around this geographical feature because of very harsh climatic conditions so and that's why that place got the name which literally translates to killer of Hindus which geographical feature are we talking about?",
+          "fundaHint": "From 'KVizzing With The Comedians 6th edition || QF3 Ankita, K' (@ 28m10s)",
+          "answer": "Hindu Kush yes that",
           "aliases": [],
-          "videoUrl": "https://youtu.be/4pWo1tmJlvI?t=243",
-          "episodeTitle": "KVizzing With The Comedians - BizTech Edition | Finale ft. Biswa, Devaiah, Kanan & Prashant"
-        },
-        {
-          "clue": "Yeah. Amul ka ad, Super Bowl ka sara funda. What is the name of Amul girl?",
-          "fundaHint": "From 'KVizzing With The Comedians - BizTech Edition | Finale ft.' (@ 34m17s on YouTube)",
-          "answer": "Enter the Dragon",
-          "aliases": [],
-          "videoUrl": "https://youtu.be/4pWo1tmJlvI?t=2057",
-          "episodeTitle": "KVizzing With The Comedians - BizTech Edition | Finale ft. Biswa, Devaiah, Kanan & Prashant"
-        },
+          "videoUrl": "https://youtu.be/kGpRHUgCJYM?t=1690",
+          "episodeTitle": "KVizzing With The Comedians 6th edition || QF3 Ankita, Kenny, Kautuk & Rohan"
+        }
+      ]
+    }
+  },
+  {
+    "id": "kv-live-tour-v5",
+    "title": "The KViz Show & Comedians Editions Tour · Vol. 5",
+    "format": "pounce_bounce",
+    "difficulty": "medium",
+    "thumbnail": "🎙️",
+    "description": "Stage questions from Bengaluru/Mumbai/Delhi KViz Show finals and KVizzing with the Comedians!",
+    "source_tag": "KViz Show & Comedians",
+    "question_count": 8,
+    "payload": {
+      "pouncePoints": 10,
+      "pouncePenalty": -5,
+      "directPoints": 10,
+      "infibounce": false,
+      "questions": [
         {
           "clue": "Part of the group so there's no true twelve generally thought these are views Hera Poseidon Demeter Athena RF Aphrodite Hermes and either Hestia or Dionysus but various texts replace some of these with Helios saline EOS Eros or Persephone so the concept of the 12 excess is real but an actual definite list of 12 does not exist what are we talking about?",
-          "fundaHint": "From 'KVizzing With The Comedians 6th edition || QF3 Ankita, Ken' (@ 32m23s on YouTube)",
+          "fundaHint": "From 'KVizzing With The Comedians 6th edition || QF3 Ankita, K' (@ 32m23s)",
           "answer": "Olympians yes that",
           "aliases": [],
           "videoUrl": "https://youtu.be/kGpRHUgCJYM?t=1943",
           "episodeTitle": "KVizzing With The Comedians 6th edition || QF3 Ankita, Kenny, Kautuk & Rohan"
+        },
+        {
+          "clue": "Dave, yeah, I want you to connect these to a cricketer. Okay. So your answer will be a cricketer. A cricketer who connects all of Is it Dhoni, dude?",
+          "fundaHint": "From 'KVizzing with the Comedians Visual Edition QF1 I Quiz I ' (@ 23m59s)",
+          "answer": "Magneto",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/A3Buzb1eUXc?t=1439",
+          "episodeTitle": "KVizzing with the Comedians Visual Edition QF1 I Quiz I Quiz Show I Quizzing I Kumar Varun"
+        },
+        {
+          "clue": "The last round, which is buzzer is happening, guys. Both Saurabh party over. I beat the now just four questions. And it is the scores are एकदम nicely set for a buzzer quiz because Ashish is on 54. Dave is on 40. Supriya on 35. Saurabh on 30. And you have a maximum of maximum of 40 points to be scored now. So anything can happen. And minus five, right?",
+          "fundaHint": "From 'KVizzing with the Comedians Visual Edition QF1 I Quiz I ' (@ 28m17s)",
+          "answer": "Lady Gaga",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/A3Buzb1eUXc?t=1697",
+          "episodeTitle": "KVizzing with the Comedians Visual Edition QF1 I Quiz I Quiz Show I Quizzing I Kumar Varun"
+        },
+        {
+          "clue": "Oh Manvi. What's happening here? This is the the the riots at the Capitol?",
+          "fundaHint": "From 'KVizzing with the Comedians Visual Edition QF2 I Quiz I ' (@ 2m32s)",
+          "answer": "States capital attack",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/MYUf9Pxasqc?t=152",
+          "episodeTitle": "KVizzing with the Comedians Visual Edition QF2 I Quiz I Quizzing I Quiz Show I Trivia I Kumar Varun"
+        },
+        {
+          "clue": "Of inquiry appointed in 1926 by Lord Reading. The Hilton Young Commission was the Royal Commission on Indian currency and finance set up by British government. What is its biggest contribution in the history of India that was born 9 years later?",
+          "fundaHint": "From 'KVizzing With The Comedians 6th edition || SF2. Anuya, R' (@ 3m45s)",
+          "answer": "Reserve Bank of India",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/9mVNFuDQNi4?t=225",
+          "episodeTitle": "KVizzing With The Comedians 6th edition || SF2. Anuya, Rahul, Sahil & Smritika"
+        },
+        {
+          "clue": "Said Bugs Bunny which is incorrect so I'm passing to Sahil. Can I ask a question?",
+          "fundaHint": "From 'KVizzing With The Comedians 6th edition || SF2. Anuya, R' (@ 19m01s)",
+          "answer": "Good one",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/9mVNFuDQNi4?t=1141",
+          "episodeTitle": "KVizzing With The Comedians 6th edition || SF2. Anuya, Rahul, Sahil & Smritika"
+        },
+        {
+          "clue": "Together to attract people's attention and then warn them about fires and other dangers. In those times, it was never widely popular as a weapon because it was ineffective against more widely used weapons of the time. What weapon are we talking about whose parts are named himo, ana, kusari, kunto, jukonbu, kikonbu, and konte?",
+          "fundaHint": "From 'KVizzing With The Comedians 6th edition || SF2. Anuya, R' (@ 20m32s)",
+          "answer": "Nunchucks",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/9mVNFuDQNi4?t=1232",
+          "episodeTitle": "KVizzing With The Comedians 6th edition || SF2. Anuya, Rahul, Sahil & Smritika"
+        },
+        {
+          "clue": "Yes. Beautiful crack. 10 points there there to Rahul. It is nunchuck nunchuck nunchaku. Nunchuck. Nunchucks sometimes called karate sticks. Nunchaku. Nunchucks. Very nice one. Yeah, well done. I was going to say dandiya. Is it the dandiya?",
+          "fundaHint": "From 'KVizzing With The Comedians 6th edition || SF2. Anuya, R' (@ 21m08s)",
+          "answer": "Nunchaku nunchuck",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/9mVNFuDQNi4?t=1268",
+          "episodeTitle": "KVizzing With The Comedians 6th edition || SF2. Anuya, Rahul, Sahil & Smritika"
+        }
+      ]
+    }
+  },
+  {
+    "id": "kv-live-tour-v6",
+    "title": "The KViz Show & Comedians Editions Tour · Vol. 6",
+    "format": "pounce_bounce",
+    "difficulty": "medium",
+    "thumbnail": "🎙️",
+    "description": "Stage questions from Bengaluru/Mumbai/Delhi KViz Show finals and KVizzing with the Comedians!",
+    "source_tag": "KViz Show & Comedians",
+    "question_count": 8,
+    "payload": {
+      "pouncePoints": 10,
+      "pouncePenalty": -5,
+      "directPoints": 10,
+      "infibounce": false,
+      "questions": [
+        {
+          "clue": "Not Phoenix Mills. Sophie. , so the it's evolved into a totally different animal. It's not the bird anymore. Is that what you're saying?",
+          "fundaHint": "From 'KVizzing With The Comedians 6th edition || SF2. Anuya, R' (@ 22m59s)",
+          "answer": "FIREFOX",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/9mVNFuDQNi4?t=1379",
+          "episodeTitle": "KVizzing With The Comedians 6th edition || SF2. Anuya, Rahul, Sahil & Smritika"
+        },
+        {
+          "clue": "The bird is celebrated every year in December in an Indian state. Okay, just tell me what is this bird?",
+          "fundaHint": "From 'KVizzing With The Comedians 6th edition || SF2. Anuya, R' (@ 30m52s)",
+          "answer": "Hornbill",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/9mVNFuDQNi4?t=1852",
+          "episodeTitle": "KVizzing With The Comedians 6th edition || SF2. Anuya, Rahul, Sahil & Smritika"
+        },
+        {
+          "clue": "And with that we come to brakhar look at this what you see on your screen?",
+          "fundaHint": "From 'KVizzing With The Comedians 6th edition || SF4. Ashish, ' (@ 5m39s)",
+          "answer": "Luis Suarez that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/Xfy167zuH08?t=339",
+          "episodeTitle": "KVizzing With The Comedians 6th edition || SF4. Ashish, Prakhar, Saurav & Vishal"
+        },
+        {
+          "clue": "Fleeing from Napoleon's invasion of Portugal moved to this place the Kingdom's Capital was transferred to the city which thus became the only European Capital outside of Europe this is one of the few instances in history that the capital of a colonizing country officially shifted to a city in one of its colonies which city are we talking about?",
+          "fundaHint": "From 'KVizzing With The Comedians 6th edition || SF4. Ashish, ' (@ 29m55s)",
+          "answer": "Rio de Janeiro",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/Xfy167zuH08?t=1795",
+          "episodeTitle": "KVizzing With The Comedians 6th edition || SF4. Ashish, Prakhar, Saurav & Vishal"
+        },
+        {
+          "clue": "Is one of the few instances in history that the capital of a colonizing country officially shifted to a city in one of its colonies which city are we talking about?",
+          "fundaHint": "From 'KVizzing With The Comedians 6th edition || SF4. Ashish, ' (@ 30m06s)",
+          "answer": "Janeiro",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/Xfy167zuH08?t=1806",
+          "episodeTitle": "KVizzing With The Comedians 6th edition || SF4. Ashish, Prakhar, Saurav & Vishal"
+        },
+        {
+          "clue": "Had told her there was no cure for another woman reportedly discovered through auditing that her epilepsy was due to Electric shocks her mother had gone through while pregnant fortunately just a few rounds from the e meter apparently cured her condition okay all this is from the website so it's not like what they claim okay what are we talking about?",
+          "fundaHint": "From 'KVizzing With The Comedians 6th edition || QF2 Azeem, Ma' (@ 27m16s)",
+          "answer": "Scientology yes that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/Rp10IZ9S-QU?t=1636",
+          "episodeTitle": "KVizzing With The Comedians 6th edition || QF2 Azeem, Maanvi, Shaad & Vaibhav"
+        },
+        {
+          "clue": "The Black Parade was announced on August 22 2006 and 20 people dressed in black caves with their faces obscured masked around the Hammersmith venue followed by a large group of fans and street team members which American rock band are we talking about?",
+          "fundaHint": "From 'KVizzing With The Comedians 6th edition || QF4 Abish, At' (@ 36m13s)",
+          "answer": "My Chemical Romance that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/AvkaaIKSXew?t=2173",
+          "episodeTitle": "KVizzing With The Comedians 6th edition || QF4 Abish, Atul, Reuben & Supriya"
+        },
+        {
+          "clue": "Know how to cook. So one of the first things he did was to chop up many different vegetables, boil them together and top the dish with grated coconut and thus X was created. Extra hint for all of you is that X is also the name of an alternative rock band from Kerala. Okay, what are we talking about?",
+          "fundaHint": "From 'KVizzing With The Comedians 4th edition | Finale ft. Ash' (@ 19m57s)",
+          "answer": "Avial",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/3sIZdEzYaQs?t=1197",
+          "episodeTitle": "KVizzing With The Comedians 4th edition | Finale ft. Ashish, Karunesh, Rohan & Sahil"
+        }
+      ]
+    }
+  },
+  {
+    "id": "kv-live-tour-v7",
+    "title": "The KViz Show & Comedians Editions Tour · Vol. 7",
+    "format": "pounce_bounce",
+    "difficulty": "medium",
+    "thumbnail": "🎙️",
+    "description": "Stage questions from Bengaluru/Mumbai/Delhi KViz Show finals and KVizzing with the Comedians!",
+    "source_tag": "KViz Show & Comedians",
+    "question_count": 5,
+    "payload": {
+      "pouncePoints": 10,
+      "pouncePenalty": -5,
+      "directPoints": 10,
+      "infibounce": false,
+      "questions": [
+        {
+          "clue": "Is for Sahil. Sahil this is the image of X. In the image it's X who won the excite trophy trophy for cars above 1600 cc at the Silver Jubilee races of the Madras Motor Sports Club in Sholavaram near Madras on February 7, 1982. Receiving the award from the Tamil Nadu finance minister VR Nedu Nedunchezhiyan. Okay. He also won the?",
+          "fundaHint": "From 'KVizzing With The Comedians 4th edition | Finale ft. Ash' (@ 22m07s)",
+          "answer": "Vijay Mallya",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/3sIZdEzYaQs?t=1327",
+          "episodeTitle": "KVizzing With The Comedians 4th edition | Finale ft. Ashish, Karunesh, Rohan & Sahil"
+        },
+        {
+          "clue": "This gave rise to which word that gained popularity because portraits of this type were cheap and quick to make compared to painted ones. And there's also a visual clue to help you. Okay, there's a visual clue. Also, this is the clue the the painting?",
+          "fundaHint": "From 'KVizzing With The Comedians 4th edition | Finale ft. Ash' (@ 24m14s)",
+          "answer": "Silhouette",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/3sIZdEzYaQs?t=1454",
+          "episodeTitle": "KVizzing With The Comedians 4th edition | Finale ft. Ashish, Karunesh, Rohan & Sahil"
+        },
+        {
+          "clue": "Home offices with pretty backdrops are seemingly in demand. The trend with the rhyming name So, the the name is two words and they both rhyme with each other?",
+          "fundaHint": "From 'KVizzing With The Comedians 4th edition | Finale ft. Ash' (@ 42m20s)",
+          "answer": "I don't know",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/3sIZdEzYaQs?t=2540",
+          "episodeTitle": "KVizzing With The Comedians 4th edition | Finale ft. Ashish, Karunesh, Rohan & Sahil"
+        },
+        {
+          "clue": "Of the world's Inland water in London like water within the country?",
+          "fundaHint": "From 'KVizzing With The Comedians 5th edition | QF 2 ft. Rahul' (@ 16m27s)",
+          "answer": "Canada that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/fmn9as4cAsI?t=987",
+          "episodeTitle": "KVizzing With The Comedians 5th edition | QF 2 ft. Rahul, Sapan, Shreemayee & Siddharth"
+        },
+        {
+          "clue": "Tripping the life fantastic which contained selected performances from this tour a large part of which were taken from the dash Repertory okay it was the highest grossing show of the year thanks to the 3.5 million plus dollars he earned for his performances making this the largest paying audience in history who are we talking about?",
+          "fundaHint": "From 'KVizzing With The Comedians 5th edition | SF 4 ft. Nihal' (@ 25m41s)",
+          "answer": "Paul McCartney Paul McCartney",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/GmBG2JNK4xI?t=1541",
+          "episodeTitle": "KVizzing With The Comedians 5th edition | SF 4 ft. Nihal, Shreemayee, Tushar & Vishal"
+        }
+      ]
+    }
+  },
+  {
+    "id": "kv-evening-buzzer-v1",
+    "title": "KVizzing Evenings · Open Buzzer Finale · Vol. 1",
+    "format": "rapid_buzzer",
+    "difficulty": "medium",
+    "thumbnail": "🔥",
+    "description": "Fastest-finger open buzzer round (+10 / -5, 25s shot clock) mined from KVizzing Evenings With Members!",
+    "source_tag": "Evening Streams",
+    "question_count": 8,
+    "payload": {
+      "points": 10,
+      "wrongPenalty": -5,
+      "shotClockSec": 25,
+      "questions": [
+        {
+          "clue": "Yeah, end of the year shout out Mr. Sushant. okay, Dhruv. She was born in Durban to a family of Indian Tamil origin. She became the first non-white woman on the Natal High Court, then presided over the UN's Rwanda genocide tribunal and later ran the UN's human rights office. In October 2026, she won the Nobel Peace Prize. Just name the person?",
+          "fundaHint": "From 'End Of The Year Quiz || Year 2026 Quiz ||  KVizzing Even' (@ 12m08s)",
+          "answer": "Navanethem Pillay",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/Epntgq3WT0Y?t=728",
+          "episodeTitle": "End Of The Year Quiz || Year 2026 Quiz ||  KVizzing Evenings With Members"
+        },
+        {
+          "clue": "It's right there behind me. Because I know Niharika started this stream by saying she loves speculative fiction. And then when the question came, you could see her Okay, Niharika, take your time to word answer the trilogy's name. Yeah, it's by N.K. Jemisin, and Earth Gate trilogy. Earth what?",
+          "fundaHint": "From 'Literature KViz || KVizzing Evenings With Members' (@ 33m39s)",
+          "answer": "I think",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/OIh8FyfircA?t=2019",
+          "episodeTitle": "Literature KViz || KVizzing Evenings With Members"
+        },
+        {
+          "clue": "Of our regular viewers. Newt, well done. Iron Man 3 followed by Abhishek Bhats and Khandoba. Nicely done, all three of you. And what's the word?",
+          "fundaHint": "From 'Marvel KViz || KVizzing Evenings With Members' (@ 20m07s)",
+          "answer": "Black Claw",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/etHnWWmhzVw?t=1207",
+          "episodeTitle": "Marvel KViz || KVizzing Evenings With Members"
+        },
+        {
+          "clue": "To Ridhima. Ridhima, in the Fantastic Four first steps, the rocket that Reed, Ben, and Susan, and Johnny Storm take to the space was named after the famous catchphrase of Marvel founder Stan Lee. All I want from you is what was the name of the rocket?",
+          "fundaHint": "From 'Marvel KViz || KVizzing Evenings With Members' (@ 21m42s)",
+          "answer": "Excelsior",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/etHnWWmhzVw?t=1302",
+          "episodeTitle": "Marvel KViz || KVizzing Evenings With Members"
+        },
+        {
+          "clue": "Anybody who said Doctor Strange is correct. What's your right?",
+          "fundaHint": "From 'Marvel KViz || KVizzing Evenings With Members' (@ 40m42s)",
+          "answer": "Flash",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/etHnWWmhzVw?t=2442",
+          "episodeTitle": "Marvel KViz || KVizzing Evenings With Members"
+        },
+        {
+          "clue": "Like type question. So just go for it. We're talking about something that is a persistent high pressure region in the atmosphere of a certain planet producing the largest anti anti-cyclonic storm in the solar system. It is the most recognizable feature on this planet. Owing to its dash orange color whose origin is still unknown. What's being talked about?",
+          "fundaHint": "From 'Astronomy KViz || KVizzing Evenings With Members' (@ 13m58s)",
+          "answer": "Akshai",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/5cFYpcPgWGg?t=838",
+          "episodeTitle": "Astronomy KViz || KVizzing Evenings With Members"
+        },
+        {
+          "clue": "Atmosphere of a certain planet producing the largest anti anti-cyclonic storm in the solar system. It is the most recognizable feature on this planet. Owing to its dash orange color whose origin is still unknown. What's being talked about?",
+          "fundaHint": "From 'Astronomy KViz || KVizzing Evenings With Members' (@ 14m05s)",
+          "answer": "Chundra",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/5cFYpcPgWGg?t=845",
+          "episodeTitle": "Astronomy KViz || KVizzing Evenings With Members"
+        },
+        {
+          "clue": "No, I'm going to pass. Just any guess. Last one was called Apollo. So maybe just I'm just throwing on throwing some some things. Zeus. Zeus. Okay. It's better than passing. Yeah. Yeah. yeah. So not Zeus, but we'll pass to Hersh. Is it Arteimus?",
+          "fundaHint": "From 'Welcome 2026 KViz | KVizzing Evenings With Members' (@ 31m39s)",
+          "answer": "Artimus",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/EIuKT11T3-o?t=1899",
+          "episodeTitle": "Welcome 2026 KViz | KVizzing Evenings With Members"
+        }
+      ]
+    }
+  },
+  {
+    "id": "kv-evening-buzzer-v2",
+    "title": "KVizzing Evenings · Open Buzzer Finale · Vol. 2",
+    "format": "rapid_buzzer",
+    "difficulty": "medium",
+    "thumbnail": "🔥",
+    "description": "Fastest-finger open buzzer round (+10 / -5, 25s shot clock) mined from KVizzing Evenings With Members!",
+    "source_tag": "Evening Streams",
+    "question_count": 8,
+    "payload": {
+      "points": 10,
+      "wrongPenalty": -5,
+      "shotClockSec": 25,
+      "questions": [
+        {
+          "clue": "Siddhesh, well done. Siddhesh Siddhesh, well done. Well done. Well done. Well done. Tapish Farhan, all of you are right. At least someone is scoring because of GG. That's a great one. Siddhesh, well done. And my name should be Harsh Rana. Yeah. Mikel Arteta was answered by Again, V1486 is which Nikhil, are you Is this Nikhil?",
+          "fundaHint": "From 'Live KVizzing With Members || Session 8' (@ 50m59s)",
+          "answer": "Batman",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/TMl75kT5uU4?t=3059",
+          "episodeTitle": "Live KVizzing With Members || Session 8"
+        },
+        {
+          "clue": "Before we see any guesses from Amishek, Ankit and Sidesh which 1969 movie do you think are we talking about?",
+          "fundaHint": "From 'Dharmendra KViz With Members' (@ 13m33s)",
+          "answer": "Mira",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/DyqcedDrFV4?t=813",
+          "episodeTitle": "Dharmendra KViz With Members"
+        },
+        {
+          "clue": "Right. So we're talking about a certain right from its earlier status as a fundamental right in article 31 to being classified instead as a legal right through the 44th amendment. Before this change, individuals were protected from arbitrary deprivation of this right unless lawfully justified and compensated. What is being talked about?",
+          "fundaHint": "From 'Constitution Day KViz With Members' (@ 13m22s)",
+          "answer": "Right to property",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/cxkFywJCJbE?t=802",
+          "episodeTitle": "Constitution Day KViz With Members"
+        },
+        {
+          "clue": "You. X is the party who initiates a lawsuit also known as an action before a court. Yes. By doing so, the X seeks a legal remedy. If this search is successful, the court will issue judgment in favor of the X and make the appropriate court ordering. X stems from the Anglo French word meaning complaining. What word do you think we are talking about?",
+          "fundaHint": "From 'Constitution Day KViz With Members' (@ 22m26s)",
+          "answer": "Plaintiff that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/cxkFywJCJbE?t=1346",
+          "episodeTitle": "Constitution Day KViz With Members"
+        },
+        {
+          "clue": "Runscoring reliability. At Lords in 2017, she unvealed the cheekily named nutmeg style stroke that is named after her. She was also the first player to score 500 plus runs in a single season of women's Premier League. Who are we talking about?",
+          "fundaHint": "From 'Live KVizzing With Members || Session 6' (@ 78m30s)",
+          "answer": "Natku brand",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/LUkMTtXnM9k?t=4710",
+          "episodeTitle": "Live KVizzing With Members || Session 6"
+        },
+        {
+          "clue": "Will be to Manis. Manus I'm talking about a certain cricketer. This dynamic left-handed batter is renowned for his aggressive batting style and distinctive midair leap upon reaching milestones. During a memorable century at the MCG, commentator Bill Luri exclaimed, \"Is it a Toyota?",
+          "fundaHint": "From 'Live KVizzing With Members || Session 7' (@ 27m36s)",
+          "answer": "My handicap",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/yHzkW8Q8aZA?t=1656",
+          "episodeTitle": "Live KVizzing With Members || Session 7"
+        },
+        {
+          "clue": "As well and good guess. Like I said, this this is a standard general question also. We coffee and anything with Spanish word to cut and then that might lead you to Needless to say never had it. Never had it. Huh?",
+          "fundaHint": "From 'Coffee KViz With Members || International Coffee Day' (@ 19m34s)",
+          "answer": "Cortado",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/elDj-l1nJQA?t=1174",
+          "episodeTitle": "Coffee KViz With Members || International Coffee Day"
+        },
+        {
+          "clue": "Yeah, yeah, yeah. Yeah. Yeah. I don't know the name of it. I can see. Okay, okay, but Naman is on a good track. It's that that thing you do, but what's the name of that thing you do?",
+          "fundaHint": "From 'Coffee KViz With Members || International Coffee Day' (@ 29m57s)",
+          "answer": "Tamping",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/elDj-l1nJQA?t=1797",
+          "episodeTitle": "Coffee KViz With Members || International Coffee Day"
+        }
+      ]
+    }
+  },
+  {
+    "id": "kv-evening-buzzer-v3",
+    "title": "KVizzing Evenings · Open Buzzer Finale · Vol. 3",
+    "format": "rapid_buzzer",
+    "difficulty": "medium",
+    "thumbnail": "🔥",
+    "description": "Fastest-finger open buzzer round (+10 / -5, 25s shot clock) mined from KVizzing Evenings With Members!",
+    "source_tag": "Evening Streams",
+    "question_count": 8,
+    "payload": {
+      "points": 10,
+      "wrongPenalty": -5,
+      "shotClockSec": 25,
+      "questions": [
+        {
+          "clue": "And in this particular movie one of those classic movie trivia there is a Starbucks cup or Starbucks reference in every single shot. Some examples are on your screen right now. Let's see Edward Norton character and there is a Starbucks there and so on and so forth. we don't talk about this answer. That brings us to the end of the quiz?",
+          "fundaHint": "From 'Coffee KViz With Members || International Coffee Day' (@ 39m46s)",
+          "answer": "Fight Club",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/elDj-l1nJQA?t=2386",
+          "episodeTitle": "Coffee KViz With Members || International Coffee Day"
+        },
+        {
+          "clue": "You can go through the filmography. The year is given. The films are given. The role played by the actor is given and some extra notes as well. Looks like a It's but of course it's a South Indian hero who has made a debut. I have not watched his movie. I have not watched Miss Dash Mr. Dash. Is it I'll take a random. Yes. Yeah. Is it Mahesh Babu?",
+          "fundaHint": "From 'Live KVizzing With Members || Session 5' (@ 57m56s)",
+          "answer": "Polishetty",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/68JfOriCfN8?t=3476",
+          "episodeTitle": "Live KVizzing With Members || Session 5"
+        },
+        {
+          "clue": "Is to Shyam. Shyam, it's time it stands for read, evaluate, print, loop. Transformative, collaborative, creative ecosystem and vibe coding, an amalgamation of all. What am I talking about?",
+          "fundaHint": "From 'Live KVizzing With Members || Session 4' (@ 44m58s)",
+          "answer": "Replit",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/6GMX3jvI9Kc?t=2698",
+          "episodeTitle": "Live KVizzing With Members || Session 4"
+        },
+        {
+          "clue": "Riadra and Ashish Mahapatra. In our alumni voice video series, Dash founders Ashish and Ruchi discuss their companies and exchange perspectives on the principles and partnership that helped grow their valuation. again. Don't want any details. Don't want anything. I just need the blank. The marriage that produced two dashes. Two what?",
+          "fundaHint": "From 'Live KVizzing With Members || Session 2' (@ 8m05s)",
+          "answer": "Naman Agraal that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/37XF9EUTP_I?t=485",
+          "episodeTitle": "Live KVizzing With Members || Session 2"
+        },
+        {
+          "clue": "And that brings us to the end of the first half. Amazing. We'll have a look at the chat. We'll do a score check and we'll start the second half. this was a tight test match is where we?",
+          "fundaHint": "From 'Live KVizzing With Members || Session 2' (@ 42m00s)",
+          "answer": "India Australia test",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/37XF9EUTP_I?t=2520",
+          "episodeTitle": "Live KVizzing With Members || Session 2"
+        },
+        {
+          "clue": "Which item to go with. I'm just thinking about fork and knife. Fork and knife case. no going to Magna. Is it Mangal Sutra case?",
+          "fundaHint": "From 'Live KVizzing With Members || Session 3' (@ 97m46s)",
+          "answer": "Tandoor",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/-huS1ikfaQo?t=5866",
+          "episodeTitle": "Live KVizzing With Members || Session 3"
+        },
+        {
+          "clue": "Dog near me which went up by 513%. Rescue dog adoption near me was up 163%. Adopt a puppy up 31%. Adopt a schnauzer, specifically, was up 299%. Mirroring a certain character's schnauzer terrier look. Studio partners covered adoption fees with a national shelter network before the July premiere. Which movie is behind this phenomenon?",
+          "fundaHint": "From 'Live KVizzing With Members || Session 1' (@ 45m53s)",
+          "answer": "Superman",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/Vcmfc_kFF4w?t=2753",
+          "episodeTitle": "Live KVizzing With Members || Session 1"
+        },
+        {
+          "clue": "Brothers plane and the Hope Diamond funded by James Dash. That is very important that dash an Englishman who actually never visited the US. It remains a cornerstone of knowledge. What are we talking about?",
+          "fundaHint": "From 'Sunday KVizDay Session 1' (@ 9m38s)",
+          "answer": "BSNL exist",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/7QEFczvlB1o?t=578",
+          "episodeTitle": "Sunday KVizDay Session 1"
+        }
+      ]
+    }
+  },
+  {
+    "id": "kv-evening-buzzer-v4",
+    "title": "KVizzing Evenings · Open Buzzer Finale · Vol. 4",
+    "format": "rapid_buzzer",
+    "difficulty": "medium",
+    "thumbnail": "🔥",
+    "description": "Fastest-finger open buzzer round (+10 / -5, 25s shot clock) mined from KVizzing Evenings With Members!",
+    "source_tag": "Evening Streams",
+    "question_count": 8,
+    "payload": {
+      "points": 10,
+      "wrongPenalty": -5,
+      "shotClockSec": 25,
+      "questions": [
+        {
+          "clue": "Another kind of museum and a zoo that takes your mind to a certain direction. And then it says funded by James Dash. So you say you see that a certain surname is removed. So when you think of a surname, you think of us, you think of museums. What name comes to your mind is the answer?",
+          "fundaHint": "From 'Sunday KVizDay Session 1' (@ 10m14s)",
+          "answer": "Smithsonian",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/7QEFczvlB1o?t=614",
+          "episodeTitle": "Sunday KVizDay Session 1"
+        },
+        {
+          "clue": "Number 10 startup was the first Indian startup to reach unicorn level in 2024. It also became the first Indian startup to reach this status in the first round of funding as it raised $50 million on the valuation of 1 billion a number some may argue to be artificial. That's also a hint. Artificial. Okay. Which Indian company are we talking about?",
+          "fundaHint": "From 'Sunday KVizDay Session 1' (@ 92m17s)",
+          "answer": "Pranchu Kutim",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/7QEFczvlB1o?t=5537",
+          "episodeTitle": "Sunday KVizDay Session 1"
+        },
+        {
+          "clue": "Number 10 startup was the first Indian startup to reach unicorn level in 2024. It also became the first Indian startup to reach this status in the first round of funding as it raised $50 million on the valuation of 1 billion a number some may argue to be artificial. That's also a hint. Artificial. Okay. Which Indian company are we talking about?",
+          "fundaHint": "From 'Sunday KVizDay Session 1' (@ 92m36s)",
+          "answer": "Kutim",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/7QEFczvlB1o?t=5556",
+          "episodeTitle": "Sunday KVizDay Session 1"
+        },
+        {
+          "clue": "Named one of its major aircraft Boeing 777300 after Dash National Park. Apart from being known for conserving a large number of onehorn rhinos, the park has been in news for constantly battling out the poaching scenario. It is to address this grim issue and raise global awareness about this national park that KM decided to name it?",
+          "fundaHint": "From 'Sunday KVizDay Session 1' (@ 99m17s)",
+          "answer": "Kaziranga",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/7QEFczvlB1o?t=5957",
+          "episodeTitle": "Sunday KVizDay Session 1"
+        },
+        {
+          "clue": "Quizzing question to a to a large dog actually like who seems so intimidating, but you go and they're like, \"Oh, good boy. Good boy.\" I think it's like that. Now you're like, \"Oh my god, what is this?",
+          "fundaHint": "From 'Sunday KVizDay Session 1' (@ 115m42s)",
+          "answer": "Sou Wi-Fi",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/7QEFczvlB1o?t=6942",
+          "episodeTitle": "Sunday KVizDay Session 1"
+        },
+        {
+          "clue": "University of Edinburgh Joseph Alexandre X was a luian medical student in the adventure of the cardboard box ex's first initial is revealed this initial may have been inspired by the prefect of police known through Edgar alen po short story The Perlo letter who are we talking about?",
+          "fundaHint": "From 'Sherlock Holmes KViz with @KumarVarunOfficial#quiz' (@ 24m03s)",
+          "answer": "Le that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/juGRXqYu5FU?t=1443",
+          "episodeTitle": "Sherlock Holmes KViz with @KumarVarunOfficial#quiz"
+        },
+        {
+          "clue": "Camel and Leopard combined to make Camelopard. So, think about it, a camel is tall. And a tower. And groups are called a tower. I mean, no, no, I just went blank. And as the resident zoologist, if my college friends see this, I have a BSc in Zoology. Are you really?",
+          "fundaHint": "From 'Anyone Can KViz | Quarter Final 4' (@ 34m21s)",
+          "answer": "Gachak",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/26Of6_m6GOE?t=2061",
+          "episodeTitle": "Anyone Can KViz | Quarter Final 4"
+        },
+        {
+          "clue": "To identify the thief: Ekana Stadium, Chaudhary Charan Singh International Airport, Khusro Bagh, Bara Imambara. Hmm, there is a stadium, an airport, and a garden. Ohoho. Okay, come on, brother. Ekana Stadium. Ekana Stadium. Okay, -5 to Sanskar. Ekana Stadium is not the odd one out. Has anyone else already done the other three? Oho, Pallavi?",
+          "fundaHint": "From 'Anyone Can KViz | Quarter Final 4' (@ 38m30s)",
+          "answer": "Prayagraj",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/26Of6_m6GOE?t=2310",
+          "episodeTitle": "Anyone Can KViz | Quarter Final 4"
+        }
+      ]
+    }
+  },
+  {
+    "id": "kv-evening-buzzer-v5",
+    "title": "KVizzing Evenings · Open Buzzer Finale · Vol. 5",
+    "format": "rapid_buzzer",
+    "difficulty": "medium",
+    "thumbnail": "🔥",
+    "description": "Fastest-finger open buzzer round (+10 / -5, 25s shot clock) mined from KVizzing Evenings With Members!",
+    "source_tag": "Evening Streams",
+    "question_count": 8,
+    "payload": {
+      "points": 10,
+      "wrongPenalty": -5,
+      "shotClockSec": 25,
+      "questions": [
+        {
+          "clue": "Five points. Raghavendra Rao and Divya Raghavendra Rao founded which famous South Indian restaurant chain in 2021?",
+          "fundaHint": "From 'Anyone Can KViz | Semi Final 2' (@ 18m10s)",
+          "answer": "Sania Mirza",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/8z3-Li6T-CM?t=1090",
+          "episodeTitle": "Anyone Can KViz | Semi Final 2"
+        },
+        {
+          "clue": "Think \"Shaken Not Stirred,\"\"Watch Out,\" and \"18 Days.\" There is a lot of curiosity about... It's James Bond's martini. Let's see. What are we talking about?",
+          "fundaHint": "From 'Anyone Can KViz | Semi Final 2' (@ 20m19s)",
+          "answer": "Titan",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/8z3-Li6T-CM?t=1219",
+          "episodeTitle": "Anyone Can KViz | Semi Final 2"
+        },
+        {
+          "clue": "Umpire who referred the run out decision in this match and hence, Y became the first batsman to be dismissed run out by using television replay in the second day of the Test scoring 11. Who are we talking about?",
+          "fundaHint": "From 'KVizzing with Members 62 I Quiz I Quizzing I Quiz Show I' (@ 20m38s)",
+          "answer": "Continuing",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/iLPf6s7CY9g?t=1238",
+          "episodeTitle": "KVizzing with Members 62 I Quiz I Quizzing I Quiz Show I Trivia I Did You Know? I Kumar Varun"
+        },
+        {
+          "clue": "Is to ran back to a brand question. Ran, it is a brand of soft drink that was created in Spain in 1959 and has been distributed globally by PepsiCo since?",
+          "fundaHint": "From 'KVizzing with Members 59 I Quiz I Quizzing I Quiz Show I' (@ 31m37s)",
+          "answer": "Miranda",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/sc4-9gXdU_g?t=1897",
+          "episodeTitle": "KVizzing with Members 59 I Quiz I Quizzing I Quiz Show I Trivia I Did You Know? I Kumar Varun"
+        },
+        {
+          "clue": "Question for Desi. How do we better know rapper Bilal Shaikh who has collaborated on a song with cricketer Chris Gayle as well?",
+          "fundaHint": "From 'Anyone Can KViz | Quarter Final 3' (@ 11m50s)",
+          "answer": "Ratan Tata",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/edSRzMtXPv0?t=710",
+          "episodeTitle": "Anyone Can KViz | Quarter Final 3"
+        },
+        {
+          "clue": "Noida Nania se bach rahe hain. Now we come to Rohan. Rohan, just three categories left. Heritage, Cards, and Mahabharat. Let's go with Cards. Okay, Cards. Khel liye pehla sawal. Which popular card game known for its colorful deck and wild action cards has a name meaning one in Spanish?",
+          "fundaHint": "From 'Anyone Can KViz | Quarter Final 3' (@ 17m35s)",
+          "answer": "Solitaire",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/edSRzMtXPv0?t=1055",
+          "episodeTitle": "Anyone Can KViz | Quarter Final 3"
+        },
+        {
+          "clue": "What Renaissance artist painted the Sistine Chapel ceiling?",
+          "fundaHint": "From 'Anyone Can KViz | Quarter Final 3' (@ 30m25s)",
+          "answer": "Rhea",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/edSRzMtXPv0?t=1825",
+          "episodeTitle": "Anyone Can KViz | Quarter Final 3"
+        },
+        {
+          "clue": "There are different interpretations of the meaning of the name. However, the government website says X is Tibetan meaning high grassland. But travel books say X means hollow. Which picturesque geographical feature are we talking about?",
+          "fundaHint": "From 'KVizzing with Members 58 I Quiz I Quizzing I Quiz Show I' (@ 22m03s)",
+          "answer": "Tangong",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/p1rPYuGG42g?t=1323",
+          "episodeTitle": "KVizzing with Members 58 I Quiz I Quizzing I Quiz Show I Trivia I Did You Know? I Kumar Varun"
+        }
+      ]
+    }
+  },
+  {
+    "id": "kv-evening-buzzer-v6",
+    "title": "KVizzing Evenings · Open Buzzer Finale · Vol. 6",
+    "format": "rapid_buzzer",
+    "difficulty": "medium",
+    "thumbnail": "🔥",
+    "description": "Fastest-finger open buzzer round (+10 / -5, 25s shot clock) mined from KVizzing Evenings With Members!",
+    "source_tag": "Evening Streams",
+    "question_count": 8,
+    "payload": {
+      "points": 10,
+      "wrongPenalty": -5,
+      "shotClockSec": 25,
+      "questions": [
+        {
+          "clue": "After leaving cricket, he transitioned into acting, appearing in Bollywood films such as Singh Is Bling and Bhaag Milkha Bhaag. His eldest son became one of India's greatest cricketing icons. Known for his strict training regime, this individual later contested elections from Panchkula but faced defeat. Who are we talking about?",
+          "fundaHint": "From 'KVizzing with Members 56 I Quiz I Quizzing I Quiz Show I' (@ 16m41s)",
+          "answer": "Yograj Singh",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/IrDnE1p-DTA?t=1001",
+          "episodeTitle": "KVizzing with Members 56 I Quiz I Quizzing I Quiz Show I Trivia I Did You Know? I Kumar Varun"
+        },
+        {
+          "clue": "That was the way to eliminate all the other option I can look at one out of my window actually very okay cool We come back to Ashwarya. Okay, Ashwary, this is a very direct question. This album cover that you see is an homage to another iconic album. All I want from you is this album cover pays homage to which album?",
+          "fundaHint": "From 'KVizzing with Members 57 I Quiz I Quizzing I Quiz Show I' (@ 16m32s)",
+          "answer": "Bad",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/FrKx8kq0M4A?t=992",
+          "episodeTitle": "KVizzing with Members 57 I Quiz I Quizzing I Quiz Show I Trivia I Did You Know? I Kumar Varun"
+        },
+        {
+          "clue": "Okay cool We come back to Ashwarya. Okay, Ashwary, this is a very direct question. This album cover that you see is an homage to another iconic album. All I want from you is this album cover pays homage to which album?",
+          "fundaHint": "From 'KVizzing with Members 57 I Quiz I Quizzing I Quiz Show I' (@ 16m43s)",
+          "answer": "Michael Jackson",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/FrKx8kq0M4A?t=1003",
+          "episodeTitle": "KVizzing with Members 57 I Quiz I Quizzing I Quiz Show I Trivia I Did You Know? I Kumar Varun"
+        },
+        {
+          "clue": "Will be Ashwaras. But in architecture, when an intermediate level in a building partially overlooks the space below and is not counted as a full floor, it's referred to by an Italian term meaning middle or half. Common in warehouses, historic palaces, and modern designs. This type of floor enhances vertical space usage without reaching the full?",
+          "fundaHint": "From 'KVizzing with Members 57 I Quiz I Quizzing I Quiz Show I' (@ 25m53s)",
+          "answer": "Mezanine",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/FrKx8kq0M4A?t=1553",
+          "episodeTitle": "KVizzing with Members 57 I Quiz I Quizzing I Quiz Show I Trivia I Did You Know? I Kumar Varun"
+        },
+        {
+          "clue": "Will be to Pan. This gentleman that you see on your screen is Josh Waddle who was gave the lady in the photographs a certain?",
+          "fundaHint": "From 'KVizzing with Members 54 I Quiz I Quizzing I Quiz Show I' (@ 10m23s)",
+          "answer": "Wordle",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/NWo4YWUF3Xo?t=623",
+          "episodeTitle": "KVizzing with Members 54 I Quiz I Quizzing I Quiz Show I Trivia I Did You Know? I Kumar Varun"
+        },
+        {
+          "clue": "Accumulated over 35 years of experience contributing significantly to various sectors his impressive journey from a bright student who pursued a bachelor of science in agriculture to the leader of this public sector and has been a moment of great pride for the Telu community worldwide. What is the name of the institution he now heads?",
+          "fundaHint": "From 'KVizzing with Members 54 I Quiz I Quizzing I Quiz Show I' (@ 23m45s)",
+          "answer": "SBI",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/NWo4YWUF3Xo?t=1425",
+          "episodeTitle": "KVizzing with Members 54 I Quiz I Quizzing I Quiz Show I Trivia I Did You Know? I Kumar Varun"
+        },
+        {
+          "clue": "Is to Pritish. Pritish, the idea that Voldemort heard the prophecy about his death which serves as the trigger for entire Harry Potter universe draws inspiration from an incident in another work of literature where the titular character meets three witches who give him a prophecy thereby triggering the events of the play?",
+          "fundaHint": "From 'KVizzing with Members ep 48 I Quiz I Quizzing I Quiz Sho' (@ 18m36s)",
+          "answer": "Macbeth",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/3z-4LmFtAWE?t=1116",
+          "episodeTitle": "KVizzing with Members ep 48 I Quiz I Quizzing I Quiz Show I Trivia I Kumar Varun I Did You Know?"
+        },
+        {
+          "clue": "Will be to Abhishek. Abhishek, just identify this personality?",
+          "fundaHint": "From 'KVizzing with Members ep 48 I Quiz I Quizzing I Quiz Sho' (@ 26m28s)",
+          "answer": "Stanley",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/3z-4LmFtAWE?t=1588",
+          "episodeTitle": "KVizzing with Members ep 48 I Quiz I Quizzing I Quiz Show I Trivia I Kumar Varun I Did You Know?"
+        }
+      ]
+    }
+  },
+  {
+    "id": "kv-evening-buzzer-v7",
+    "title": "KVizzing Evenings · Open Buzzer Finale · Vol. 7",
+    "format": "rapid_buzzer",
+    "difficulty": "medium",
+    "thumbnail": "🔥",
+    "description": "Fastest-finger open buzzer round (+10 / -5, 25s shot clock) mined from KVizzing Evenings With Members!",
+    "source_tag": "Evening Streams",
+    "question_count": 8,
+    "payload": {
+      "points": 10,
+      "wrongPenalty": -5,
+      "shotClockSec": 25,
+      "questions": [
+        {
+          "clue": "Botswana Jersey Fiji Tanzania Italy Hong Kong Argentina Papu nugini Cayman Islands Oman Denmark Bermuda Ireland Scotland Netherlands China Namibia Singapore Canada USA Kenya Pakistan trinad and Tobago Bhutan maldiv Barbados Uganda Bangladesh Zimbabwe West Indies Sri Lanka England New Zealand and Australia who are we talking about?",
+          "fundaHint": "From 'KVizzing with Members 38 with @KumarVarunOfficial #quiz ' (@ 16m12s)",
+          "answer": "Muhammad nabbi",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/1awqgWFeaMI?t=972",
+          "episodeTitle": "KVizzing with Members 38 with @KumarVarunOfficial #quiz #triviatime"
+        },
+        {
+          "clue": "Existence morality and personal identity for him the simplistic morality of football contradicted the complicated morality imposed by authorities such as the state and Church in 1959 less than a year before he died ex told one interviewer that along with the theater the football pitch had been one of his two real universities who are we talking about?",
+          "fundaHint": "From 'KVizzing with Members ep 35 with @KumarVarunOfficial' (@ 8m58s)",
+          "answer": "Al kamu that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/yXnrv4s9y_A?t=538",
+          "episodeTitle": "KVizzing with Members ep 35 with @KumarVarunOfficial"
+        },
+        {
+          "clue": "He faced significant adversity when he was targeted with chance calling him a Hari which is a term used der derogatorily to reference algerians who sided with why during the Algerian War despite these challenges he stood firm and continued to be vocal against farri politics in why notably opposing a prominent nationalist party in the year 2002 who is this?",
+          "fundaHint": "From 'KVizzing with Members ep 35 with @KumarVarunOfficial' (@ 26m38s)",
+          "answer": "Zan yes that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/yXnrv4s9y_A?t=1598",
+          "episodeTitle": "KVizzing with Members ep 35 with @KumarVarunOfficial"
+        },
+        {
+          "clue": "Distribution we felt that we needed to convey this in the project name backtrack six didn't do justice to our efforts in the past year and wouldn't convey our new message to our users the origins of x's name are widely speculated in technological circles however the official website debunks all these claims what are we talking about?",
+          "fundaHint": "From 'College KVizzing : BizQuiz at IIT Madras' (@ 18m34s)",
+          "answer": "K yes that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/JH_h95g-1ko?t=1114",
+          "episodeTitle": "College KVizzing : BizQuiz at IIT Madras"
+        },
+        {
+          "clue": "And of course we're talking about q q so Q in Q tell q and Q portrayed by different actors for the years these are all q's okay Drew gets 10 which means we come to Tushar for?",
+          "fundaHint": "From 'KVizzing with Members ep. 32 with @KumarVarunOfficial - ' (@ 6m22s)",
+          "answer": "Titanic yes that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/6zAGLEZnsdQ?t=382",
+          "episodeTitle": "KVizzing with Members ep. 32 with @KumarVarunOfficial - learn some new facts today! #trivia"
+        },
+        {
+          "clue": "Will be Sapan's. Sapan, again visual plus text hint. This is a visual that will be helpful. And there's a headline. All you need to tell me is what is missing in the headline. The headline says basketball court, home cinema, but no booby traps. Ex house on sale for $5.25 million. Just filling the blank. So I saw basketball and I panicked?",
+          "fundaHint": "From 'KVizzing with Members ep 31 with @KumarVarunOfficial - f' (@ 20m39s)",
+          "answer": "Beautiful crack",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/kH0O_0R2e3k?t=1239",
+          "episodeTitle": "KVizzing with Members ep 31 with @KumarVarunOfficial - find out some new trivia today!"
+        },
+        {
+          "clue": "And we pass. We now go to ash for the next A. The name X comes from the Sana language specifically from one of two words meaning the great thirst or a waterless place. Both words accurately reflect the X's characteristic arid climate and its vast areas with limited surface water. Tell?",
+          "fundaHint": "From 'KVizzing with Members ep. 25 II Feat. Ajay, Akshay, Debj' (@ 2m59s)",
+          "answer": "the Kalahari",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/nky6GY-S884?t=179",
+          "episodeTitle": "KVizzing with Members ep. 25 II Feat. Ajay, Akshay, Debjit, Riddhima with @KumarVarunOfficial"
+        },
+        {
+          "clue": "And we pass. We now go to ash for the next A. The name X comes from the Sana language specifically from one of two words meaning the great thirst or a waterless place. Both words accurately reflect the X's characteristic arid climate and its vast areas with limited surface water. Tell me what is X great thirst or what is this place?",
+          "fundaHint": "From 'KVizzing with Members ep. 25 II Feat. Ajay, Akshay, Debj' (@ 3m10s)",
+          "answer": "Kalahari",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/nky6GY-S884?t=190",
+          "episodeTitle": "KVizzing with Members ep. 25 II Feat. Ajay, Akshay, Debjit, Riddhima with @KumarVarunOfficial"
+        }
+      ]
+    }
+  },
+  {
+    "id": "kv-evening-buzzer-v8",
+    "title": "KVizzing Evenings · Open Buzzer Finale · Vol. 8",
+    "format": "rapid_buzzer",
+    "difficulty": "medium",
+    "thumbnail": "🔥",
+    "description": "Fastest-finger open buzzer round (+10 / -5, 25s shot clock) mined from KVizzing Evenings With Members!",
+    "source_tag": "Evening Streams",
+    "question_count": 8,
+    "payload": {
+      "points": 10,
+      "wrongPenalty": -5,
+      "shotClockSec": 25,
+      "questions": [
+        {
+          "clue": "A brand question. The logo design of this company is known as Fuji for its resemblance to the Japanese mountain. Although the logo's origins are unrelated to it, it was designed with the intention that the silhouette looks like the letter A as in the company's name and for its three prongs to resemble players and the midline of?",
+          "fundaHint": "From 'KVizzing with Members ep. 25 II Feat. Ajay, Akshay, Debj' (@ 22m54s)",
+          "answer": "It's Atari",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/nky6GY-S884?t=1374",
+          "episodeTitle": "KVizzing with Members ep. 25 II Feat. Ajay, Akshay, Debjit, Riddhima with @KumarVarunOfficial"
+        },
+        {
+          "clue": "Popular or very famous author. And you say modestly successful. and so X is the name, but Westmacott is still the last name?",
+          "fundaHint": "From 'KVizzing with Members ep 23 ft. Nikunj, Pavan, Sandhya, ' (@ 24m53s)",
+          "answer": "Agatha Christie",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/4ui3eBcJu5Y?t=1493",
+          "episodeTitle": "KVizzing with Members ep 23 ft. Nikunj, Pavan, Sandhya, and Saumil"
+        },
+        {
+          "clue": "Okay, again visual this thing. What delightful summer activity called Otaru Gari depicted in Japanese art such as the art that you see woodblock prints from the Edo period involves observing and perhaps even capturing something above calm bodies of water and rice fields bringing a magical ambience to the night. Is it capturing fireflies?",
+          "fundaHint": "From 'KVizzing with Members ep 23 ft. Nikunj, Pavan, Sandhya, ' (@ 32m29s)",
+          "answer": "Catching fireflies",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/4ui3eBcJu5Y?t=1949",
+          "episodeTitle": "KVizzing with Members ep 23 ft. Nikunj, Pavan, Sandhya, and Saumil"
+        },
+        {
+          "clue": "Is for power okay another short question the YouTube channel Whispering life Dash had uploaded a video on March 26 to 2009 which is widely regarded as the first x?",
+          "fundaHint": "From 'KVizzing with Members | Episode 7 ft. Abhishek, Nikunj, ' (@ 33m27s)",
+          "answer": "ASMR yes that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/3jHQ_IqbyKY?t=2007",
+          "episodeTitle": "KVizzing with Members | Episode 7 ft. Abhishek, Nikunj, Pavan & Tanuj"
+        },
+        {
+          "clue": "Only three Indian players have won the IPL Most Valuable Player award in the history of IPL two of those are Sachin and Virat who is the third one yes is it Rohit not Rohit minus pipe to nihal good guess oh babe so thank you for taking the minus five surprising because we are talking about a Bangalore bowler days the answer is a great player very recent?",
+          "fundaHint": "From 'Kvizzing Mood On Episode 5 || FT. Devaiah & Nihal' (@ 2m37s)",
+          "answer": "South Africa yes that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/W_8Hd-JPxsg?t=157",
+          "episodeTitle": "Kvizzing Mood On Episode 5 || FT. Devaiah & Nihal"
+        },
+        {
+          "clue": "The certain poster that you see on your screen, the poster emphasizes X's revolutionary and agitative role that openly challenged the government of his time. The work also expands upon the fraught relationship between religion and politics while underscoring the human nature of this iconic figure. Okay, you can see the poster. Tell me who is this?",
+          "fundaHint": "From 'KVizzing with Members Episode 20 ft. Abhishek, Jigar, Ne' (@ 20m22s)",
+          "answer": "Jesus",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/NnMWcEZrQfo?t=1222",
+          "episodeTitle": "KVizzing with Members Episode 20 ft. Abhishek, Jigar, Neehaarika, Tushar"
+        },
+        {
+          "clue": "Revolutionary and agitative role that openly challenged the government of his time. The work also expands upon the fraught relationship between religion and politics while underscoring the human nature of this iconic figure. Okay, you can see the poster. Tell me who is this?",
+          "fundaHint": "From 'KVizzing with Members Episode 20 ft. Abhishek, Jigar, Ne' (@ 20m27s)",
+          "answer": "Jesus Christ",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/NnMWcEZrQfo?t=1227",
+          "episodeTitle": "KVizzing with Members Episode 20 ft. Abhishek, Jigar, Neehaarika, Tushar"
+        },
+        {
+          "clue": "Was a crazy this question went all the way to you roit ah okay not arosi Boston based Aros Smith is American we'll start again with Rohan so hint is okay now it doesn't matter with the score so I can give whatever the hint is there is a a chemical element like silver and gold involved in the name it?",
+          "fundaHint": "From 'KVizzing with Members | Episode 18 ft. Balaji, Chethan, ' (@ 41m14s)",
+          "answer": "Iron Maiden yes that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/ISaiHiZxd34?t=2474",
+          "episodeTitle": "KVizzing with Members | Episode 18 ft. Balaji, Chethan, Rohan & Rohit"
         }
       ]
     }

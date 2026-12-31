@@ -4,7 +4,9 @@
     "publicTranscriptsHarvested": 759,
     "membersOnlyVideos": 77,
     "totalTimestampedSegments": 490356,
-    "playlistsIndexed": 38
+    "playlistsIndexed": 38,
+    "extractedPlayablePacks": 36,
+    "extractedPlayableQuestions": 361
   },
   "tournaments": [
     {

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KVizzing Arena — "Workable Hai!" Live Multiplayer Quiz Studio</title>
-  <meta name="description" content="A fan-built live multiplayer quiz studio inspired by KVizzing with Kumar Varun — play 5x5 Buzzing Grids, Comedians Pounce &amp; Bounce, and 4-Clue Connects with friends!" />
+  <title>KVizzing Arena — Live Multiplayer Quiz Studio, Community Adda &amp; Hall of Fame</title>
+  <meta name="description" content="Fan-built multiplayer quiz studio &amp; community adda for KVizzing with Kumar Varun — 36 playable episode packs from 759 transcripts, live Adda clues, and Comedian Ranks!" />
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="./assets/styles.css" />
 </head>
@@ -14,19 +14,21 @@
       <button id="nav-home-btn" class="show-logo" type="button">
         <span class="kv-clapboard">KV</span>
         <div>
-          <div class="bungee" style="font-size:1.08rem; line-height:1.1;">KVIZZING ARENA</div>
-          <div style="font-size:0.72rem; color:#D8B4FE; font-weight:600;">Fan-Built Quizverse &middot; Zero Login</div>
+          <div class="bungee" style="font-size:1.05rem; line-height:1.1;">KVIZZING ARENA</div>
+          <div style="font-size:0.71rem; color:#D8B4FE; font-weight:600;">36 Episode Packs &middot; 759 Transcripts</div>
         </div>
       </button>
 
       <div class="top-actions">
         <span class="on-air-badge">
           <span class="on-air-dot"></span>
-          <span id="db-status-pill">ON AIR &middot; SQLITE DB</span>
+          <span id="db-status-pill">ON AIR &middot; SQLITE</span>
         </span>
-        <button id="nav-hof-btn" class="arcade-btn btn-cyan" type="button">&#127942; Hall of Fame &amp; Badges</button>
-        <button id="career-rank-pill" class="rank-pill-btn" type="button" title="View your KVizzing Comedian Rank">&#127903;&#65039; Open-Mic</button>
-        <button id="open-upload-btn" class="arcade-btn btn-gold" type="button">&#127916; + Pack</button>
+        <button id="nav-play-btn" class="arcade-btn btn-gold" type="button">&#127916; Play Studio</button>
+        <button id="nav-adda-btn" class="arcade-btn btn-coral" type="button">&#128172; KVizzers Adda</button>
+        <button id="nav-hof-btn" class="arcade-btn btn-cyan" type="button">&#127942; Hall of Fame</button>
+        <button id="career-rank-pill" class="rank-pill-btn" type="button" title="Your KVizzing Comedian Rank">&#127903;&#65039; Open-Mic</button>
+        <button id="open-upload-btn" class="arcade-btn" type="button" title="Import or create a full pack">+ Pack</button>
         <button id="sound-toggle-btn" class="arcade-btn" type="button" aria-label="Toggle sound">&#128266;</button>
       </div>
     </div>
@@ -38,23 +40,24 @@
   <div id="pack-modal" class="modal-backdrop" hidden>
     <div class="cue-card" style="max-width:640px; width:100%; max-height:90vh; overflow-y:auto;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
-        <h2 class="bungee" style="margin:0; font-size:1.25rem;">&#127916; Episode Pack Studio</h2>
+        <h2 class="bungee" style="margin:0; font-size:1.25rem;">&#127916; Full Episode Pack Studio</h2>
         <button id="close-modal-btn" class="arcade-btn" type="button">&times;</button>
       </div>
-      <p style="font-size:0.88rem; color:var(--ink-muted); margin:0 0 0.85rem;">
-        Extract episodes from YouTube captions using <code>python3 tools/transcript_cli.py parse ep.vtt</code>, or load a starter KV format template below and save straight into the SQLite database!
+      <p style="font-size:0.86rem; color:var(--ink-muted); margin:0 0 0.85rem;">
+        Want to drop a single question? Use <strong>&#128172; KVizzers Adda</strong> (it auto-compiles into our live Community Pack!). To upload a full multi-question episode JSON, load a template below:
       </p>
-      <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.85rem;">
+      <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-bottom:0.85rem;">
         <button class="arcade-btn btn-gold" data-template="buzz_grid" type="button">5&times;5 Buzz Grid</button>
         <button class="arcade-btn btn-coral" data-template="pounce_bounce" type="button">Pounce &amp; Bounce</button>
         <button class="arcade-btn btn-cyan" data-template="progressive_connect" type="button">4-Clue Connect</button>
+        <button class="arcade-btn btn-lime" data-template="rapid_buzzer" type="button">Quick Buzzer</button>
       </div>
       <textarea id="pack-json-input" class="stage-input mono" rows="10" style="font-size:0.78rem; margin-bottom:0.8rem;" placeholder="Paste episode JSON here..."></textarea>
       <div id="pack-modal-msg" style="font-size:0.85rem; font-weight:700; margin-bottom:0.75rem;"></div>
       <div style="display:flex; justify-content:flex-end; gap:0.6rem; flex-wrap:wrap;">
         <input id="pack-file-picker" type="file" accept=".json" hidden />
-        <button id="pick-file-btn" class="arcade-btn" type="button">Upload .json File</button>
-        <button id="save-pack-btn" class="arcade-btn btn-lime" type="button">Save Episode to DB &rarr;</button>
+        <button id="pick-file-btn" class="arcade-btn" type="button">Upload .json</button>
+        <button id="save-pack-btn" class="arcade-btn btn-lime" type="button">Publish Pack to DB &rarr;</button>
       </div>
     </div>
   </div>

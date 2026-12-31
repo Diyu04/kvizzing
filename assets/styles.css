@@ -479,6 +479,7 @@ body.stage-shake {
 .poster-buzz_grid { background: var(--gold); color: var(--ink-dark); }
 .poster-pounce_bounce { background: #FF6B9D; color: var(--ink-dark); }
 .poster-progressive_connect { background: var(--cyan); color: var(--ink-dark); }
+.poster-rapid_buzzer { background: var(--lime); color: var(--ink-dark); }
 
 .poster-body {
   padding: 1.25rem;
@@ -908,13 +909,81 @@ body.stage-shake {
   animation: popIn 0.25s ease-out;
 }
 
+/* Shot Clock Bar & In-Room Banter Rail */
+.shot-clock-track {
+  height: 9px;
+  background: #E8DFC8;
+  border-radius: 999px;
+  border: 2px solid var(--ink-dark);
+  overflow: hidden;
+  margin-bottom: 0.9rem;
+}
+
+.shot-clock-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--lime), var(--gold), var(--coral));
+  transition: width 0.25s linear;
+}
+
+.banter-rail {
+  margin-top: 1.35rem;
+  background: #230C42;
+  border: 2.5px solid var(--gold);
+  border-radius: 16px;
+  padding: 1rem;
+}
+
+.banter-log {
+  max-height: 145px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 0.7rem;
+  font-size: 0.85rem;
+}
+
+/* Community Adda Cards */
+.adda-grid {
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.adda-post {
+  background: var(--cue-cream);
+  color: var(--ink-dark);
+  border: 3px solid var(--ink-dark);
+  border-radius: 18px;
+  padding: 1.3rem;
+  box-shadow: var(--hard-shadow);
+  margin-bottom: 1.15rem;
+}
+
+.reaction-pill {
+  background: var(--cue-warm);
+  border: 2px solid var(--ink-dark);
+  border-radius: 999px;
+  padding: 0.28rem 0.7rem;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 700;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.reaction-pill:hover {
+  background: var(--gold);
+}
+
 @media (max-width: 860px) {
   .stage-entry-grid,
   .episodes-grid,
   .legends-podium-grid,
   .comics-table-grid,
   .tournaments-grid,
-  .badges-shelf {
+  .badges-shelf,
+  .adda-grid {
     grid-template-columns: 1fr;
   }
   .hof-stats-strip {

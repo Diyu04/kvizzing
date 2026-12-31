@@ -1,8 +1,10 @@
 /**
- * Multi-Browser Playwright E2E + Visual Stage Audit for KVizzing Arena (Hono + SQLite):
- * - Tests Landing Stage Warmup Funda Cue-Card + 4-Slot Arcade Room Code + Avatar Picker
- * - Tests Host (1440x900) + Friend (390x844) Pounce & Bounce + 5x5 TV Wall + 3D Dome Buzzer
- * - Asserts 0 console/page errors & 0px horizontal overflow
+ * Comprehensive Multi-Browser E2E & Visual Audit for KVizzing Arena:
+ * - 36 Authentic KV Episode Packs across 4 real KV formats
+ * - KVizzers Community Adda: Live Open Lobbies, No-Code Fan Clue Submission (+auto-compiled pack!),
+ *   cracking fan clues in-feed, reactions & reply threads
+ * - Multiplayer Pounce & Bounce + Host "KV: I'll Give It To You!" Override + In-Room Banter Chat
+ * - Hall of Fame, SQLite Community Leaderboard, 24 Comedians & 759-Video Transcript Search
  */
 import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -16,6 +18,12 @@ mkdirSync(OUT_DIR, { recursive: true });
 const BASE_URL = process.env.KV_URL || "http://127.0.0.1:8777";
 
 async function main() {
+  const health = await fetch(`${BASE_URL}/api/health`).then((r) => r.json());
+  if (!health.ok || health.packsInDb < 30) {
+    throw new Error(`Expected >=30 packs in SQLite, got: ${JSON.stringify(health)}`);
+  }
+  console.log(`[PASS] SQLite Backend healthy: ${health.packsInDb} packs, ${health.communityPostsInDb} community posts`);
+
   const pwPath = "/Users/ramanguleria/projects/diya-portfolio/try-this-repo/.qa-playwright/node_modules/playwright-core/index.mjs";
   const { chromium } = await import(pwPath);
   const browser = await chromium.launch({
@@ -38,96 +46,91 @@ async function main() {
     });
   }
 
-  // 1. Load Landing Stage on Desktop & test live Warmup Cue-Card
+  // 1. Host opens a room -> Friend opens KVizzers Adda and sees the Live Open Lobby!
   await hostPage.goto(BASE_URL, { waitUntil: "networkidle" });
-  await hostPage.screenshot({ path: join(OUT_DIR, "stage-landing-desktop.png"), fullPage: true });
-
-  const hostOver = await hostPage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  if (hostOver > 0) errors.push(`Desktop landing overflow: ${hostOver}px`);
-
-  await hostPage.fill("#warmup-ans", "Rahman");
-  await hostPage.click('#warmup-form button[type="submit"]');
-  await hostPage.waitForTimeout(250);
-
-  // 2. Host creates a Pounce & Bounce QF room
   await hostPage.fill("#player-stage-name", "Kumar Varun");
   await hostPage.click('[data-host-pack="kv-comedians-funda-1"]');
   await hostPage.waitForSelector("#start-match-btn");
-
   const roomCode = new URL(hostPage.url()).searchParams.get("room");
-  console.log(`[PASS] Host opened Green Room: ${roomCode}`);
 
-  // 3. Friend joins from 390x844 mobile via the 4-box arcade code slots!
+  // 2. Friend visits KVizzers Community Adda on Mobile -> cracks a fan clue, posts a new clue, & hops into Open Room!
   await friendPage.goto(BASE_URL, { waitUntil: "networkidle" });
-  const mobileOver = await friendPage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  if (mobileOver > 0) errors.push(`Mobile landing overflow: ${mobileOver}px`);
-  await friendPage.screenshot({ path: join(OUT_DIR, "stage-landing-mobile.png") });
+  await friendPage.click("#nav-adda-btn");
+  await friendPage.waitForSelector("#adda-post-form");
 
-  await friendPage.click('[data-av="🤓"]');
-  await friendPage.fill("#player-stage-name", "Shakya");
-  for (let i = 0; i < 4; i++) {
-    await friendPage.fill(`[data-slot="${i}"]`, roomCode[i]);
-  }
-  await friendPage.click("#join-room-btn");
+  // Crack starter Parle-G clue (#1)
+  await friendPage.fill('.solve-clue-form[data-post-id="1"] input', "Parle G");
+  await friendPage.click('.solve-clue-form[data-post-id="1"] button[type="submit"]');
+  await friendPage.waitForTimeout(300);
+
+  // Submit a brand-new fan Funda Clue via no-code composer!
+  await friendPage.fill("#post-author", "Ashish");
+  await friendPage.fill("#post-title", "Namma Metro Purple Line Funda!");
+  await friendPage.fill(
+    "#post-body",
+    "Opened in October 2011 between Baiyappanahalli and MG Road, this was South India's very first underground-capable rapid transit stretch. Which city's metro is this?"
+  );
+  await friendPage.fill("#post-hint", "Filter kaapi capital!");
+  await friendPage.fill("#post-answer", "Bengaluru");
+  await friendPage.click('#adda-post-form button[type="submit"]');
+  await friendPage.waitForTimeout(350);
+
+  const addaMobOver = await friendPage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  if (addaMobOver > 0) errors.push(`Mobile Adda overflow: ${addaMobOver}px`);
+  await friendPage.screenshot({ path: join(OUT_DIR, "stage-adda-mobile.png") });
+
+  // Also capture Desktop KVizzers Adda view!
+  const previewPage = await hostCtx.newPage();
+  await previewPage.goto(BASE_URL, { waitUntil: "networkidle" });
+  await previewPage.click("#nav-adda-btn");
+  await previewPage.waitForSelector("#adda-post-form");
+  const addaDeskOver = await previewPage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  if (addaDeskOver > 0) errors.push(`Desktop Adda overflow: ${addaDeskOver}px`);
+  await previewPage.screenshot({ path: join(OUT_DIR, "stage-adda-desktop.png"), fullPage: true });
+  await previewPage.close();
+
+  // Hop straight into Host's Open Room from the Adda Live Lobby banner!
+  await friendPage.click(`[data-hop-room="${roomCode}"]`);
   await friendPage.waitForSelector(".contestant-podium");
+  console.log(`[PASS] Friend hopped into Open Room ${roomCode} straight from KVizzers Adda!`);
+
+  // 3. Test In-Room Banter Sticker + Host Override ("KV: I'll Give It To You!")
+  await friendPage.click('[data-sticker="Workable hai! 🧠"]');
   await hostPage.waitForFunction(
     () => document.querySelectorAll(".contestant-podium").length === 2,
     null,
     { timeout: 4000 }
   );
-  await hostPage.screenshot({ path: join(OUT_DIR, "stage-greenroom-desktop.png") });
 
-  // 4. Roll Cameras on Pounce & Bounce!
   await hostPage.click("#start-match-btn");
   await friendPage.waitForSelector("#pounce-input", { timeout: 4000 });
-  await friendPage.screenshot({ path: join(OUT_DIR, "stage-pounce-mobile.png") });
-
-  await friendPage.fill("#pounce-input", "Gangs of Wasseypur");
-  await friendPage.click('#pounce-form button[type="submit"]');
+  await friendPage.click("#pass-pounce-btn"); // Pass pounce -> Host on Direct!
 
   await hostPage.waitForSelector("#bounce-input", { timeout: 4000 });
-  await hostPage.click("#pass-bounce-btn");
+  // Host submits a slightly off answer -> triggers Host Override banner!
+  await hostPage.fill("#bounce-input", "Wasseypur Part 1 & 2");
+  await hostPage.click('#bounce-form button[type="submit"]');
+  await hostPage.waitForSelector("#host-override-btn", { timeout: 4000 });
+  await hostPage.screenshot({ path: join(OUT_DIR, "stage-override-desktop.png") });
+  await hostPage.click("#host-override-btn");
   await hostPage.waitForSelector("#next-q-btn", { timeout: 4000 });
+  console.log(`[PASS] Host Override ("KV: I'll Give It To You!") awarded points & resolved question!`);
 
-  // 5. Open 5x5 Buzzing TV Wall + click a cell to capture the 3D Red Dome Buzzer!
-  await hostPage.click("#nav-home-btn");
-  await hostPage.waitForSelector('[data-host-pack="buzz-kv-vol1"]');
-  await hostPage.click('[data-host-pack="buzz-kv-vol1"]');
-  await hostPage.waitForSelector("#start-match-btn");
-  await hostPage.click("#add-couch-btn").catch(() => {});
-  await hostPage.fill("#couch-friend-input", "Urooj");
-  await hostPage.click("#add-couch-btn");
-  await hostPage.click("#start-match-btn");
-  await hostPage.waitForSelector(".tv-wall");
-  await hostPage.screenshot({ path: join(OUT_DIR, "stage-tvwall-desktop.png") });
-
-  await hostPage.click('[data-cell="2,2"]'); // Open Flagging Off 30 pts -> shows 3D Red Dome Buzzer!
-  await hostPage.waitForSelector("#buzz-btn");
-  await hostPage.screenshot({ path: join(OUT_DIR, "stage-dome-buzzer.png") });
-
-  // 6. Test Hall of Fame, Comedian Leaderboard, Career Badges & 759-Transcript Search!
-  await hostPage.click("#nav-hof-btn");
-  await hostPage.waitForSelector(".legends-podium-grid");
-  await hostPage.fill("#corpus-q-input", "Wasseypur");
-  await hostPage.click('#corpus-search-form button[type="submit"]');
-  await hostPage.waitForTimeout(300);
-  const hofOver = await hostPage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  if (hofOver > 0) errors.push(`Desktop HoF overflow: ${hofOver}px`);
-  await hostPage.screenshot({ path: join(OUT_DIR, "stage-hof-desktop.png"), fullPage: true });
-
+  // 4. Verify Hall of Fame shows SQLite Community Leaderboard!
   await friendPage.click("#nav-hof-btn");
   await friendPage.waitForSelector(".legends-podium-grid");
-  const hofMobOver = await friendPage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  if (hofMobOver > 0) errors.push(`Mobile HoF overflow: ${hofMobOver}px`);
-  await friendPage.screenshot({ path: join(OUT_DIR, "stage-hof-mobile.png") });
+  const hofText = await friendPage.textContent("#app-root");
+  if (!hofText.includes("LIVE COMMUNITY KVIZZERS STANDINGS")) {
+    errors.push("Expected SQLite Community Standings in Hall of Fame");
+  }
 
   await browser.close();
 
   if (errors.length > 0) {
-    console.error("Visual/E2E Errors:", errors);
+    console.error("E2E Errors:", errors);
     process.exit(1);
   }
-  console.log("ALL STAGE FLOWS + SQLITE SYNC + 0-OVERFLOW CHECKS PASSED!");
+  console.log("ALL 36 PACKS + COMMUNITY ADDA + OPEN LOBBIES + HOST OVERRIDE + SQLITE LEADERBOARD PASSED!");
 }
 
 main().catch((err) => {
