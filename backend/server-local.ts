@@ -1,7 +1,6 @@
 /**
  * Local Full-Stack Dev Server (`npm run dev` -> http://127.0.0.1:8777)
- * Boots Node's built-in `node:sqlite` on `backend/kvizzing.db`, applies `schema.sql` + `seed.sql`,
- * mounts the exact same Hono `/api` routes used on Cloudflare Workers, and serves the web frontend!
+ * Uses the exact same Hono `/api` routes & SQLite schema as Cloudflare Workers + D1!
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, extname, join, normalize } from "node:path";
@@ -16,43 +15,19 @@ import { createApiRoutes } from "./routes.js";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
 const DB_PATH = process.env.KVIZZING_DB_PATH || join(__dirname, "kvizzing.db");
-const CORPUS_DB_PATH = join(__dirname, "channel_corpus.db");
 const PORT = Number(process.env.PORT || 8777);
 
 const sqlite = new DatabaseSync(DB_PATH);
-const corpusSqlite = existsSync(CORPUS_DB_PATH) ? new DatabaseSync(CORPUS_DB_PATH) : null;
 sqlite.exec(readFileSync(join(__dirname, "schema.sql"), "utf8"));
 
 const existingPacks = sqlite.prepare("SELECT COUNT(*) AS cnt FROM packs").get() as { cnt: number };
 if ((existingPacks?.cnt ?? 0) === 0) {
   sqlite.exec(readFileSync(join(__dirname, "seed.sql"), "utf8"));
-  console.log("Seeded SQLite database with initial BuzzGrid + KVizzing packs.");
+  console.log("Seeded SQLite database with curated KVizzing packs, Adda posts & episode archive.");
 }
 
 const adapter = new NodeSqliteAdapter(sqlite);
 const app = new Hono();
-
-// Search across all 759 harvested @KumarVarunOfficial episode transcripts!
-app.get("/api/corpus", (c) => {
-  if (!corpusSqlite) return c.json({ available: false, episodes: [] });
-  const q = (c.req.query("q") || "").trim();
-  const series = (c.req.query("series") || "").trim();
-
-  let sql =
-    "SELECT video_id, title, playlist_title, duration_sec, view_count, publish_date, status, substr(transcript_text, 1, 240) AS preview FROM videos WHERE status = 'ok' AND duration_sec >= 300";
-  const params: string[] = [];
-  if (series) {
-    sql += " AND playlist_title = ?";
-    params.push(series);
-  }
-  if (q) {
-    sql += " AND (title LIKE ? OR transcript_text LIKE ?)";
-    params.push(`%${q}%`, `%${q}%`);
-  }
-  sql += " ORDER BY view_count DESC LIMIT 24";
-  const rows = corpusSqlite.prepare(sql).all(...params);
-  return c.json({ available: true, episodes: rows });
-});
 
 app.route("/api", createApiRoutes(() => adapter));
 

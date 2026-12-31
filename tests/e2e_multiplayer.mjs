@@ -19,10 +19,10 @@ const BASE_URL = process.env.KV_URL || "http://127.0.0.1:8777";
 
 async function main() {
   const health = await fetch(`${BASE_URL}/api/health`).then((r) => r.json());
-  if (!health.ok || health.packsInDb < 30) {
-    throw new Error(`Expected >=30 packs in SQLite, got: ${JSON.stringify(health)}`);
+  if (!health.ok || health.packsInDb < 12) {
+    throw new Error(`Expected >=12 curated packs in SQLite, got: ${JSON.stringify(health)}`);
   }
-  console.log(`[PASS] SQLite Backend healthy: ${health.packsInDb} packs, ${health.communityPostsInDb} community posts`);
+  console.log(`[PASS] SQLite Backend healthy: ${health.packsInDb} curated packs, ${health.archivedEpisodesInDb} archived episodes`);
 
   const pwPath = "/Users/ramanguleria/projects/diya-portfolio/try-this-repo/.qa-playwright/node_modules/playwright-core/index.mjs";
   const { chromium } = await import(pwPath);

@@ -90,3 +90,14 @@ CREATE TABLE IF NOT EXISTS community_replies (
 );
 
 CREATE INDEX IF NOT EXISTS idx_replies_post ON community_replies(post_id);
+
+CREATE TABLE IF NOT EXISTS episodes_archive (
+  video_id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  playlist_title TEXT NOT NULL,
+  duration_sec INTEGER NOT NULL DEFAULT 0,
+  view_count INTEGER NOT NULL DEFAULT 0,
+  search_Snippet TEXT NOT NULL DEFAULT ''
+);
+
+CREATE INDEX IF NOT EXISTS idx_archive_views ON episodes_archive(view_count DESC);

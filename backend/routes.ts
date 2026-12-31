@@ -126,13 +126,33 @@ export function createApiRoutes(getDb: (c: any) => SqlDb) {
     const packRow = await db.queryOne<{ cnt: number }>("SELECT COUNT(*) AS cnt FROM packs");
     const roomRow = await db.queryOne<{ cnt: number }>("SELECT COUNT(*) AS cnt FROM rooms");
     const postRow = await db.queryOne<{ cnt: number }>("SELECT COUNT(*) AS cnt FROM community_posts");
+    const archRow = await db.queryOne<{ cnt: number }>("SELECT COUNT(*) AS cnt FROM episodes_archive");
     return c.json({
       ok: true,
       engine: "Hono + SQLite / Cloudflare D1",
       packsInDb: packRow?.cnt ?? 0,
       activeRoomsInDb: roomRow?.cnt ?? 0,
       communityPostsInDb: postRow?.cnt ?? 0,
+      archivedEpisodesInDb: archRow?.cnt ?? 0,
     });
+  });
+
+  // Portable D1 / SQLite Episode Search across @KumarVarunOfficial archive!
+  api.get("/corpus", async (c) => {
+    const db = getDb(c);
+    const q = (c.req.query("q") || "").trim();
+    if (!q) {
+      const top = await db.queryAll(
+        "SELECT video_id, title, playlist_title, duration_sec, view_count FROM episodes_archive ORDER BY view_count DESC LIMIT 18"
+      );
+      return c.json({ available: true, episodes: top });
+    }
+    const like = `%${q}%`;
+    const hits = await db.queryAll(
+      "SELECT video_id, title, playlist_title, duration_sec, view_count FROM episodes_archive WHERE title LIKE ? OR playlist_title LIKE ? OR search_Snippet LIKE ? ORDER BY view_count DESC LIMIT 24",
+      [like, like, like]
+    );
+    return c.json({ available: true, episodes: hits });
   });
 
   api.get("/packs", async (c) => {

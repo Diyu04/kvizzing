@@ -5,8 +5,8 @@
     "membersOnlyVideos": 77,
     "totalTimestampedSegments": 490356,
     "playlistsIndexed": 38,
-    "extractedPlayablePacks": 36,
-    "extractedPlayableQuestions": 361
+    "extractedPlayablePacks": 12,
+    "extractedPlayableQuestions": 143
   },
   "tournaments": [
     {
@@ -214,6 +214,73 @@
       ],
       "videoId": "4cvD_mZbVWs",
       "note": "Clinched on a lightning-fast buzzer crack on NASA's Cassini probe!"
+    },
+    {
+      "edition": "KVizzing w/ the Comedians · 7th Edition",
+      "year": "2023",
+      "format": "Pounce & Bounce (Members Finale)",
+      "winner": "Members-Only Finale Panel",
+      "finalists": [
+        "Kanan Gill",
+        "Neville Shah",
+        "Rohan Joshi",
+        "Surbhi Bagga"
+      ],
+      "videoId": "AAdudZHZ35Y",
+      "note": "Full finale available on @KumarVarunOfficial Channel Membership!"
+    },
+    {
+      "edition": "KVizzing w/ the Comedians · Business Edition",
+      "year": "2024",
+      "format": "Startups & Markets (Members Finale)",
+      "winner": "Members-Only Finale Panel",
+      "finalists": [
+        "Ashish Shakya",
+        "Kanan Gill",
+        "Nihal Parashar",
+        "Tanmay Bhat"
+      ],
+      "videoId": "YHCB9sUoqNM",
+      "note": "Heavyweight 4-way Business finale on @KumarVarunOfficial Membership."
+    },
+    {
+      "edition": "KVizzing w/ the Comedians · All Stars Edition",
+      "year": "2024",
+      "format": "Champions Clash (Members Finale)",
+      "winner": "Members-Only Champions Panel",
+      "finalists": [
+        "Anirban Dasgupta",
+        "Ashish Shakya",
+        "Kanan Gill",
+        "Rohan Joshi"
+      ],
+      "videoId": "9p1r0eGi4Q8",
+      "note": "Dream 4-champion lineup: Rohan, Ashish, Kanan & Anirban on one screen!"
+    },
+    {
+      "edition": "KVizzing w/ the Comedians · India Edition 2024",
+      "year": "2024",
+      "format": "Desi Trivia (Members Finale)",
+      "winner": "Members-Only Finale Panel",
+      "finalists": [
+        "Biswa Kalyan Rath",
+        "Shantanu Anam",
+        "Sulagna Panigrahi",
+        "Vishwas"
+      ],
+      "videoId": "LyCRg6Jkuc8",
+      "note": "Exclusive finale for KVizzing YouTube Members."
+    },
+    {
+      "edition": "KVizzing w/ the Comedians · Visual Edition",
+      "year": "2025",
+      "format": "Audio-Visual Connects (Members Finale)",
+      "winner": "Members-Only Finale Panel",
+      "finalists": [
+        "Top 4 Visual Edition Qualifiers"
+      ],
+      "videoId": "lLAb078N8so",
+      "note": "New-graphics Visual Connect edition on @KumarVarunOfficial."
     }
   ],
   "comedianLeaderboard": [
