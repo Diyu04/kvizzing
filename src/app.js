@@ -2,6 +2,11 @@ import { sfx } from "./core/audio.js";
 import { burstConfetti, triggerStageShake } from "./core/confetti.js";
 import { isAnswerMatch } from "./core/matcher.js";
 import {
+  getCurrentTier,
+  loadCareer,
+  recordCareerEvent,
+} from "./core/career.js";
+import {
   applyRoomAction,
   createInitialRoomState,
   sanitizeRoomForClient,
@@ -18,11 +23,11 @@ const WARMUP_CARDS = [
     aliases: ["AR Rahman", "Rahman"],
   },
   {
-    tag: "WARMUP FUNDA #02 · BUZZING WORDPLAY",
-    clue: "All answers contain 'DOWN': What word describes both the final backward count before an ISRO rocket launch AND a famous 1986 rock anthem by Europe?",
-    hint: "10, 9, 8, 7...",
-    answer: "Countdown",
-    aliases: ["The Final Countdown"],
+    tag: "WARMUP FUNDA #02 · WORLD CUP 2026 FINALE CLUE!",
+    clue: "NASA officially named the last phase of this spacecraft's mission its 'Grand Finale'. In 2017, after 22 daring dives between Saturn and its rings, it plunged into the planet so it could never contaminate its moons.",
+    hint: "KP buzzed in 0.8 seconds to win World Cup 2026 on this!",
+    answer: "Cassini",
+    aliases: ["Cassini Huygens"],
   },
   {
     tag: "WARMUP FUNDA #03 · 1-CLUE CONNECT",
@@ -46,8 +51,13 @@ let PLAYER_NAME = localStorage.getItem("kv_player_name") || "";
 let PLAYER_AVATAR = localStorage.getItem("kv_player_avatar") || "🎤";
 
 const state = {
+  view: "play", // 'play' | 'hof'
   backendMode: "checking",
   packs: [],
+  hof: null,
+  comicSort: "titles", // 'titles' | 'episodes' | 'finals'
+  corpusQuery: "",
+  corpusResults: [],
   formatFilter: "all",
   warmupIdx: 0,
   warmupSolved: false,
@@ -56,6 +66,7 @@ const state = {
   roomVersion: 0,
   actingPlayerId: PLAYER_ID,
   pollTimer: null,
+  recordedFinishForRoom: null,
 };
 
 const localFallbackDb = { packs: [], rooms: new Map() };
@@ -77,20 +88,51 @@ async function apiRequest(path, options = {}) {
 async function initBackend() {
   const pill = document.getElementById("db-status-pill");
   try {
+    state.hof = await fetch("./src/data/hall-of-fame.json").then((r) => r.json());
+  } catch {
+    state.hof = null;
+  }
+
+  try {
     const res = await fetch(`${API_BASE}/health`);
     if (!res.ok) throw new Error("No API");
     const info = await res.json();
     state.backendMode = "sqlite-api";
     const pRes = await apiRequest("/packs");
     state.packs = pRes.packs;
-    pill.textContent = `ON AIR · ${info.packsInDb} EPISODES IN DB`;
+    pill.textContent = `ON AIR · ${info.packsInDb} PACKS · 759 TRANSCRIPTS`;
+    // Preload top corpus episodes for the Archive search
+    const cRes = await fetch(`${API_BASE}/corpus`).then((r) => r.json()).catch(() => null);
+    if (cRes?.episodes) state.corpusResults = cRes.episodes;
   } catch {
     state.backendMode = "local-fallback";
     const seed = await fetch("./src/data/seed-packs.json").then((r) => r.json());
     const custom = JSON.parse(localStorage.getItem("kv_custom_packs") || "[]");
     localFallbackDb.packs = [...seed, ...custom];
     state.packs = localFallbackDb.packs;
-    pill.textContent = `OFFLINE STUDIO · ${state.packs.length} EPISODES`;
+    pill.textContent = `STUDIO · ${state.packs.length} PACKS · 759 TRANSCRIPTS`;
+  }
+  syncCareerRankPill();
+}
+
+function syncCareerRankPill() {
+  const btn = document.getElementById("career-rank-pill");
+  if (!btn) return;
+  const profile = loadCareer();
+  const tier = getCurrentTier(profile.careerPoints, state.hof?.rankTiers || []);
+  btn.innerHTML = `${tier.badge} ${escapeHtml(tier.rankTitle.replace(/^The\s+/, ""))} &middot; ${profile.careerPoints} XP`;
+}
+
+function showBadgeUnlockToast(badgeIds) {
+  if (!badgeIds.length || !state.hof?.achievementBadges) return;
+  for (const bid of badgeIds) {
+    const b = state.hof.achievementBadges.find((x) => x.id === bid);
+    if (!b) continue;
+    const el = document.createElement("div");
+    el.className = "toast-unlock";
+    el.innerHTML = `<div style="font-size:0.74rem; color:var(--coral);">NEW KVIZZING BADGE UNLOCKED!</div><div style="font-size:1.05rem;">${b.icon} ${escapeHtml(b.title)}</div>`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3800);
   }
 }
 
@@ -152,10 +194,11 @@ function decoratedName(rawName) {
 }
 
 // ============================================================================
-// ROOM ACTIONS & MULTIPLAYER SYNC
+// ROOM ACTIONS, CAREER PROGRESSION & SYNC
 // ============================================================================
 
 async function createRoom(packId) {
+  state.view = "play";
   const nameEl = document.getElementById("player-stage-name");
   const raw = (nameEl?.value || PLAYER_NAME || "Varun").trim();
   PLAYER_NAME = raw;
@@ -185,6 +228,7 @@ async function joinRoomByCode(code, rawName) {
 }
 
 function enterRoom(roomObj, version) {
+  state.view = "play";
   state.room = roomObj;
   state.roomVersion = version;
   state.actingPlayerId = PLAYER_ID;
@@ -200,16 +244,17 @@ function enterRoom(roomObj, version) {
 }
 
 async function pollRoomUpdate() {
-  if (!state.room) return;
+  if (!state.room || state.view !== "play") return;
   try {
     const res = await apiRequest(
       `/rooms/${state.room.code}?sinceVersion=${state.roomVersion}&playerId=${PLAYER_ID}`
     );
     if (!res.unchanged && res.room) {
-      const prevEvent = state.room.lastEvent;
+      const prevRoom = state.room;
       state.room = res.room;
       state.roomVersion = res.version;
-      if (res.room.lastEvent !== prevEvent) reactToGameEvent(res.room.lastEvent);
+      trackCareerDiff(prevRoom, res.room);
+      if (res.room.lastEvent !== prevRoom.lastEvent) reactToGameEvent(res.room.lastEvent);
       const activeTag = document.activeElement?.tagName;
       if (activeTag !== "INPUT" && activeTag !== "TEXTAREA") {
         render();
@@ -231,17 +276,57 @@ async function sendAction(type, extra = {}) {
     ...extra,
   };
   try {
+    const prevRoom = state.room;
     const res = await apiRequest(`/rooms/${state.room.code}/action`, {
       method: "POST",
       body: JSON.stringify(payload),
     });
-    const prevEvent = state.room.lastEvent;
     state.room = res.room;
     state.roomVersion = res.version;
-    if (res.room.lastEvent !== prevEvent) reactToGameEvent(res.room.lastEvent);
+    trackCareerDiff(prevRoom, res.room);
+    if (res.room.lastEvent !== prevRoom.lastEvent) reactToGameEvent(res.room.lastEvent);
     render();
   } catch (err) {
     alert(err.message);
+  }
+}
+
+function trackCareerDiff(prevRoom, nextRoom) {
+  if (!prevRoom || !nextRoom) return;
+  const prevMe = prevRoom.players.find((p) => p.id === PLAYER_ID);
+  const nextMe = nextRoom.players.find((p) => p.id === PLAYER_ID);
+  if (!prevMe || !nextMe) return;
+
+  const delta = nextMe.score - prevMe.score;
+  const evText = nextRoom.lastEvent || "";
+  const highTile = delta >= 40 && nextRoom.format === "buzz_grid";
+  const clue1Hit = delta >= 40 && nextRoom.format === "progressive_connect";
+  const pounceHit =
+    nextRoom.format === "pounce_bounce" &&
+    nextRoom.board?.phase === "resolved" &&
+    prevRoom.board?.phase !== "resolved" &&
+    nextRoom.board?.resolutionLog?.some((l) => l.includes("Pounce HIT") && l.includes(nextMe.name));
+
+  let matchFinished = false;
+  let wonMatch = false;
+  if (nextRoom.status === "finished" && state.recordedFinishForRoom !== nextRoom.code) {
+    state.recordedFinishForRoom = nextRoom.code;
+    matchFinished = true;
+    const top = Math.max(...nextRoom.players.map((p) => p.score));
+    wonMatch = nextMe.score === top && top > 0;
+  }
+
+  if (delta > 0 || pounceHit || matchFinished) {
+    const { newlyUnlocked } = recordCareerEvent({
+      pointsDelta: Math.max(0, delta),
+      highTile,
+      clue1Hit,
+      pounceHit,
+      matchFinished,
+      wonMatch,
+    });
+    syncCareerRankPill();
+    showBadgeUnlockToast(newlyUnlocked);
   }
 }
 
@@ -261,11 +346,21 @@ function reactToGameEvent(ev) {
 }
 
 // ============================================================================
-// STAGE VIEWS
+// VIEW ROUTER
 // ============================================================================
 
 function render() {
   const root = document.getElementById("app-root");
+  const hofBtn = document.getElementById("nav-hof-btn");
+  if (hofBtn) {
+    hofBtn.innerHTML =
+      state.view === "hof" ? "&#127916; Back to Quiz Stage" : "&#127942; Hall of Fame &amp; Badges";
+  }
+
+  if (state.view === "hof") {
+    renderHallOfFame(root);
+    return;
+  }
   if (!state.room) {
     renderLandingStage(root);
   } else if (state.room.status === "lobby") {
@@ -274,6 +369,261 @@ function render() {
     renderLiveShow(root, state.room);
   }
 }
+
+// ============================================================================
+// HALL OF FAME, COMEDIAN LEADERBOARD, CAREER BADGES & 759-VIDEO SEARCH
+// ============================================================================
+
+function renderHallOfFame(root) {
+  const hof = state.hof;
+  if (!hof) {
+    root.innerHTML = `<div class="cue-card"><p>Loading KVizzing Hall of Fame...</p></div>`;
+    return;
+  }
+
+  const profile = loadCareer();
+  const tier = getCurrentTier(profile.careerPoints, hof.rankTiers);
+  const nextPts = tier.nextTier ? tier.nextTier.minPoints : tier.minPoints;
+  const prevPts = tier.minPoints;
+  const pct = tier.nextTier
+    ? Math.min(100, Math.round(((profile.careerPoints - prevPts) / (nextPts - prevPts)) * 100))
+    : 100;
+
+  const sortedComics = [...hof.comedianLeaderboard].sort((a, b) => {
+    if (state.comicSort === "episodes") return b.episodesPlayed - a.episodesPlayed || b.titlesWon - a.titlesWon;
+    if (state.comicSort === "finals") return b.finalsReached - a.finalsReached || b.episodesPlayed - a.episodesPlayed;
+    return b.titlesWon - a.titlesWon || b.finalsReached - a.finalsReached || b.episodesPlayed - a.episodesPlayed;
+  });
+
+  const top3 = sortedComics.slice(0, 3);
+  const restComics = sortedComics.slice(3);
+  const maxEps = Math.max(...hof.comedianLeaderboard.map((c) => c.episodesPlayed));
+
+  root.innerHTML = `
+    <section class="marquee-banner">
+      <div class="kv-tagline">&#127942; MINED FROM ALL ${hof.corpusStats.totalChannelVideosIndexed} CHANNEL VIDEOS &amp; ${hof.corpusStats.publicTranscriptsHarvested} FULL TRANSCRIPTS</div>
+      <h1 class="marquee-h1">KVIZZING HALL OF FAME<br/>&amp; COMEDIAN RANKS</h1>
+      <p class="marquee-sub">
+        Every tournament Kumar Varun ran, who lifted the trophy, which comics showed up the most, and your own journey up the Comedian Rank Ladder!
+      </p>
+    </section>
+
+    <!-- Corpus Stats Strip -->
+    <div class="hof-stats-strip">
+      <div class="hof-stat-tile">
+        <div class="hof-stat-num">${hof.corpusStats.totalChannelVideosIndexed}</div>
+        <div style="font-weight:800; font-size:0.84rem;">Channel Videos Indexed</div>
+      </div>
+      <div class="hof-stat-tile">
+        <div class="hof-stat-num" style="color:#057A55;">${hof.corpusStats.publicTranscriptsHarvested}</div>
+        <div style="font-weight:800; font-size:0.84rem;">Full Transcripts Harvested</div>
+      </div>
+      <div class="hof-stat-tile">
+        <div class="hof-stat-num" style="color:#6D28D9;">${(hof.corpusStats.totalTimestampedSegments / 1000).toFixed(1)}K</div>
+        <div style="font-weight:800; font-size:0.84rem;">Timestamped Caption Lines</div>
+      </div>
+      <div class="hof-stat-tile">
+        <div class="hof-stat-num" style="color:#C99700;">${hof.tournaments.length}</div>
+        <div style="font-weight:800; font-size:0.84rem;">Major Editions Crowned</div>
+      </div>
+    </div>
+
+    <!-- SECTION 1: PLAYER'S COMEDIAN CAREER RANK & ENAMEL BADGES -->
+    <section class="cue-card" style="margin-bottom:2.5rem;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem;">
+        <div>
+          <span class="tape-strip" style="background:var(--gold); color:var(--ink-dark);">YOUR PANELIST CAREER CARD</span>
+          <h2 class="bungee" style="margin:0; font-size:1.6rem;">${tier.badge} ${escapeHtml(tier.rankTitle)}</h2>
+          <div style="font-size:0.9rem; font-weight:700; color:var(--ink-muted); margin-top:0.2rem;">
+            Inspired by: <strong>${escapeHtml(tier.inspiredBy || "")}</strong> &mdash; ${escapeHtml(tier.perk || "")}
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div class="bungee" style="font-size:1.85rem; color:var(--coral);">${profile.careerPoints} XP</div>
+          <div class="mono" style="font-size:0.76rem; color:var(--ink-muted);">
+            ${profile.matchesPlayed} Matches &middot; ${profile.matchesWon} Wins &middot; ${profile.pounceHits} Pounces
+          </div>
+        </div>
+      </div>
+
+      <div class="xp-track">
+        <div class="xp-fill" style="width:${pct}%;"></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:800; color:var(--ink-muted);">
+        <span>Current Tier (${tier.minPoints} XP)</span>
+        <span>${tier.nextTier ? `Next Rank: ${tier.nextTier.badge} ${tier.nextTier.rankTitle} at ${tier.nextTier.minPoints} XP` : "MAX RANK UNLOCKED — YOU ARE MOJOROJO! 👑"}</span>
+      </div>
+
+      <!-- All 6 Rank Ladder Steps -->
+      <div style="display:flex; flex-wrap:wrap; gap:0.45rem; margin-top:0.95rem;">
+        ${hof.rankTiers
+          .map(
+            (rt) => `
+          <span style="padding:0.3rem 0.65rem; border-radius:999px; border:2px solid var(--ink-dark); font-size:0.76rem; font-weight:800; background:${profile.careerPoints >= rt.minPoints ? "var(--gold)" : "#EFE9D8"}; opacity:${profile.careerPoints >= rt.minPoints ? "1" : "0.6"};">
+            ${rt.badge} ${escapeHtml(rt.rankTitle.replace(/^The\s+/, ""))} (${rt.minPoints}+)
+          </span>`
+          )
+          .join("")}
+      </div>
+
+      <h3 class="bungee" style="font-size:1rem; margin:1.35rem 0 0.2rem;">Collectible Show Badges (${profile.unlockedBadges.length}/${hof.achievementBadges.length} Unlocked)</h3>
+      <div class="badges-shelf">
+        ${hof.achievementBadges
+          .map((b) => {
+            const isUn = profile.unlockedBadges.includes(b.id);
+            return `
+              <div class="enamel-pin ${isUn ? "unlocked" : "locked"}">
+                <div style="font-size:1.8rem;">${b.icon}</div>
+                <div>
+                  <div style="font-weight:800; font-size:0.88rem;">${escapeHtml(b.title)} ${isUn ? "✓" : "🔒"}</div>
+                  <div style="font-size:0.76rem; color:var(--ink-muted);">${escapeHtml(b.desc)}</div>
+                </div>
+              </div>`;
+          })
+          .join("")}
+      </div>
+    </section>
+
+    <!-- SECTION 2: COMEDIAN POWER RANKINGS -->
+    <section style="margin-bottom:2.75rem;">
+      <div class="show-shelf-head">
+        <div>
+          <div class="mono" style="font-size:0.76rem; color:var(--gold); font-weight:800;">WHO DOMINATES KVIZZING?</div>
+          <h2 class="bungee" style="margin:0.2rem 0 0; font-size:1.7rem;">Comedian Leaderboard (24 Regulars)</h2>
+        </div>
+        <div class="show-tabs">
+          <button class="show-tab ${state.comicSort === "titles" ? "active" : ""}" data-csort="titles" type="button">&#127942; Most Titles</button>
+          <button class="show-tab ${state.comicSort === "episodes" ? "active" : ""}" data-csort="episodes" type="button">&#127897;&#65039; Most Appearances</button>
+          <button class="show-tab ${state.comicSort === "finals" ? "active" : ""}" data-csort="finals" type="button">&#127919; Most Finals</button>
+        </div>
+      </div>
+
+      <div class="legends-podium-grid">
+        ${top3
+          .map(
+            (c, i) => `
+          <article class="legend-card">
+            <div class="legend-head" style="background:${i === 0 ? "var(--gold)" : i === 1 ? "var(--cyan)" : "#FF9EBB"};">
+              <span class="bungee" style="font-size:1rem;">#${i + 1} ${c.icon} ${escapeHtml(c.name)}</span>
+              <span class="mono" style="font-weight:800; font-size:0.78rem;">${c.titlesWon}x CHAMP</span>
+            </div>
+            <div style="padding:1.15rem; display:flex; flex-direction:column; gap:0.65rem; flex:1;">
+              <div style="display:flex; justify-content:space-between; font-family:'JetBrains Mono',monospace; font-size:0.8rem; font-weight:800; background:var(--cue-warm); padding:0.5rem 0.7rem; border-radius:10px; border:2px solid var(--ink-dark);">
+                <span>&#127942; ${c.titlesWon} Titles</span>
+                <span>&#127919; ${c.finalsReached} Finals</span>
+                <span>&#127897;&#65039; ${c.episodesPlayed} Eps</span>
+              </div>
+              <p style="margin:0; font-size:0.86rem; color:var(--ink-muted); font-weight:600;">${escapeHtml(c.archetype)}</p>
+            </div>
+          </article>`
+          )
+          .join("")}
+      </div>
+
+      <div class="comics-table-grid">
+        ${restComics
+          .map((c, i) => {
+            const barW = Math.max(8, Math.round((c.episodesPlayed / maxEps) * 100));
+            return `
+              <div class="comic-row-card">
+                <div style="flex:1; min-width:0;">
+                  <div style="font-weight:800; font-size:0.98rem;">
+                    #${i + 4} ${c.icon} ${escapeHtml(c.name)}
+                    ${c.titlesWon > 0 ? `<span style="background:var(--gold); padding:0.1rem 0.45rem; border-radius:6px; border:1.5px solid var(--ink-dark); font-size:0.72rem; margin-left:0.3rem;">🏆 ${c.titlesWon}x Champ</span>` : ""}
+                  </div>
+                  <div style="font-size:0.78rem; color:var(--ink-muted); margin:0.15rem 0 0.4rem;">${escapeHtml(c.archetype)}</div>
+                  <div style="height:7px; background:#E6DEC8; border-radius:999px; overflow:hidden;">
+                    <div style="height:100%; width:${barW}%; background:var(--stage-mid);"></div>
+                  </div>
+                </div>
+                <div style="text-align:right; font-family:'JetBrains Mono',monospace; flex-shrink:0;">
+                  <div style="font-size:1.05rem; font-weight:800;">${c.episodesPlayed} Eps</div>
+                  <div style="font-size:0.74rem; color:var(--ink-muted);">${c.finalsReached} Finals</div>
+                </div>
+              </div>`;
+          })
+          .join("")}
+      </div>
+    </section>
+
+    <!-- SECTION 3: ALL 16 TOURNAMENTS & VERIFIED CHAMPIONS -->
+    <section style="margin-bottom:2.75rem;">
+      <div style="margin-bottom:1.1rem;">
+        <div class="mono" style="font-size:0.76rem; color:var(--gold); font-weight:800;">CHAMPIONSHIP ROLL OF HONOUR (2020–2026)</div>
+        <h2 class="bungee" style="margin:0.2rem 0 0; font-size:1.7rem;">Every Major KVizzing Competition &amp; Winner</h2>
+      </div>
+
+      <div class="tournaments-grid">
+        ${hof.tournaments
+          .map(
+            (t) => `
+          <article class="tourney-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+              <span class="tape-strip" style="margin:0; background:var(--stage-mid);">${escapeHtml(t.year)} &middot; ${escapeHtml(t.format)}</span>
+              <a href="https://youtu.be/${escapeHtml(t.videoId)}" target="_blank" rel="noopener" class="mono" style="font-size:0.75rem; font-weight:800; color:var(--coral); text-decoration:none;">&#9654; Watch Finale &nearr;</a>
+            </div>
+            <h3 class="fredoka" style="margin:0.2rem 0 0; font-size:1.18rem;">${escapeHtml(t.edition)}</h3>
+            <div style="background:var(--gold); border:2px solid var(--ink-dark); border-radius:10px; padding:0.45rem 0.75rem; font-weight:800; font-size:0.92rem;">
+              &#127942; Champion: ${escapeHtml(t.winner)}
+            </div>
+            <div style="font-size:0.8rem; color:var(--ink-muted);">
+              <strong>Other Finalists:</strong> ${escapeHtml(t.finalists.join(", "))}
+            </div>
+            <div style="font-size:0.82rem; font-style:italic; color:#3D3152;">"${escapeHtml(t.note)}"</div>
+          </article>`
+          )
+          .join("")}
+      </div>
+    </section>
+
+    <!-- SECTION 4: SEARCH ALL 759 HARVESTED CHANNEL TRANSCRIPTS -->
+    ${
+      state.backendMode === "sqlite-api"
+        ? `<section class="cue-card">
+             <span class="tape-strip" style="background:var(--cyan); color:var(--ink-dark);">FULL-TEXT TRANSCRIPT SEARCH (759 VIDEOS)</span>
+             <h2 class="bungee" style="margin:0 0 0.4rem; font-size:1.4rem;">Search Every Episode Spoken on KV's Channel</h2>
+             <form id="corpus-search-form" style="display:flex; gap:0.55rem; flex-wrap:wrap; margin-bottom:1.1rem;">
+               <input id="corpus-q-input" class="stage-input" style="flex:1; min-width:220px;" placeholder="Search transcripts (e.g. Wasseypur, Hogwarts, Tendulkar, Cassini, Sholay)..." value="${escapeHtml(state.corpusQuery)}" />
+               <button class="arcade-btn btn-coral" type="submit">&#128269; Search 759 Transcripts</button>
+             </form>
+             <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:0.8rem;">
+               ${state.corpusResults
+                 .slice(0, 12)
+                 .map(
+                   (ep) => `
+                 <a href="https://youtu.be/${escapeHtml(ep.video_id)}" target="_blank" rel="noopener" style="text-decoration:none; color:inherit; background:var(--cue-warm); border:2px solid var(--ink-dark); border-radius:12px; padding:0.8rem; display:block;">
+                   <div class="mono" style="font-size:0.7rem; color:var(--coral); font-weight:800;">${escapeHtml(ep.playlist_title || "Episode")} &middot; ${Math.round((ep.duration_sec || 0) / 60)}m</div>
+                   <div style="font-weight:800; font-size:0.9rem; margin:0.2rem 0;">${escapeHtml(ep.title)}</div>
+                   <div style="font-size:0.76rem; color:var(--ink-muted);">${(ep.view_count || 0).toLocaleString()} views &middot; &#9654; Watch on YouTube</div>
+                 </a>`
+                 )
+                 .join("")}
+             </div>
+           </section>`
+        : ""
+    }
+  `;
+
+  root.querySelectorAll("[data-csort]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.comicSort = btn.dataset.csort;
+      render();
+    });
+  });
+
+  document.getElementById("corpus-search-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const q = document.getElementById("corpus-q-input").value.trim();
+    state.corpusQuery = q;
+    const res = await fetch(`${API_BASE}/corpus?q=${encodeURIComponent(q)}`).then((r) => r.json());
+    state.corpusResults = res.episodes || [];
+    render();
+  });
+}
+
+// ============================================================================
+// LANDING STAGE, GREEN ROOM & LIVE SHOW VIEWS
+// ============================================================================
 
 function renderLandingStage(root) {
   const urlCode = (new URLSearchParams(window.location.search).get("room") || "").toUpperCase().slice(0, 4);
@@ -285,14 +635,13 @@ function renderLandingStage(root) {
 
   root.innerHTML = `
     <section class="marquee-banner">
-      <div class="kv-tagline">&#127897;&#65039; "Workable Hai! Work Out Karo!" &mdash; A Tribute to KVizzing w/ Kumar Varun</div>
+      <div class="kv-tagline">&#127897;&#65039; "Workable Hai! Work Out Karo!" &mdash; 759 Channel Transcripts Indexed!</div>
       <h1 class="marquee-h1">GRAB YOUR BUZZER.<br/>POUNCE ON YOUR FRIENDS.</h1>
       <p class="marquee-sub">
-        Play <strong>Buzzing w/ KVizzing (5&times;5 Grids)</strong>, <strong>Comedians Quarterfinal Pounce &amp; Bounce</strong>, and <strong>4-Clue Connects</strong> live from your phones. Zero login. No Googling&mdash;KV sab dekh raha hai &#128064;
+        Play <strong>Buzzing w/ KVizzing (5&times;5 Grids)</strong>, <strong>Comedians Quarterfinal Pounce &amp; Bounce</strong>, and <strong>World Cup / KViz Show Transcript Packs</strong> live from your phones. Earn XP to rank up from Open-Mic to <strong>Rohan "Mojorojo" Tier</strong>!
       </p>
     </section>
 
-    <!-- 2-Door Comedy Club Entry + Live Playable Warmup Cue-Card -->
     <section class="stage-entry-grid">
       <div class="cue-card">
         <span class="tape-strip">&#127903;&#65039; GREEN ROOM CHECK-IN</span>
@@ -320,11 +669,10 @@ function renderLandingStage(root) {
         </button>
       </div>
 
-      <!-- Interactive Daily Warmup Cue-Card Right on the Landing Page! -->
       <div class="warmup-card">
         <div>
           <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
-            <span class="tape-strip" style="background:var(--gold); color:var(--ink-dark); margin:0;">&#9889; LIVE SOUNDCHECK</span>
+            <span class="tape-strip" style="background:var(--gold); color:var(--ink-dark); margin:0;">&#9889; LIVE SOUNDCHECK (+5 XP)</span>
             <button id="next-warmup-btn" class="arcade-btn" type="button" style="padding:0.3rem 0.7rem; font-size:0.78rem;">Shuffle Cue-Card &#8635;</button>
           </div>
 
@@ -338,18 +686,17 @@ function renderLandingStage(root) {
         ${
           state.warmupSolved
             ? `<div style="background:var(--lime); color:var(--ink-dark); border:3px solid var(--ink-dark); border-radius:14px; padding:0.9rem; text-align:center; font-weight:800;">
-                 &#127881; +10 POINTS! Answer: ${escapeHtml(wCard.answer)} — You're warmed up! Pick an episode below to host!
+                 &#127881; +5 CAREER XP! Answer: ${escapeHtml(wCard.answer)} — Pick an episode below to host!
                </div>`
             : `<form id="warmup-form" style="display:flex; gap:0.5rem; flex-wrap:wrap;">
                  <input id="warmup-ans" class="stage-input" style="flex:1; min-width:160px;" placeholder="Crack this funda right here..." />
                  <button class="arcade-btn btn-coral" type="submit">&#128276; Buzz!</button>
-                 <button id="warmup-hint-btn" class="arcade-btn btn-gold" type="button" title="Ask KV for a hint">Hint</button>
+                 <button id="warmup-hint-btn" class="arcade-btn btn-gold" type="button">Hint</button>
                </form>`
         }
       </div>
     </section>
 
-    <!-- Episode Tapes / Format Posters -->
     <section>
       <div class="show-shelf-head">
         <div>
@@ -370,7 +717,6 @@ function renderLandingStage(root) {
     </section>
   `;
 
-  // Avatar selection
   root.querySelectorAll("[data-av]").forEach((btn) => {
     btn.addEventListener("click", () => {
       PLAYER_AVATAR = btn.dataset.av;
@@ -379,7 +725,6 @@ function renderLandingStage(root) {
     });
   });
 
-  // 4-Slot Auto-Advancing Room Code Input
   const slots = Array.from(root.querySelectorAll(".code-slot"));
   const syncHiddenCode = () => {
     const code = slots.map((s) => s.value.trim().toUpperCase()).join("");
@@ -412,7 +757,6 @@ function renderLandingStage(root) {
     joinRoomByCode(code, name);
   });
 
-  // Warmup Cue-Card interactivity
   document.getElementById("warmup-hint-btn")?.addEventListener("click", () => {
     state.warmupHint = true;
     sfx.reveal();
@@ -430,6 +774,9 @@ function renderLandingStage(root) {
     const guess = document.getElementById("warmup-ans").value;
     if (isAnswerMatch(guess, wCard.answer, wCard.aliases)) {
       state.warmupSolved = true;
+      const { newlyUnlocked } = recordCareerEvent({ pointsDelta: 5 });
+      syncCareerRankPill();
+      showBadgeUnlockToast(newlyUnlocked);
       sfx.correct();
       burstConfetti();
       render();
@@ -439,7 +786,6 @@ function renderLandingStage(root) {
     }
   });
 
-  // Format filter & Host Episode buttons
   root.querySelectorAll("[data-fmt]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.formatFilter = btn.dataset.fmt;
@@ -508,7 +854,6 @@ function renderGreenRoom(root, room) {
 
       <h1 class="fredoka" style="margin:0 0 0.9rem; font-size:1.75rem;">${escapeHtml(room.packTitle)}</h1>
 
-      <!-- Giant Clapboard Room Code -->
       <div style="background:var(--stage-deep); color:var(--gold); border:3px solid var(--ink-dark); border-radius:16px; padding:1.1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem;">
         <div>
           <div class="mono" style="font-size:0.72rem; color:#D8B4FE;">SHARE THIS 4-LETTER CODE ON WHATSAPP / ZOOM</div>
@@ -601,6 +946,9 @@ function renderLiveShow(root, room) {
   if (room.status === "finished") {
     const sorted = [...room.players].sort((a, b) => b.score - a.score);
     const medals = ["🥇", "🥈", "🥉"];
+    const profile = loadCareer();
+    const tier = getCurrentTier(profile.careerPoints, state.hof?.rankTiers || []);
+
     root.innerHTML = `
       ${deskHtml}
       <div class="cue-card" style="text-align:center;">
@@ -619,10 +967,20 @@ function renderLiveShow(root, room) {
             )
             .join("")}
         </div>
-        <button id="back-lobby-btn" class="arcade-btn btn-coral" type="button">&#127916; Pick Another Episode</button>
+        <p style="font-weight:700; color:var(--ink-muted); margin-bottom:1.1rem;">
+          Your Current KVizzing Rank: <strong>${tier.badge} ${escapeHtml(tier.rankTitle)} (${profile.careerPoints} XP)</strong>
+        </p>
+        <div style="display:flex; justify-content:center; gap:0.65rem; flex-wrap:wrap;">
+          <button id="back-lobby-btn" class="arcade-btn btn-coral" type="button">&#127916; Pick Another Episode</button>
+          <button id="view-badges-btn" class="arcade-btn btn-gold" type="button">&#127942; View My Comedian Rank &amp; Badges</button>
+        </div>
       </div>
     `;
     document.getElementById("back-lobby-btn")?.addEventListener("click", exitRoom);
+    document.getElementById("view-badges-btn")?.addEventListener("click", () => {
+      state.view = "hof";
+      render();
+    });
     return;
   }
 
@@ -682,6 +1040,13 @@ function renderBuzzGridStage(room, isHost) {
         }
       </div>
     `;
+  } else if (b.lastVideoUrl && b.revealedAnswer) {
+    activeCue = `
+      <div style="margin-bottom:1rem; text-align:right;">
+        <a href="${escapeHtml(b.lastVideoUrl)}" target="_blank" rel="noopener" class="arcade-btn btn-gold" style="text-decoration:none; font-size:0.82rem;">
+          &#9654; Watch "${escapeHtml(b.revealedAnswer)}" Moment on KV's YouTube &nearr;
+        </a>
+      </div>`;
   }
 
   const headers = b.categories
@@ -771,7 +1136,10 @@ function renderPounceStage(room, isHost) {
         <div class="bungee" style="font-size:1.5rem; margin:0.2rem 0 0.55rem;">${escapeHtml(b.revealedAnswer)}</div>
         ${b.resolutionLog.map((l) => `<div style="font-size:0.88rem; font-weight:700;">&bull; ${escapeHtml(l)}</div>`).join("")}
       </div>
-      ${isHost ? `<button id="next-q-btn" class="arcade-btn btn-gold" type="button">Roll Next Question &rarr;</button>` : ""}
+      <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+        ${isHost ? `<button id="next-q-btn" class="arcade-btn btn-gold" type="button">Roll Next Question &rarr;</button>` : ""}
+        ${b.videoUrl ? `<a href="${escapeHtml(b.videoUrl)}" target="_blank" rel="noopener" class="arcade-btn" style="text-decoration:none;">&#9654; Watch Moment on KV's YouTube &nearr;</a>` : ""}
+      </div>
     `;
   }
 
@@ -893,6 +1261,7 @@ function bindStageActions() {
 }
 
 function exitRoom() {
+  state.view = "play";
   if (state.pollTimer) clearInterval(state.pollTimer);
   state.room = null;
   const url = new URL(window.location.href);
@@ -900,10 +1269,6 @@ function exitRoom() {
   window.history.replaceState({}, "", url);
   render();
 }
-
-// ============================================================================
-// EPISODE PACK STUDIO MODAL & KEYBOARD BUZZER
-// ============================================================================
 
 const TEMPLATES = {
   pounce_bounce: {
@@ -1001,11 +1366,19 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   document.getElementById("nav-home-btn").addEventListener("click", exitRoom);
+  document.getElementById("nav-hof-btn").addEventListener("click", () => {
+    state.view = state.view === "hof" ? "play" : "hof";
+    render();
+  });
+  document.getElementById("career-rank-pill").addEventListener("click", () => {
+    state.view = "hof";
+    render();
+  });
 
   const soundBtn = document.getElementById("sound-toggle-btn");
   soundBtn.addEventListener("click", () => {
     sfx.muted = !sfx.muted;
-    soundBtn.innerHTML = sfx.muted ? "&#128263; Muted" : "&#128266; SFX";
+    soundBtn.innerHTML = sfx.muted ? "&#128263;" : "&#128266;";
   });
 
   const modal = document.getElementById("pack-modal");

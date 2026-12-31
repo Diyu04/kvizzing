@@ -740,8 +740,186 @@ body.stage-shake {
 }
 .modal-backdrop[hidden] { display: none !important; }
 
+/* ==========================================================================
+   HALL OF FAME, COMEDIAN TRADING CARDS, BADGE PINS & TRANSCRIPT ARCHIVE
+   ========================================================================== */
+
+.rank-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: #271049;
+  border: 2px solid var(--gold);
+  color: var(--gold);
+  padding: 0.34rem 0.78rem;
+  border-radius: 999px;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 700;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.hof-stats-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.hof-stat-tile {
+  background: var(--cue-cream);
+  color: var(--ink-dark);
+  border: 3px solid var(--ink-dark);
+  border-radius: 16px;
+  padding: 1.05rem;
+  box-shadow: var(--hard-shadow);
+  text-align: center;
+}
+
+.hof-stat-num {
+  font-family: 'Bungee', sans-serif;
+  font-size: 1.8rem;
+  color: var(--coral);
+  line-height: 1.1;
+}
+
+/* Player Career & Enamel Badges Card */
+.xp-track {
+  height: 18px;
+  border-radius: 999px;
+  border: 2.5px solid var(--ink-dark);
+  background: #E8DFC8;
+  overflow: hidden;
+  margin: 0.6rem 0;
+}
+
+.xp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--coral), var(--gold), var(--lime));
+  transition: width 0.35s ease;
+}
+
+.badges-shelf {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin-top: 1rem;
+}
+
+.enamel-pin {
+  border: 2.5px solid var(--ink-dark);
+  border-radius: 14px;
+  padding: 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  background: var(--cue-warm);
+  transition: transform 0.14s ease;
+}
+
+.enamel-pin.unlocked {
+  background: var(--gold);
+  box-shadow: 3px 3px 0 var(--ink-dark);
+}
+
+.enamel-pin.locked {
+  opacity: 0.52;
+  filter: grayscale(0.85);
+}
+
+/* Top-3 Legend Trading Cards + 24-Comic Grid */
+.legends-podium-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.2rem;
+  margin-bottom: 1.4rem;
+}
+
+.legend-card {
+  background: var(--cue-cream);
+  color: var(--ink-dark);
+  border: 3px solid var(--ink-dark);
+  border-radius: 18px;
+  box-shadow: var(--hard-shadow-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.legend-head {
+  padding: 0.9rem 1.1rem;
+  border-bottom: 3px solid var(--ink-dark);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.comics-table-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.comic-row-card {
+  background: var(--cue-cream);
+  color: var(--ink-dark);
+  border: 2.5px solid var(--ink-dark);
+  border-radius: 14px;
+  padding: 0.85rem 1rem;
+  box-shadow: 4px 4px 0 #0E041C;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Tournament Championship Banners */
+.tournaments-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.tourney-card {
+  background: var(--cue-cream);
+  color: var(--ink-dark);
+  border: 3px solid var(--ink-dark);
+  border-radius: 16px;
+  padding: 1.15rem;
+  box-shadow: var(--hard-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.toast-unlock {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--gold);
+  color: var(--ink-dark);
+  border: 3px solid var(--ink-dark);
+  border-radius: 16px;
+  padding: 0.9rem 1.25rem;
+  box-shadow: var(--hard-shadow-lg);
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 700;
+  z-index: 9000;
+  animation: popIn 0.25s ease-out;
+}
+
 @media (max-width: 860px) {
-  .stage-entry-grid, .episodes-grid { grid-template-columns: 1fr; }
+  .stage-entry-grid,
+  .episodes-grid,
+  .legends-podium-grid,
+  .comics-table-grid,
+  .tournaments-grid,
+  .badges-shelf {
+    grid-template-columns: 1fr;
+  }
+  .hof-stats-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .dome-buzzer { width: 190px; height: 190px; font-size: 1.2rem; }
   .code-slot { height: 52px; font-size: 1.4rem; }
 }

@@ -5,8 +5,8 @@
     "format": "buzz_grid",
     "difficulty": "medium",
     "thumbnail": "⚡",
-    "description": "5x5 buzzer grid ported from your BuzzGrid decks: Quiz Down, Name is the Same, Flagging Off, Anagrammed Indian States & River Borders. Fastest buzzer locks; wrong buzz costs half points!",
-    "source_tag": "Ported from BuzzGrid Ep. 1-5",
+    "description": "5x5 buzzer board: Quiz Down, Name is the Same, Flagging Off, Anagrammed Indian States & River Borders.",
+    "source_tag": "Buzzing Ep. 1-5",
     "question_count": 25,
     "payload": {
       "categories": [
@@ -205,8 +205,8 @@
     "format": "buzz_grid",
     "difficulty": "hard",
     "thumbnail": "🎬",
-    "description": "5x5 buzzer grid featuring Taking Off (Airlines), 12-Letter Adjectives, Retired Jerseys, Anagram Countries & Mr. and Mrs. Movies.",
-    "source_tag": "Ported from BuzzGrid Ep. 6-10",
+    "description": "5x5 buzzer board: Taking Off (Airlines), 12-Letter Adjectives, Retired Jerseys, Anagram Countries & Mr. and Mrs. Movies.",
+    "source_tag": "Buzzing Ep. 6-10",
     "question_count": 25,
     "payload": {
       "categories": [
@@ -397,6 +397,425 @@
         }
       ],
       "negativeRatio": 0.5
+    }
+  },
+  {
+    "id": "buzz-channel-harvest-1",
+    "title": "Buzzing w/ KVizzing · YouTube Channel Vault (Ep. 1–28)",
+    "format": "buzz_grid",
+    "difficulty": "medium",
+    "thumbnail": "📺",
+    "description": "25 real buzzer clues mined directly from @KumarVarunOfficial's Buzzing with KVizzing YouTube transcripts (with timestamp links!).",
+    "source_tag": "Harvested from YouTube",
+    "question_count": 25,
+    "payload": {
+      "categories": [
+        {
+          "title": "Ep. 25-28 Highlights",
+          "description": "Extracted from @KumarVarunOfficial Buzzing transcripts",
+          "specialRule": null,
+          "questions": [
+            {
+              "points": 10,
+              "clue": "I have a vague memory of basically it is something that kind of glows to make like that's your signal. I don't remember what it is exactly. And if I'm not mistaken, Neville I think used it in the battle when when was rushing and he was one side and I think he used it then I'm not sure but like aur uska bhai bhi use karta tha kya?",
+              "answer": "Hmm. Uh your memory",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/n0KtbIZhLD8?t=1203"
+            },
+            {
+              "points": 20,
+              "clue": "Is something that kind of glows to make like that's your signal. I don't remember what it is exactly. And if I'm not mistaken, Neville I think used it in the battle when when was rushing and he was one side and I think he used it then I'm not sure but like aur uska bhai bhi use karta tha kya?",
+              "answer": "Uh your memory",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/n0KtbIZhLD8?t=1207"
+            },
+            {
+              "points": 30,
+              "clue": "Identify the film. What film is this from 1991? Kenny?",
+              "answer": "Silence of the Lambs",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/XgxdBsmxBy8?t=681"
+            },
+            {
+              "points": 40,
+              "clue": "The girl who played TV's Blossom. She got a PhD in neuroscience and later joined the permanent cast of a hit show as neurobiologist as X Mandi?",
+              "answer": "Amy Farah Fowler",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/XgxdBsmxBy8?t=1216"
+            },
+            {
+              "points": 50,
+              "clue": "Ex watched her friend play a neurosurgeon on a daytime soap opra days of her life. In real life, her father John who was born Yianis Antonius Anastasis who famously played Victor Kiryakis on that exact same soap opra for 37 years?",
+              "answer": "Jennifer Aniston",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/XgxdBsmxBy8?t=1350"
+            }
+          ]
+        },
+        {
+          "title": "Pop & Fandom Buzzers",
+          "description": "Extracted from @KumarVarunOfficial Buzzing transcripts",
+          "specialRule": null,
+          "questions": [
+            {
+              "points": 10,
+              "clue": "Mani Game of Thrones. Game of Thrones. Yes, this is the famous poison from Game of Thrones that later of course kills Joffrey Barathian. Okay. control now moves to Manvi. Maaga 30. Okay. Muna 30. What what TV show or movie is this poison shot from?",
+              "answer": "Breaking Bad",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/XgxdBsmxBy8?t=1533"
+            },
+            {
+              "points": 20,
+              "clue": "Board with four piat. Yes. Panchayat. Little panchay pad. The first one is called pancha. This is panchay. Okay. Control still with wow. Wow. Episode dispute 20. What TV show is this?",
+              "answer": "Sacred Games",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/XgxdBsmxBy8?t=2386"
+            },
+            {
+              "points": 30,
+              "clue": "Kenny. Die Hard. Die Hard. The greatest Christmas movie of all time ever. So yeah, you get the drift drift. But like exaggerated everything. this is die hard die hard booster. okay. Control now is yeah this second board is not working for me at all so far. Anyway, second same category 20 masterpieces sort of 20. What movie is this?",
+              "answer": "Get Out",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/XgxdBsmxBy8?t=2582"
+            },
+            {
+              "points": 40,
+              "clue": "Okay, control now moves to Mani. Man, where do we go?",
+              "answer": "Momento",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/XgxdBsmxBy8?t=2697"
+            },
+            {
+              "points": 50,
+              "clue": "Is Yeah. Yeah. Yeah. Is the Okay. Okay. No stress no stress minus 40 to both mani and stress control control. Still with Kenneth. , masterpieces for Vaughty. Masterpieces. Sort of. Identify. What film is this?",
+              "answer": "Mummy. Crazy. The Mummy",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/XgxdBsmxBy8?t=3004"
+            }
+          ]
+        },
+        {
+          "title": "World & Wordplay",
+          "description": "Extracted from @KumarVarunOfficial Buzzing transcripts",
+          "specialRule": null,
+          "questions": [
+            {
+              "points": 10,
+              "clue": "Mirabel Garden Salsburg in Austria was backdrop for an iconic film. Of course. Pressi has burst. Pasti. Hey, I b sorry. Is it before sunrise?",
+              "answer": "Sound of Music",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/XgxdBsmxBy8?t=3514"
+            },
+            {
+              "points": 20,
+              "clue": "Every answer will have the word here inside the answer. Wish You Were Here 30. Sanjay Leela Bhansali's first streaming series released in 2024 is set among the?",
+              "answer": "Heeramandi",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=1032"
+            },
+            {
+              "points": 30,
+              "clue": "Will have the word here inside the answer. Wish You Were Here 30. Sanjay Leela Bhansali's first streaming series released in 2024 is set among the courtesans of a famous Lahore quarter. Arjun. Heeramandi. Heeramandi is correct. Plus 30 to Arjun. How you press so fast?",
+              "answer": "Kartik. Heeramandi",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=1058"
+            },
+            {
+              "points": 40,
+              "clue": "I think KV is famously a Liverpool fan, if I'm not wrong. Yes, yeah. You did I have no understanding, knowledge, or anything of football, so yeah. Okay, Liverpool is correct. Penny Lane, of course, famous Beatles song by Paul McCartney. Manvi, control now moves to you. Where do we go?",
+              "answer": "Goa",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=1144"
+            },
+            {
+              "points": 50,
+              "clue": "Yes, Kartik had also come down to Goa for a for a month or so, I think. And we were working on the music in Goa. Wow. A movie about road trip starting in Goa is just like a wonderful, wonderful homage. Like are you what?",
+              "answer": "New Zealand",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=1209"
+            }
+          ]
+        },
+        {
+          "title": "Cinema & TV Cracks",
+          "description": "Extracted from @KumarVarunOfficial Buzzing transcripts",
+          "specialRule": null,
+          "questions": [
+            {
+              "points": 10,
+              "clue": "Meryl Streep and Abba made a tiny chapel on a rock famous in Mamma Mia. The island that hosted the shoot belongs to this country. What country?",
+              "answer": "Greece that",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=1381"
+            },
+            {
+              "points": 20,
+              "clue": "Every answer will have Here. An American sitcom set in a Boston bar where everybody knows your name. Which ran from 1982 to 1983 and spun off?",
+              "answer": "Cheers",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=1442"
+            },
+            {
+              "points": 30,
+              "clue": "Yes, Heer Ranjha. And it's quite interesting to watch this film because everyone's talking in like Mhm. Mhm. poetry, . Oh, that's Oh, interesting. Yeah, yeah, yeah. Beautiful. Beautiful. Okay. Manvi?",
+              "answer": "Pondicherry",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=1575"
+            },
+            {
+              "points": 40,
+              "clue": "Okay. They're not dating you and not letting you go. Texting just enough to keep you in reserve. Named after a sports term for substitutes waiting on the sidelines?",
+              "answer": "Benching",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=1685"
+            },
+            {
+              "points": 50,
+              "clue": "Flowers on day three. I've never felt this way before by week two. Planning holidays by week three. The two-word term is often traced to the?",
+              "answer": "Love bombing",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=1790"
+            }
+          ]
+        },
+        {
+          "title": "Speed Buzzer Vault",
+          "description": "Extracted from @KumarVarunOfficial Buzzing transcripts",
+          "specialRule": null,
+          "questions": [
+            {
+              "points": 10,
+              "clue": "Identify the food item that we are hinting at. Take the Konkan detour and a Malvani thali ends with this pink drink. Kokum?",
+              "answer": "Sol Kadi",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=2878"
+            },
+            {
+              "points": 20,
+              "clue": "Yeah. Chettinad. What a great guess. Yes. Yes. Good one, dude. Yes. Arjun also buzzed. Manvi was faster. It's Chettinad. Mercantile communities, Chettiars and Chettinad. Chettinad. Nicely done. Control now move to Manvi. I want to do Call Me By Your Name. Mhm. 30. Identify the film?",
+              "answer": "Seeta Aur Geeta",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=3182"
+            },
+            {
+              "points": 30,
+              "clue": "Somebody wrote a bunch of old temples that were in a serious state of disrepair. This comment is about the largest religious monument on Earth and this also appears on a national flag. Manvi?",
+              "answer": "Angkor Wat",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=3359"
+            },
+            {
+              "points": 40,
+              "clue": "Sera. She played Carrie Bradshaw. the columnist at the center of Sex and the City. Manvi. Sarah Jessica Parker. Yeah. Sarah Jessica Parker. I didn't get that. Yeah. Left 10 to 1. To Manvi, and we get back to the board, and Manvi, where do we go?",
+              "answer": "Saraswati",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=3795"
+            },
+            {
+              "points": 50,
+              "clue": "Sonam Kapoor played a 22-year-old flight attendant who saved passengers during the '86 hijacking of Pan Am Flight 73, became the youngest recipient of the?",
+              "answer": "Neerja",
+              "aliases": [],
+              "videoUrl": "https://youtu.be/wgo0f8aYZ24?t=3813"
+            }
+          ]
+        }
+      ],
+      "negativeRatio": 0.5
+    }
+  },
+  {
+    "id": "kv-world-cup-masters-harvest",
+    "title": "KVizzing World Cup 2026 & Masters · Real Transcript Pack",
+    "format": "pounce_bounce",
+    "difficulty": "hard",
+    "thumbnail": "🌍",
+    "description": "Real questions mined from KVizzing World Cup 2026 Finals/SFs, KVizzing Masters & Live Streams—complete with YouTube timestamp links!",
+    "source_tag": "Harvested from YouTube",
+    "question_count": 10,
+    "payload": {
+      "pouncePoints": 10,
+      "pouncePenalty": -5,
+      "directPoints": 10,
+      "questions": [
+        {
+          "clue": "Yet the 2026 tournament is remarkably his first World Cup from the dugout. And but it is not his his first World Cup because as an Argentina defender in 2002 his clumsy lunge on Michael Owen gifted England the penalty David Beckham drove home that famous penalty to win the group game 1-0. Just name the manager?",
+          "fundaHint": "From 'FIFA World Cup KViz || Football KVizzing Evenings With Mem' (@ 33m55s on YouTube)",
+          "answer": "Pochettino of course",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/oHhQQ5MJhUU?t=2035",
+          "episodeTitle": "FIFA World Cup KViz || Football KVizzing Evenings With Members"
+        },
+        {
+          "clue": "Will be to Rahul Okay order is Rahul shivankit tan then second half order will be tan shivankit Rahul R very basic short question who was the only player in India's 20 7 T20 World Cup winning Squad who is also a part of 2023 World Cup squad okay only that famous?",
+          "fundaHint": "From 'Kvizzing Evenings: Cricket World Cup Edition Week 6' (@ 7m14s on YouTube)",
+          "answer": "Rohit Sharma",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/goGBHObFBu4?t=434",
+          "episodeTitle": "Kvizzing Evenings: Cricket World Cup Edition Week 6"
+        },
+        {
+          "clue": "About 12,000 runs and test career so leftand l elimin 2006 H okay H exactly 12000 huh yes that is yeset Al beautiful answer one of the greatest opening test almost almost okay Al cook recently retired from county cricket as well yes okay okay great answer L says yes T20 World cool 10 points to vishwas and I come to sidhar do name the only?",
+          "fundaHint": "From 'Kvizzing Evenings: Cricket World Cup Edition Week 3' (@ 16m17s on YouTube)",
+          "answer": "Ashwin yes that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/h6LnUk-ILq8?t=977",
+          "episodeTitle": "Kvizzing Evenings: Cricket World Cup Edition Week 3"
+        },
+        {
+          "clue": "Which actor played Om's loyal friend Papu Master in Om Shanti Om Gotham?",
+          "fundaHint": "From 'KVizzing Masters | Ep. 3: Shah Rukh Khan Special' (@ 25m35s on YouTube)",
+          "answer": "Talpare",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/3gwJmRWP6cQ?t=1535",
+          "episodeTitle": "KVizzing Masters | Ep. 3: Shah Rukh Khan Special"
+        },
+        {
+          "clue": "Which actor played Om's loyal friend Papu Master in Om Shanti Om Gotham?",
+          "fundaHint": "From 'KVizzing Masters | Ep. 3: Shah Rukh Khan Special' (@ 26m03s on YouTube)",
+          "answer": "Maya Chadri",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/3gwJmRWP6cQ?t=1563",
+          "episodeTitle": "KVizzing Masters | Ep. 3: Shah Rukh Khan Special"
+        },
+        {
+          "clue": "The songs of Vir Zara were built from unreleased tunes By which late composer?",
+          "fundaHint": "From 'KVizzing Masters | Ep. 3: Shah Rukh Khan Special' (@ 26m28s on YouTube)",
+          "answer": "Madan moan",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/3gwJmRWP6cQ?t=1588",
+          "episodeTitle": "KVizzing Masters | Ep. 3: Shah Rukh Khan Special"
+        },
+        {
+          "clue": "In My Name is Khan, Rizswan Khan lives with which condition?",
+          "fundaHint": "From 'KVizzing Masters | Ep. 3: Shah Rukh Khan Special' (@ 27m44s on YouTube)",
+          "answer": "Asperger",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/3gwJmRWP6cQ?t=1664",
+          "episodeTitle": "KVizzing Masters | Ep. 3: Shah Rukh Khan Special"
+        },
+        {
+          "clue": "In My Name is Khan, Rizswan Khan lives with which condition?",
+          "fundaHint": "From 'KVizzing Masters | Ep. 3: Shah Rukh Khan Special' (@ 27m51s on YouTube)",
+          "answer": "Aspersure",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/3gwJmRWP6cQ?t=1671",
+          "episodeTitle": "KVizzing Masters | Ep. 3: Shah Rukh Khan Special"
+        },
+        {
+          "clue": "In My Name is Khan, Rizswan Khan lives with which condition?",
+          "fundaHint": "From 'KVizzing Masters | Ep. 3: Shah Rukh Khan Special' (@ 28m13s on YouTube)",
+          "answer": "Dubai",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/3gwJmRWP6cQ?t=1693",
+          "episodeTitle": "KVizzing Masters | Ep. 3: Shah Rukh Khan Special"
+        },
+        {
+          "clue": "Goam. Aspures. Asperger is correct. Aspersure is correct which is now classified as part of autism spectrum disorder. Last question. Happy New Year's heist takes place during a dance championship in which city?",
+          "fundaHint": "From 'KVizzing Masters | Ep. 3: Shah Rukh Khan Special' (@ 28m28s on YouTube)",
+          "answer": "Fantastic. Dubai",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/3gwJmRWP6cQ?t=1708",
+          "episodeTitle": "KVizzing Masters | Ep. 3: Shah Rukh Khan Special"
+        }
+      ]
+    }
+  },
+  {
+    "id": "kv-show-and-comedians-harvest",
+    "title": "The KViz Show & Comedians Tour · Real Transcript Pack",
+    "format": "pounce_bounce",
+    "difficulty": "medium",
+    "thumbnail": "🎟️",
+    "description": "Real stage & panel questions mined from The KViz Show city editions and KVizzing with the Comedians transcripts!",
+    "source_tag": "Harvested from YouTube",
+    "question_count": 10,
+    "payload": {
+      "pouncePoints": 10,
+      "pouncePenalty": -5,
+      "directPoints": 10,
+      "questions": [
+        {
+          "clue": "Campaign, etc. A lot of other famous campaigns. What is the subject matter of this book?",
+          "fundaHint": "From 'KVizzing With The Comedians | Independence Day Special' (@ 30m20s on YouTube)",
+          "answer": "Mother Teresa",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/aNB5fVAFkQs?t=1820",
+          "episodeTitle": "KVizzing With The Comedians | Independence Day Special"
+        },
+        {
+          "clue": "I still have the very first one with me . Exactly, exactly, whoever's birthday it was, I used to think, I'll give them a Kindle, man, what could be a better gift in the world?",
+          "fundaHint": "From 'Matter of Facts Ep.2 || Books Edition || Vishal Dayama' (@ 18m40s on YouTube)",
+          "answer": "Highlight and stuff",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/XUp26CQ2N4M?t=1120",
+          "episodeTitle": "Matter of Facts Ep.2 || Books Edition || Vishal Dayama"
+        },
+        {
+          "clue": "Envisioned differently shifted to focus on a washed up actor in Hollywood after a successful pit to Netflix in 2013 the series premiered in 2014 known for it for its dark humor the series ran for six seasons concluding in 2020 with a split final season name this series?",
+          "fundaHint": "From 'Kvizzing Evenings With Members : Sitcoms edition ft. Maanv' (@ 28m16s on YouTube)",
+          "answer": "Bojack",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/7mO5iBnxvPc?t=1696",
+          "episodeTitle": "Kvizzing Evenings With Members : Sitcoms edition ft. Maanvi Gagroo"
+        },
+        {
+          "clue": "Came out and this was given by the then prime minister to Harpal Singh first and what a great car I still remember turning on the AC actively dropped your speed by 30%. Actively dropped your top speed by 30%. Did we all learn driving in in this car?",
+          "fundaHint": "From 'KVizzing with the Comedians Visual Edition QF3 I Quiz I Qu' (@ 8m03s on YouTube)",
+          "answer": "Berlin wall",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/6i7CVpzu0KQ?t=483",
+          "episodeTitle": "KVizzing with the Comedians Visual Edition QF3 I Quiz I Quizzing I Quiz show I Trivia I Kumar Varun"
+        },
+        {
+          "clue": "I can't believe this question is coming to you but something you can't plan Rahul. What?",
+          "fundaHint": "From 'KVizzing with the Comedians Visual Edition QF4 I Quiz I Qu' (@ 22m03s on YouTube)",
+          "answer": "Chelsea and yeah that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/UceK8aI3HNw?t=1323",
+          "episodeTitle": "KVizzing with the Comedians Visual Edition QF4 I Quiz I Quizzing I Quiz Show I Trivia I Kumar Varun"
+        },
+        {
+          "clue": "Was stranger more resonant than Ruiz do what appealed to me about that name well it was undoubtedly the double s which is fairly unusual in Spain why is of Italian origin as and the name a person Bears or adopts has its importance can you imagine me calling myself Ruiz X Ruiz Diego Jose Ruiz who are we talking about?",
+          "fundaHint": "From 'KVizzing With The Comedians 7th edition  QF4 Azeem, Kanan,' (@ 14m26s on YouTube)",
+          "answer": "Pablo Picasso",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/9QidKAGJIgw?t=866",
+          "episodeTitle": "KVizzing With The Comedians 7th edition  QF4 Azeem, Kanan, Prashasti & Rohan #quiz #trivia"
+        },
+        {
+          "clue": "Donor what iconic Mumbai land oh good oh what iconic Mumbai Landmark are we talking about this Dash Mechanics Institute is irrelevant now yeah the dash Mechanics Institute was his name the dash?",
+          "fundaHint": "From 'KVizzing With The Comedians 7th edition  SF2 ft. Kanan, Ne' (@ 23m12s on YouTube)",
+          "answer": "Library yes that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/u4hKLi65_Ek?t=1392",
+          "episodeTitle": "KVizzing With The Comedians 7th edition  SF2 ft. Kanan, Neville, Rahul & Saurav"
+        },
+        {
+          "clue": "Image logos. While talking about the last two letters where the negative space forms an arrow. The logo's designer, Lyndon Leader, said the arrow could connote forward direction, speed, and precision. And if it remained hidden, there might be an element of surprise, that aha moment. Which famous logo are we talking about?",
+          "fundaHint": "From 'KVizzing With The Comedians - BizTech Edition | Finale ft.' (@ 4m03s on YouTube)",
+          "answer": "Cool. FedEx",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/4pWo1tmJlvI?t=243",
+          "episodeTitle": "KVizzing With The Comedians - BizTech Edition | Finale ft. Biswa, Devaiah, Kanan & Prashant"
+        },
+        {
+          "clue": "Yeah. Amul ka ad, Super Bowl ka sara funda. What is the name of Amul girl?",
+          "fundaHint": "From 'KVizzing With The Comedians - BizTech Edition | Finale ft.' (@ 34m17s on YouTube)",
+          "answer": "Enter the Dragon",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/4pWo1tmJlvI?t=2057",
+          "episodeTitle": "KVizzing With The Comedians - BizTech Edition | Finale ft. Biswa, Devaiah, Kanan & Prashant"
+        },
+        {
+          "clue": "Part of the group so there's no true twelve generally thought these are views Hera Poseidon Demeter Athena RF Aphrodite Hermes and either Hestia or Dionysus but various texts replace some of these with Helios saline EOS Eros or Persephone so the concept of the 12 excess is real but an actual definite list of 12 does not exist what are we talking about?",
+          "fundaHint": "From 'KVizzing With The Comedians 6th edition || QF3 Ankita, Ken' (@ 32m23s on YouTube)",
+          "answer": "Olympians yes that",
+          "aliases": [],
+          "videoUrl": "https://youtu.be/kGpRHUgCJYM?t=1943",
+          "episodeTitle": "KVizzing With The Comedians 6th edition || QF3 Ankita, Kenny, Kautuk & Rohan"
+        }
+      ]
     }
   },
   {

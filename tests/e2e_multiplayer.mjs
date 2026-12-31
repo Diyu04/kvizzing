@@ -105,6 +105,22 @@ async function main() {
   await hostPage.waitForSelector("#buzz-btn");
   await hostPage.screenshot({ path: join(OUT_DIR, "stage-dome-buzzer.png") });
 
+  // 6. Test Hall of Fame, Comedian Leaderboard, Career Badges & 759-Transcript Search!
+  await hostPage.click("#nav-hof-btn");
+  await hostPage.waitForSelector(".legends-podium-grid");
+  await hostPage.fill("#corpus-q-input", "Wasseypur");
+  await hostPage.click('#corpus-search-form button[type="submit"]');
+  await hostPage.waitForTimeout(300);
+  const hofOver = await hostPage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  if (hofOver > 0) errors.push(`Desktop HoF overflow: ${hofOver}px`);
+  await hostPage.screenshot({ path: join(OUT_DIR, "stage-hof-desktop.png"), fullPage: true });
+
+  await friendPage.click("#nav-hof-btn");
+  await friendPage.waitForSelector(".legends-podium-grid");
+  const hofMobOver = await friendPage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  if (hofMobOver > 0) errors.push(`Mobile HoF overflow: ${hofMobOver}px`);
+  await friendPage.screenshot({ path: join(OUT_DIR, "stage-hof-mobile.png") });
+
   await browser.close();
 
   if (errors.length > 0) {

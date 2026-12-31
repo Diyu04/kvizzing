@@ -71,6 +71,7 @@ function buildPounceQuestionBoard(state, qIndex, directIdx) {
     pounces: {},
     bounceAttemptedIds: [],
     revealedAnswer: null,
+    videoUrl: q.videoUrl || null,
     resolutionLog: [],
   };
 }
@@ -177,6 +178,7 @@ export function applyRoomAction(state, playerId, action) {
         b.cells[row][col].status = "solved";
         b.cells[row][col].winnerName = actor.name;
         b.revealedAnswer = q.answer;
+        b.lastVideoUrl = q.videoUrl || null;
         b.activeCell = null;
         b.buzzerPlayerId = null;
         state.lastEvent = `✅ ${actor.name} nailed "${q.answer}" (+${points} pts)!`;

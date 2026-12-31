@@ -1,0 +1,499 @@
+{
+  "corpusStats": {
+    "totalChannelVideosIndexed": 844,
+    "publicTranscriptsHarvested": 759,
+    "membersOnlyVideos": 77,
+    "totalTimestampedSegments": 490356,
+    "playlistsIndexed": 38
+  },
+  "tournaments": [
+    {
+      "edition": "KVizzing w/ the Comedians · 1st Edition",
+      "year": "2020",
+      "format": "Knockout Pounce & Bounce",
+      "winner": "Rohan Joshi",
+      "finalists": [
+        "Aakash Mehta",
+        "Kanan Gill",
+        "Neville Shah"
+      ],
+      "videoId": "B-IC4zDMvwA",
+      "note": "The lockdown tournament that started the KVizzing revolution."
+    },
+    {
+      "edition": "KVizzing w/ the Comedians · Music Edition",
+      "year": "2020",
+      "format": "Audio & Music Funda",
+      "winner": "Rohan Joshi",
+      "finalists": [
+        "Aadar Malik",
+        "Kanan Gill",
+        "Kenny Sebastian"
+      ],
+      "videoId": "M4IJ4ANyN2s",
+      "note": "Back-to-back early trophy cementing Mojorojo's Final Boss aura."
+    },
+    {
+      "edition": "KVizzing w/ the Comedians · 2nd Edition",
+      "year": "2020",
+      "format": "13-Match Knockout",
+      "winner": "Ashish Shakya",
+      "finalists": [
+        "Aakash Mehta",
+        "Hussain Dalal",
+        "Neville Shah"
+      ],
+      "videoId": "M4IJ4ANyN2s",
+      "note": "Shaks claimed his first title in a midnight Sunday thriller."
+    },
+    {
+      "edition": "KVizzing w/ the Comedians · 3rd Edition",
+      "year": "2021",
+      "format": "Pounce & Bounce",
+      "winner": "Rohan Joshi",
+      "finalists": [
+        "Biswa Kalyan Rath",
+        "Kanan Gill",
+        "Nihal Parashar"
+      ],
+      "videoId": "hoycJyrfDSM",
+      "note": "Classic heavyweight 4-way finale."
+    },
+    {
+      "edition": "KVizzing w/ the Comedians · 4th Edition",
+      "year": "2021",
+      "format": "Pounce & Bounce",
+      "winner": "Rohan Joshi",
+      "finalists": [
+        "Ashish Shakya",
+        "Karunesh Talwar",
+        "Sahil Shah"
+      ],
+      "videoId": "3sIZdEzYaQs",
+      "note": "Spawned the iconic joke: 'Where comics compete to lose to Rohan in the final!'"
+    },
+    {
+      "edition": "KVizzing w/ the Comedians · Cricket & Football Edition",
+      "year": "2021",
+      "format": "Sports Spec",
+      "winner": "Anirban Dasgupta",
+      "finalists": [
+        "Angad Ranyal",
+        "Aravind SA",
+        "Rahul Subramanian"
+      ],
+      "videoId": "28OX2yyOMU4",
+      "note": "88-minute sports masterclass ft. special guest Robin Uthappa."
+    },
+    {
+      "edition": "KVizzing w/ the Comedians · India Quiz Edition",
+      "year": "2021",
+      "format": "Desi History & Culture",
+      "winner": "Biswa Kalyan Rath",
+      "finalists": [
+        "Devaiah Bopanna",
+        "Shivankit Singh Parihar",
+        "Vishal Dayama"
+      ],
+      "videoId": "ZNkjbJdCRTI",
+      "note": "Biswa's speech: 'I'd like to thank Rohan and Ashish for not participating!'"
+    },
+    {
+      "edition": "KVizzing w/ the Comedians · 5th Edition",
+      "year": "2021",
+      "format": "Pounce & Bounce",
+      "winner": "Ashish Shakya",
+      "finalists": [
+        "Kanan Gill",
+        "Sahil Shah",
+        "Tushar Abhichandani"
+      ],
+      "videoId": "abPLlchhJk8",
+      "note": "Ashish clinched his 2nd flagship crown with 75 points (Beluga + Blair Witch!)."
+    },
+    {
+      "edition": "KVizzing w/ the Comedians · MELA Edition",
+      "year": "2021",
+      "format": "Music, Ent, Lit & Arts",
+      "winner": "Kenny Sebastian",
+      "finalists": [
+        "Anuya Jakatdar",
+        "Devaiah Bopanna",
+        "Rohan Joshi"
+      ],
+      "videoId": "yQuVXq57cY4",
+      "note": "Kenny studied for one day, beat Rohan in a final, and shocked Biswa!"
+    },
+    {
+      "edition": "KVizzing w/ the Comedians · Pop Culture Edition",
+      "year": "2022",
+      "format": "Movies, TV & Web",
+      "winner": "Nihal Parashar",
+      "finalists": [
+        "Anuya Jakatdar",
+        "Kenny Sebastian",
+        "Tushar Abhichandani"
+      ],
+      "videoId": "TCx0W7kUdS8",
+      "note": "Nihal turned multiple near-misses into his first championship."
+    },
+    {
+      "edition": "KVizzing w/ the Comedians · 6th Edition",
+      "year": "2022",
+      "format": "Pounce & Bounce",
+      "winner": "Rohan Joshi",
+      "finalists": [
+        "Ashish Shakya",
+        "Maanvi Gagroo",
+        "Sahil Shah"
+      ],
+      "videoId": "zLWm66ShMHQ",
+      "note": "5th title for Rohan with a surprise Kanan cameo."
+    },
+    {
+      "edition": "KVizzing w/ the Comedians · Movies Edition",
+      "year": "2023",
+      "format": "Cinema Spec",
+      "winner": "Rohan Joshi",
+      "finalists": [
+        "Ahsaas Channa",
+        "Shantanu Anam",
+        "Smrutika Panigrahi"
+      ],
+      "videoId": "IYM0Z8YwRHQ",
+      "note": "Won by a single point on the final question!"
+    },
+    {
+      "edition": "KVizzing w/ the Comedians · BizTech Edition",
+      "year": "2023",
+      "format": "Business & Tech",
+      "winner": "Kanan Gill",
+      "finalists": [
+        "Biswa Kalyan Rath",
+        "Devaiah Bopanna",
+        "Prashant"
+      ],
+      "videoId": "4pWo1tmJlvI",
+      "note": "Kanan conquered BizTech (despite forgetting Elon's Boring Company!)."
+    },
+    {
+      "edition": "Anyone Can KViz · Season 1",
+      "year": "2024",
+      "format": "Open National Hunt",
+      "winner": "Shantanu",
+      "finalists": [
+        "Top 4 Mumbai National Finalists"
+      ],
+      "videoId": "s_bfcfEJgO0",
+      "note": "Selected from hundreds of open applicants across India."
+    },
+    {
+      "edition": "KVizzing Masters · Ep. 1 & 2 (Dhoni & Harry Potter)",
+      "year": "2026",
+      "format": "Deep-Dive Fandom",
+      "winner": "Nikunj (2x) & Gautam (SRK Ep. 3)",
+      "finalists": [
+        "Bijal",
+        "Arjun",
+        "Anushri"
+      ],
+      "videoId": "tEdhjXRh6E0",
+      "note": "High-intensity fandom specials."
+    },
+    {
+      "edition": "KVizzing World Cup 2026 (32-Episode Global Event)",
+      "year": "2026",
+      "format": "Global Bracket + Buzzer",
+      "winner": "Kartikeya 'KP' (UAE · 55 pts)",
+      "finalists": [
+        "Nikunj (IND · 52 pts)",
+        "Dhruva (USA · 33 pts)",
+        "Pavan (USA · 4 pts)"
+      ],
+      "videoId": "4cvD_mZbVWs",
+      "note": "Clinched on a lightning-fast buzzer crack on NASA's Cassini probe!"
+    }
+  ],
+  "comedianLeaderboard": [
+    {
+      "name": "Rohan Joshi",
+      "icon": "👑",
+      "titlesWon": 6,
+      "finalsReached": 10,
+      "episodesPlayed": 59,
+      "archetype": "The Final Boss ('Mojorojo') — lethal across Pop Culture, Cinema, History & Music"
+    },
+    {
+      "name": "Ashish Shakya",
+      "icon": "⚡",
+      "titlesWon": 2,
+      "finalsReached": 8,
+      "episodesPlayed": 38,
+      "archetype": "Fastest Finger on Buzzing — 'Sahil buzzed, but Shakya was faster!'"
+    },
+    {
+      "name": "Kanan Gill",
+      "icon": "🧠",
+      "titlesWon": 1,
+      "finalsReached": 8,
+      "episodesPlayed": 42,
+      "archetype": "Lateral Deductionist — BizTech Champion & 8-time Grand Finalist"
+    },
+    {
+      "name": "Biswa Kalyan Rath",
+      "icon": "🇮🇳",
+      "titlesWon": 1,
+      "finalsReached": 5,
+      "episodesPlayed": 31,
+      "archetype": "First-Principles Solver — India Quiz Champion & 5-time Finalist"
+    },
+    {
+      "name": "Shantanu Anam",
+      "icon": "🌟",
+      "titlesWon": 1,
+      "finalsReached": 3,
+      "episodesPlayed": 22,
+      "archetype": "3-time Finalist — Lost Movies Final by 1 pt; clutch buzzer player"
+    },
+    {
+      "name": "Nihal Parashar",
+      "icon": "🎬",
+      "titlesWon": 1,
+      "finalsReached": 3,
+      "episodesPlayed": 20,
+      "archetype": "Pop Culture Edition Champion — High-accuracy Pounce specialist"
+    },
+    {
+      "name": "Anirban Dasgupta",
+      "icon": "🏏",
+      "titlesWon": 1,
+      "finalsReached": 2,
+      "episodesPlayed": 46,
+      "archetype": "Sports & Kolkata Encyclopedia — Cricket & Football Champion"
+    },
+    {
+      "name": "Kenny Sebastian",
+      "icon": "🎸",
+      "titlesWon": 1,
+      "finalsReached": 2,
+      "episodesPlayed": 15,
+      "archetype": "MELA Champion — Studied for 1 day and dethroned Rohan in a Finale"
+    },
+    {
+      "name": "Devaiah Bopanna",
+      "icon": "🎯",
+      "titlesWon": 0,
+      "finalsReached": 3,
+      "episodesPlayed": 25,
+      "archetype": "3-time Grand Finalist — Advertising, Brands & Pop-Culture powerhouse"
+    },
+    {
+      "name": "Sahil Shah",
+      "icon": "🎲",
+      "titlesWon": 0,
+      "finalsReached": 3,
+      "episodesPlayed": 19,
+      "archetype": "3-time Grand Finalist — High-entropy puns & fearless Pouncer"
+    },
+    {
+      "name": "Neville Shah",
+      "icon": "🥁",
+      "titlesWon": 0,
+      "finalsReached": 3,
+      "episodesPlayed": 17,
+      "archetype": "3-time Grand Finalist — Music, Ads & World Trivia veteran"
+    },
+    {
+      "name": "Tushar Abhichandani",
+      "icon": "⚡",
+      "titlesWon": 0,
+      "finalsReached": 2,
+      "episodesPlayed": 12,
+      "archetype": "2-time Finale contender (5th Ed & Pop Culture)"
+    },
+    {
+      "name": "Anuya Jakatdar",
+      "icon": "💎",
+      "titlesWon": 0,
+      "finalsReached": 2,
+      "episodesPlayed": 8,
+      "archetype": "2-time Finale contender (MELA & Pop Culture)"
+    },
+    {
+      "name": "Smrutika Panigrahi",
+      "icon": "📚",
+      "titlesWon": 0,
+      "finalsReached": 1,
+      "episodesPlayed": 31,
+      "archetype": " Buzzing & Movies Finalist — Literature, Fandoms & Wordplay ace"
+    },
+    {
+      "name": "Prashasti Singh",
+      "icon": "🔥",
+      "titlesWon": 0,
+      "finalsReached": 1,
+      "episodesPlayed": 30,
+      "archetype": "30-Episode Ironwoman — Sharp lateral cracks & crowd-favorite banter"
+    },
+    {
+      "name": "Rahul Subramanian",
+      "icon": "🏎️",
+      "titlesWon": 0,
+      "finalsReached": 1,
+      "episodesPlayed": 28,
+      "archetype": "Sports Finalist — Corporate, Cricket & Bollywood specialist"
+    },
+    {
+      "name": "Sulagna Panigrahi",
+      "icon": "✨",
+      "titlesWon": 0,
+      "finalsReached": 1,
+      "episodesPlayed": 23,
+      "archetype": "India Edition Finalist — Consistent Buzzing & Comedians contender"
+    },
+    {
+      "name": "Zakir Khan",
+      "icon": "🎙️",
+      "titlesWon": 0,
+      "finalsReached": 1,
+      "episodesPlayed": 21,
+      "archetype": "21 Appearances — Shayari, Desi History & crowd-roaring steals"
+    },
+    {
+      "name": "Maanvi Gagroo",
+      "icon": "🎭",
+      "titlesWon": 0,
+      "finalsReached": 1,
+      "episodesPlayed": 17,
+      "archetype": "6th Edition Grand Finalist & All-Stars contender"
+    },
+    {
+      "name": "Tanmay Bhat",
+      "icon": "🚀",
+      "titlesWon": 0,
+      "finalsReached": 1,
+      "episodesPlayed": 17,
+      "archetype": "Business Edition Finalist — Tech, Memes & Creator-economy cracks"
+    },
+    {
+      "name": "Karunesh Talwar",
+      "icon": "🍳",
+      "titlesWon": 0,
+      "finalsReached": 1,
+      "episodesPlayed": 8,
+      "archetype": "4th Edition Finalist — Food, Cinema & dry-wit deductions"
+    },
+    {
+      "name": "Azeem Banatwalla",
+      "icon": "⚽",
+      "titlesWon": 0,
+      "finalsReached": 0,
+      "episodesPlayed": 19,
+      "archetype": " Premier League, F1 & Geography sharp-shooter"
+    },
+    {
+      "name": "Siddharth Dudeja",
+      "icon": "🧩",
+      "titlesWon": 0,
+      "finalsReached": 0,
+      "episodesPlayed": 13,
+      "archetype": "Classic Trivia & European Football brain"
+    },
+    {
+      "name": "Urooj Ashfaq",
+      "icon": "🪄",
+      "titlesWon": 0,
+      "finalsReached": 0,
+      "episodesPlayed": 3,
+      "archetype": "Friends & Pop-Culture fan favorite"
+    }
+  ],
+  "rankTiers": [
+    {
+      "minPoints": 0,
+      "rankTitle": "Open-Mic Wildcard",
+      "inspiredBy": "Debut Panelist",
+      "badge": "🎟️",
+      "color": "#94A3B8",
+      "perk": "'I'm just here for laughs cuz I'm not getting points!'"
+    },
+    {
+      "minPoints": 30,
+      "rankTitle": "The Sahil Shah Chaos Pouncer",
+      "inspiredBy": "Sahil Shah (19 Eps · 3 Finals)",
+      "badge": "🎲",
+      "color": "#38BDF8",
+      "perk": "Fearless high-variance Pouncer — commits to the bit AND the buzz!"
+    },
+    {
+      "minPoints": 80,
+      "rankTitle": "The Kenny & Nihal Giant-Slayer",
+      "inspiredBy": "Kenny Sebastian & Nihal Parashar (1x Champions)",
+      "badge": "🎸",
+      "color": "#A855F7",
+      "perk": "Peaks in Grand Finals when nobody sees it coming!"
+    },
+    {
+      "minPoints": 160,
+      "rankTitle": "The Biswa & Kanan Funda Architect",
+      "inspiredBy": "Kanan Gill (42 Eps) & Biswa Kalyan Rath (31 Eps)",
+      "badge": "🧠",
+      "color": "#10B981",
+      "perk": "'Workable hai!' — Deduces answers from pure first principles."
+    },
+    {
+      "minPoints": 280,
+      "rankTitle": "The Shakya Buzzer Assassin",
+      "inspiredBy": "Ashish Shakya (2x Champ · 38 Eps) & Anirban Dasgupta (46 Eps)",
+      "badge": "⚡",
+      "color": "#FF2E63",
+      "perk": "'Rohan & Sahil buzzed, but Shakya was faster!'"
+    },
+    {
+      "minPoints": 450,
+      "rankTitle": "The Rohan 'Mojorojo' Final Boss",
+      "inspiredBy": "Rohan Joshi (6x Champion · 10 Finals · 59 Episodes)",
+      "badge": "👑",
+      "color": "#FFD000",
+      "perk": "Undisputed GOAT of the KVizzing Universe."
+    }
+  ],
+  "achievementBadges": [
+    {
+      "id": "first_crack",
+      "title": "Khata Khula!",
+      "icon": "🔔",
+      "desc": "Score your first positive points in any KVizzing format."
+    },
+    {
+      "id": "pounce_assassin",
+      "title": "Pounce Shikari",
+      "icon": "🐾",
+      "desc": "Nail 2+ secret Pounces (+10) before the Direct player even speaks!"
+    },
+    {
+      "id": "shakya_reflex",
+      "title": "Shakya Reflexes",
+      "icon": "⚡",
+      "desc": "Crack a 40-point or 50-point tile on the 5x5 Buzzing Grid."
+    },
+    {
+      "id": "clue1_psychic",
+      "title": "Clue-1 Psychic",
+      "icon": "🔮",
+      "desc": "Solve a 4-Clue Progressive Connect on Clue #1 (+40 pts)!"
+    },
+    {
+      "id": "mojorojo_crown",
+      "title": "Mojorojo Finale Crown",
+      "icon": "🏆",
+      "desc": "Finish #1 on the podium at the end of an episode."
+    },
+    {
+      "id": "workable_veteran",
+      "title": "5-Episode Panel Regular",
+      "icon": "🎙️",
+      "desc": "Complete 5 matches in KVizzing Arena."
+    }
+  ]
+}
