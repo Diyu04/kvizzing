@@ -119,6 +119,13 @@ CREATE TABLE IF NOT EXISTS pack_authors (
   created_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS player_post_reactions (
+  voter_id TEXT NOT NULL,
+  post_id INTEGER NOT NULL,
+  reaction TEXT NOT NULL,
+  PRIMARY KEY (voter_id, post_id, reaction)
+);
+
 CREATE INDEX IF NOT EXISTS idx_replies_post ON community_replies(post_id);
 
 CREATE TABLE IF NOT EXISTS episodes_archive (

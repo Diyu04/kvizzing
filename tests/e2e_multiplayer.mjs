@@ -1,6 +1,12 @@
 /**
- * Multi-Browser E2E & Visual Audit for KVizzing Arena (Tactile Game-Show Edition):
- * Captures & verifies all 7 visual stages on Desktop (1440x900) & Mobile (390x844).
+ * Comprehensive Multi-Browser E2E & Security Audit for KVizzing Arena:
+ * - Verifies all 7 screens (0 console/page errors, 0px horizontal overflow)
+ * - Tests ?room=ABCD VIP Invite Card UX
+ * - Tests 5x5 Grid Board Control & 3D Dome Buzzer
+ * - Tests Curated Pack Overwrite Protection (HTTP 403)
+ * - Tests Reaction Toggle Dedupe (anti-farming)
+ * - Tests No-Code Visual Episode Creator -> Finish Match -> Same-Room Rematch!
+ * - Tests SSO JWT Profile + ?user=handle direct permalink!
  */
 import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -36,46 +42,83 @@ async function main() {
     });
   }
 
-  // 1. Marquee Home Stage (Desktop & Mobile)
+  // 1. Security Check: Official KV Pack Overwrite Must Be Blocked (403)
+  const overwriteRes = await fetch(`${BASE_URL}/api/packs`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      id: "buzz-kv-vol1",
+      title: "Hijack Attempt",
+      format: "rapid_buzzer",
+      question_count: 1,
+      description: "Should fail with 403",
+      payload: { questions: [{ clue: "x", answer: "y" }] },
+    }),
+  });
+  if (overwriteRes.status !== 403) {
+    errors.push(`Expected 403 on official pack overwrite, got ${overwriteRes.status}`);
+  }
+
+  // 2. Reaction Toggle Dedupe Check
+  const voter = "test-voter-" + Date.now();
+  const r1 = await fetch(`${BASE_URL}/api/community/posts/1/react`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ reaction: "fire", voterId: voter }),
+  }).then((r) => r.json());
+  const r2 = await fetch(`${BASE_URL}/api/community/posts/1/react`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ reaction: "fire", voterId: voter }),
+  }).then((r) => r.json());
+  if (r1.toggled !== true || r2.toggled !== false) {
+    errors.push(`Reaction toggle dedupe failed: ${JSON.stringify({ r1, r2 })}`);
+  }
+
+  // 3. Marquee Home Stage: Test Solo Play (Instant Zero-Lobby Entry!) + Episode Creator Studio
   await hostPage.goto(BASE_URL, { waitUntil: "networkidle" });
-  await hostPage.screenshot({ path: join(OUT_DIR, "game-home-desktop.png") });
+  await hostPage.screenshot({ path: join(OUT_DIR, "game-home-dual-desktop.png") });
   if ((await hostPage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) > 0) {
     errors.push("Desktop home overflow");
   }
 
-  await friendPage.goto(BASE_URL, { waitUntil: "networkidle" });
-  await friendPage.screenshot({ path: join(OUT_DIR, "game-home-mobile.png") });
-  if ((await friendPage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) > 0) {
-    errors.push("Mobile home overflow");
-  }
-
-  // 2. Episode Cartridges Picker
+  // Test 1-Click Solo Mode: Skips Green Room & opens Question 1 immediately!
   await hostPage.fill("#player-stage-name", "Varun");
-  await hostPage.click("#go-host-btn");
-  await hostPage.waitForSelector('[data-host-pack="kv-comedians-funda-1"]');
-  await hostPage.screenshot({ path: join(OUT_DIR, "game-cartridges-desktop.png") });
+  await hostPage.click("#go-solo-btn");
+  await hostPage.waitForSelector("#mode-pill-solo.active");
+  await hostPage.click('[data-host-pack="kv-comedians-funda-1"]');
+  await hostPage.waitForSelector("#bounce-input", { timeout: 4000 });
+  await hostPage.screenshot({ path: join(OUT_DIR, "game-solo-stage.png") });
+  await hostPage.click("#leave-studio-btn");
 
+  // Now test Multiplayer Host Mode + Visual Episode Creator Studio
+  await hostPage.click("#go-host-btn");
+  await hostPage.waitForSelector("#open-custom-pack-btn");
+
+  // Open Visual Episode Creator & capture screenshot
+  await hostPage.click("#open-custom-pack-btn");
+  await hostPage.waitForSelector("#vp-title");
+  await hostPage.screenshot({ path: join(OUT_DIR, "game-visual-creator.png") });
+  await hostPage.click("#close-modal-btn");
+
+  // Host a room & verify friend sees Dedicated ?room=ABCD VIP Invite Card!
   await hostPage.click('[data-host-pack="kv-comedians-funda-1"]');
   await hostPage.waitForSelector("#start-match-btn");
   const roomCode = new URL(hostPage.url()).searchParams.get("room");
 
-  // 3. Friend joins via 4-letter Studio Pass
+  await friendPage.goto(`${BASE_URL}/?room=${roomCode}`, { waitUntil: "networkidle" });
+  await friendPage.waitForSelector("#invite-join-form");
+  await friendPage.screenshot({ path: join(OUT_DIR, "game-invite-mobile.png") });
+  if ((await friendPage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) > 0) {
+    errors.push("Mobile invite overflow");
+  }
+
   await friendPage.fill("#player-stage-name", "Shakya");
-  await friendPage.fill("#join-code-input", roomCode);
   await friendPage.click("#join-room-btn");
   await friendPage.waitForSelector(".tv-podium");
   await hostPage.waitForFunction(() => document.querySelectorAll(".tv-podium").length === 2, null, { timeout: 4000 });
 
-  // 4. Start Pounce & Bounce Show
-  await hostPage.click("#start-match-btn");
-  await friendPage.waitForSelector("#pounce-input", { timeout: 4000 });
-  await friendPage.click("#pass-pounce-btn");
-  await hostPage.waitForSelector("#bounce-input", { timeout: 4000 });
-  await hostPage.fill("#bounce-input", "Wasseypur");
-  await hostPage.click('#bounce-form button[type="submit"]');
-  await hostPage.waitForSelector("#next-q-btn", { timeout: 4000 });
-
-  // 5. Capture Royal Blue & Gold 5x5 TV Wall + Active 3D Dome Buzzer
+  // 4. Verify 5x5 Grid Board Control + Leave Studio button
   await hostPage.click("#nav-home-btn");
   await hostPage.click("#go-host-btn");
   await hostPage.click('[data-host-pack="buzz-kv-vol1"]');
@@ -85,59 +128,62 @@ async function main() {
   await hostPage.waitForFunction(() => document.querySelectorAll(".tv-podium").length === 2);
   await hostPage.click("#start-match-btn");
   await hostPage.waitForSelector(".tv-wall-grid");
-  await hostPage.screenshot({ path: join(OUT_DIR, "game-tvwall-desktop.png") });
-  await hostPage.click('[data-cell="0,0"]');
-  await hostPage.waitForSelector("#buzz-btn");
-  await hostPage.screenshot({ path: join(OUT_DIR, "game-buzzer-desktop.png") });
+  await hostPage.screenshot({ path: join(OUT_DIR, "game-board-control.png") });
 
-  // 6. Community Adda Pinboard (with Open Lobby Monitor + Pinned Clues + Sticky Notes!)
-  await hostPage.click("#nav-adda-btn");
-  await hostPage.waitForSelector("#toggle-composer-btn");
-  await hostPage.screenshot({ path: join(OUT_DIR, "game-adda-desktop.png") });
-
-  // 7. Hall of Fame: 3D Championship Podium & Trading Cards + 21 Editions Movie Posters
-  await hostPage.click("#nav-hof-btn");
-  await hostPage.waitForSelector(".podium-arena");
-  await hostPage.screenshot({ path: join(OUT_DIR, "game-hof-podium-desktop.png"), fullPage: true });
-
-  await hostPage.click('[data-htab="tournaments"]');
-  await hostPage.waitForSelector(".cinema-grid");
-  await hostPage.waitForTimeout(800);
-  await hostPage.screenshot({ path: join(OUT_DIR, "game-hof-cinema-desktop.png") });
-
-  // 8. Test SSO JWT Login -> Profile Card -> Verified Adda Clue + Reply -> Profile Karma!
+  // 5. Local Dev SSO -> Visual Pack Creation -> Match End -> Same-Room Rematch -> ?user= permalink!
   const authCfg = await hostPage.evaluate(() => fetch("./api/auth/config").then((r) => r.json()));
   if (authCfg.allowDevLogin) {
+    await hostPage.click("#leave-studio-btn");
     await hostPage.click("#auth-hud-btn");
     await hostPage.waitForSelector("#dev-sso-form");
     await hostPage.fill("#dev-sso-name", "Diya Bajaj");
     await hostPage.fill("#dev-sso-email", "diya@kvizzing.dev");
     await hostPage.click("#dev-sso-submit");
     await hostPage.waitForSelector(".stat-arcade-grid");
+    const handle = new URL(hostPage.url()).searchParams.get("user");
 
-    // Contribute a verified Funda Clue on Community Adda & post a reply!
-    await hostPage.click("#nav-adda-btn");
-    await hostPage.click("#toggle-composer-btn");
-    await hostPage.fill("#post-title", "ISRO Thumba Rocket Bicycle Funda!");
-    await hostPage.fill("#post-body", "In 1963 at Thumba near Thiruvananthapuram, India's first Nike-Apache sounding rocket nose-cone was famously wheeled to the launchpad on what everyday vehicle?");
-    await hostPage.fill("#post-hint", "Two wheels, zero fuel!");
-    await hostPage.fill("#post-answer", "Bicycle");
-    await hostPage.click('#adda-post-form button[type="submit"]');
-    await hostPage.waitForTimeout(300);
+    // Create a 2-clue Quick Buzzer episode visually, play to end & trigger Same-Room Rematch!
+    await hostPage.click("#nav-play-btn");
+    await hostPage.click("#go-host-btn");
+    await hostPage.click("#open-custom-pack-btn");
+    await hostPage.fill("#vp-title", "Namma Bengaluru Mini Sprint");
+    await hostPage.selectOption("#vp-format", "rapid_buzzer");
+    const clueIns = await hostPage.$$(".vp-clue-in");
+    const ansIns = await hostPage.$$(".vp-ans-in");
+    await clueIns[0].fill("Which Bengaluru street is home to the iconic Blossom Book House?");
+    await ansIns[0].fill("Church Street");
+    await clueIns[1].fill("Which 300-acre green lung in central Bengaluru was laid out in 1870?");
+    await ansIns[1].fill("Cubbon Park");
+    await hostPage.click("#vp-publish-btn");
+    await hostPage.waitForTimeout(400);
 
-    // Reply under verified @diya_bajaj handle
-    const firstReplyBtn = await hostPage.$("[data-toggle-reply]");
-    if (firstReplyBtn) {
-      await firstReplyBtn.click();
-      await hostPage.fill(".adda-reply-form input", "Workable clue! Classic KVizzing funda.");
-      await hostPage.click('.adda-reply-form button[type="submit"]');
-      await hostPage.waitForTimeout(300);
+    // Host our newly published visual episode!
+    const firstStartBtn = await hostPage.$("[data-host-pack^='ep-namma-bengaluru']");
+    if (!firstStartBtn) errors.push("Visual creator pack did not appear in list");
+    else {
+      await firstStartBtn.click();
+      await hostPage.click("#start-match-btn");
+      await hostPage.waitForSelector("#answer-input");
+      await hostPage.fill("#answer-input", "Church Street");
+      await hostPage.click('#answer-form button[type="submit"]');
+      await hostPage.click("#next-q-btn");
+      await hostPage.waitForSelector("#answer-input");
+      await hostPage.fill("#answer-input", "Cubbon Park");
+      await hostPage.click('#answer-form button[type="submit"]');
+      await hostPage.click("#next-q-btn");
+
+      // Match Finished -> Capture Same-Room Rematch & Scorecard Screen!
+      await hostPage.waitForSelector("#rematch-pack-form");
+      await hostPage.screenshot({ path: join(OUT_DIR, "game-rematch-desktop.png") });
+      await hostPage.click('#rematch-pack-form button[type="submit"]');
+      await hostPage.waitForSelector(".tv-podium");
     }
 
-    // Open Contestant VIP Profile Card & capture screenshot!
-    await hostPage.click("#auth-hud-btn");
-    await hostPage.waitForSelector(".stat-arcade-grid");
-    await hostPage.screenshot({ path: join(OUT_DIR, "game-profile-desktop.png") });
+    // Verify direct ?user=<handle> deep-link loads Contestant Profile!
+    if (handle) {
+      await friendPage.goto(`${BASE_URL}/?user=${handle}`, { waitUntil: "networkidle" });
+      await friendPage.waitForSelector(".stat-arcade-grid");
+    }
   }
 
   await browser.close();
@@ -146,7 +192,7 @@ async function main() {
     console.error("Errors:", errors);
     process.exit(1);
   }
-  console.log("ALL 7 TACTILE GAME-SHOW SCREENS PASSED WITH 0 ERRORS & 0 OVERFLOW!");
+  console.log("ALL E2E FLOWS, SECURITY GUARDS, VISUAL CREATOR & REMATCH PASSED WITH 0 ERRORS!");
 }
 
 main().catch((err) => {

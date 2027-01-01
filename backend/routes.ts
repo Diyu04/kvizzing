@@ -16,6 +16,7 @@ import {
   applyRoomAction,
   createInitialRoomState,
   sanitizeRoomForClient,
+  switchRoomPack,
 } from "../src/core/game-engine.js";
 
 export interface AuthRuntimeConfig {
@@ -43,6 +44,7 @@ const CreateRoomSchema = z.object({
   hostId: z.string().min(2).max(64),
   hostName: z.string().min(1).max(32),
   isPublic: z.boolean().default(true),
+  isSolo: z.boolean().default(false),
 });
 
 const ActionSchema = z.object({
@@ -103,6 +105,12 @@ const SolvePostSchema = z.object({
 
 const ReactPostSchema = z.object({
   reaction: z.enum(["fire", "laugh", "brain"]),
+  voterId: z.string().max(64).optional(),
+});
+
+const SwitchPackSchema = z.object({
+  playerId: z.string().min(2).max(64),
+  packId: z.string().min(2).max(80),
 });
 
 const ReplyPostSchema = z.object({
@@ -319,6 +327,14 @@ async function ensureAuthTables(db: SqlDb) {
       created_at TEXT NOT NULL
     )`
   );
+  await db.execute(
+    `CREATE TABLE IF NOT EXISTS player_post_reactions (
+      voter_id TEXT NOT NULL,
+      post_id INTEGER NOT NULL,
+      reaction TEXT NOT NULL,
+      PRIMARY KEY (voter_id, post_id, reaction)
+    )`
+  );
   authSchemaEnsured = true;
 }
 
@@ -506,6 +522,21 @@ export function createApiRoutes(
     const nowIso = new Date().toISOString();
     const sourceTag = sess ? `@${sess.handle}` : body.source_tag;
 
+    // Protect official KV packs & other users' packs from unauthorized overwrite!
+    const existingPack = await db.queryOne<any>("SELECT id FROM packs WHERE id = ?", [body.id]);
+    if (existingPack) {
+      const ownerRow = await db.queryOne<any>(
+        "SELECT author_id FROM pack_authors WHERE pack_id = ?",
+        [body.id]
+      );
+      if (!ownerRow) {
+        return c.json({ error: "Official KV packs cannot be overwritten — choose a new Pack ID!" }, 403);
+      }
+      if (!sess || ownerRow.author_id !== sess.uid) {
+        return c.json({ error: "Only the original Quizmaster can update this pack!" }, 403);
+      }
+    }
+
     await db.execute(
       `INSERT OR REPLACE INTO packs
        (id, title, format, difficulty, thumbnail, description, source_tag, question_count, payload_json, created_at)
@@ -675,15 +706,40 @@ export function createApiRoutes(
 
   api.post("/community/posts/:id/react", zValidator("json", ReactPostSchema), async (c) => {
     const db = getDb(c);
+    const cfg = getAuthConfig(c);
+    const sess = await getBearerSession(c, cfg.sessionSecret);
     const postId = Number(c.req.param("id"));
-    const { reaction } = c.req.valid("json");
+    const { reaction, voterId } = c.req.valid("json");
+    const effectiveVoter = sess?.uid || voterId || "anon";
     const col = reaction === "fire" ? "fire_count" : reaction === "laugh" ? "laugh_count" : "brain_count";
-    await db.execute(`UPDATE community_posts SET ${col} = ${col} + 1 WHERE id = ?`, [postId]);
+
+    const existing = await db.queryOne(
+      "SELECT voter_id FROM player_post_reactions WHERE voter_id = ? AND post_id = ? AND reaction = ?",
+      [effectiveVoter, postId, reaction]
+    );
     const post = await db.queryOne<any>("SELECT author_id FROM community_posts WHERE id = ?", [postId]);
-    if (post?.author_id) {
+
+    if (existing) {
+      await db.execute(
+        "DELETE FROM player_post_reactions WHERE voter_id = ? AND post_id = ? AND reaction = ?",
+        [effectiveVoter, postId, reaction]
+      );
+      await db.execute(`UPDATE community_posts SET ${col} = MAX(0, ${col} - 1) WHERE id = ?`, [postId]);
+      if (post?.author_id && post.author_id !== effectiveVoter) {
+        await db.execute("UPDATE players SET qm_karma = MAX(0, qm_karma - 1) WHERE player_id = ?", [post.author_id]);
+      }
+      return c.json({ ok: true, toggled: false });
+    }
+
+    await db.execute(
+      "INSERT INTO player_post_reactions (voter_id, post_id, reaction) VALUES (?, ?, ?)",
+      [effectiveVoter, postId, reaction]
+    );
+    await db.execute(`UPDATE community_posts SET ${col} = ${col} + 1 WHERE id = ?`, [postId]);
+    if (post?.author_id && post.author_id !== effectiveVoter) {
       await db.execute("UPDATE players SET qm_karma = qm_karma + 1 WHERE player_id = ?", [post.author_id]);
     }
-    return c.json({ ok: true });
+    return c.json({ ok: true, toggled: true });
   });
 
   api.post("/community/posts/:id/reply", zValidator("json", ReplyPostSchema), async (c) => {
@@ -769,7 +825,7 @@ export function createApiRoutes(
     const now = Date.now();
     await db.execute("DELETE FROM rooms WHERE updated_at < ?", [now - 86_400_000]);
 
-    const { packId, hostId, hostName, isPublic } = c.req.valid("json");
+    const { packId, hostId, hostName, isPublic, isSolo } = c.req.valid("json");
     const packRow = await db.queryOne<any>("SELECT * FROM packs WHERE id = ?", [packId]);
     if (!packRow) return c.json({ error: "Pack not found in DB" }, 404);
 
@@ -789,13 +845,15 @@ export function createApiRoutes(
         payload: JSON.parse(packRow.payload_json),
       },
       hostId,
-      hostName
+      hostName,
+      { isSolo }
     );
 
+    const publicFlag = isSolo ? 0 : isPublic ? 1 : 0;
     await db.execute(
       `INSERT INTO rooms (code, pack_id, format, host_token, is_public, status, state_json, version, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)`,
-      [code, packRow.id, packRow.format, hostId, isPublic ? 1 : 0, state.status, JSON.stringify(state), now]
+      [code, packRow.id, packRow.format, hostId, publicFlag, state.status, JSON.stringify(state), now]
     );
 
     return c.json({
@@ -875,6 +933,40 @@ export function createApiRoutes(
     return c.json({
       version: nextVersion,
       room: sanitizeRoomForClient(state, action.playerId),
+    });
+  });
+
+  api.post("/rooms/:code/switch-pack", zValidator("json", SwitchPackSchema), async (c) => {
+    const db = getDb(c);
+    const code = c.req.param("code").toUpperCase();
+    const { playerId, packId } = c.req.valid("json");
+
+    const row = await db.queryOne<any>("SELECT state_json, version FROM rooms WHERE code = ?", [code]);
+    if (!row) return c.json({ error: "Room not found" }, 404);
+
+    let state = JSON.parse(row.state_json);
+    const caller = state.players?.find((p: any) => p.id === playerId);
+    if (!caller?.isHost) return c.json({ error: "Only the Host can load the next episode" }, 403);
+
+    const packRow = await db.queryOne<any>("SELECT * FROM packs WHERE id = ?", [packId]);
+    if (!packRow) return c.json({ error: "Episode pack not found" }, 404);
+
+    state = switchRoomPack(state, {
+      id: packRow.id,
+      title: packRow.title,
+      format: packRow.format,
+      payload: JSON.parse(packRow.payload_json),
+    });
+
+    const nextVersion = Number(row.version) + 1;
+    await db.execute(
+      "UPDATE rooms SET pack_id = ?, format = ?, status = 'playing', state_json = ?, version = ?, updated_at = ? WHERE code = ?",
+      [packRow.id, packRow.format, JSON.stringify(state), nextVersion, Date.now(), code]
+    );
+
+    return c.json({
+      version: nextVersion,
+      room: sanitizeRoomForClient(state, playerId),
     });
   });
 

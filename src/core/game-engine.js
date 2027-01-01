@@ -12,13 +12,15 @@ import { isAnswerMatch } from "./matcher.js";
 
 const SHOT_CLOCK_MS = 25_000;
 
-export function createInitialRoomState(code, pack, hostId, hostName) {
-  return {
+export function createInitialRoomState(code, pack, hostId, hostName, options = {}) {
+  const isSolo = Boolean(options?.isSolo);
+  const state = {
     code,
+    isSolo,
     packId: pack.id,
     packTitle: pack.title,
     format: pack.format,
-    status: "lobby",
+    status: isSolo ? "playing" : "lobby",
     players: [{ id: hostId, name: String(hostName || "Host").trim() || "Host", isHost: true, score: 0 }],
     chat: [
       {
@@ -29,8 +31,12 @@ export function createInitialRoomState(code, pack, hostId, hostName) {
     ],
     payload: pack.payload,
     board: null,
-    lastEvent: `${hostName} opened room ${code}`,
+    lastEvent: isSolo ? `🎯 Solo Run started: ${pack.title}` : `${hostName} opened room ${code}`,
   };
+  if (isSolo) {
+    state.board = initBoardForFormat(state);
+  }
+  return state;
 }
 
 function initBoardForFormat(state) {
@@ -52,6 +58,7 @@ function initBoardForFormat(state) {
         specialRule: c.specialRule || null,
       })),
       cells,
+      boardControllerId: state.players[0]?.id || null,
       activeCell: null,
       buzzerPlayerId: null,
       shotClockDeadline: null,
@@ -120,6 +127,7 @@ function buildRapidQuestionBoard(state, qIndex) {
 
 function buildConnectRoundBoard(state, roundIdx) {
   const r = state.payload.rounds[roundIdx];
+  const isSolo = state.players.length === 1;
   return {
     roundIdx,
     totalRounds: state.payload.rounds.length,
@@ -127,8 +135,8 @@ function buildConnectRoundBoard(state, roundIdx) {
     revealedCount: 1,
     visibleClues: [r.clues[0]],
     currentPoints: state.payload.pointsLadder?.[0] ?? 40,
-    buzzerPlayerId: null,
-    shotClockDeadline: null,
+    buzzerPlayerId: isSolo ? state.players[0].id : null,
+    shotClockDeadline: isSolo ? Date.now() + SHOT_CLOCK_MS : null,
     attemptedIds: [],
     lastDisputed: null,
     phase: "active",
@@ -172,6 +180,19 @@ export function applyRoomAction(state, playerId, action) {
     return state;
   }
 
+  if (action.type === "leave_room") {
+    if (state.players.length > 1) {
+      const wasHost = player.isHost;
+      state.players = state.players.filter((p) => p.id !== playerId);
+      if (wasHost && state.players[0]) state.players[0].isHost = true;
+      if (state.board?.boardControllerId === playerId) {
+        state.board.boardControllerId = state.players[0]?.id || null;
+      }
+      state.lastEvent = `${player.name} left the studio.`;
+    }
+    return state;
+  }
+
   if (action.type === "start_game") {
     if (!player.isHost) throw new Error("Only the Quizmaster can start the episode");
     state.status = "playing";
@@ -196,6 +217,7 @@ export function applyRoomAction(state, playerId, action) {
         const { row, col } = disp.cell;
         state.board.cells[row][col].status = "solved";
         state.board.cells[row][col].winnerName = beneficiary.name;
+        state.board.boardControllerId = beneficiary.id;
         state.board.revealedAnswer = disp.canonicalAnswer;
         state.board.lastVideoUrl = disp.videoUrl || null;
         state.board.activeCell = null;
@@ -230,6 +252,98 @@ export function applyRoomAction(state, playerId, action) {
       : player;
 
   // ==========================================================================
+  // ENFORCED 25-SECOND SHOT CLOCK AUTO-EXPIRY
+  // ==========================================================================
+  if (action.type === "timeout_turn") {
+    const b = state.board;
+    if (!b.shotClockDeadline || Date.now() < b.shotClockDeadline - 800) {
+      return state;
+    }
+
+    if (state.format === "buzz_grid" && b.activeCell) {
+      const { row, col, points } = b.activeCell;
+      const q = state.payload.categories[col].questions[row];
+      if (b.buzzerPlayerId) {
+        const offender = state.players.find((p) => p.id === b.buzzerPlayerId);
+        const pen = Math.round(points * (state.payload.negativeRatio ?? 0.5));
+        if (offender) offender.score -= pen;
+        b.attemptedIds.push(b.buzzerPlayerId);
+        b.buzzerPlayerId = null;
+        if (b.attemptedIds.length >= state.players.length) {
+          b.cells[row][col].status = "skipped";
+          b.revealedAnswer = q.answer;
+          b.lastVideoUrl = q.videoUrl || null;
+          b.activeCell = null;
+          b.shotClockDeadline = null;
+          state.lastEvent = `⏰ Shot clock expired — Answer: "${q.answer}"`;
+          checkGridFinished(state);
+        } else {
+          b.shotClockDeadline = Date.now() + SHOT_CLOCK_MS;
+          state.lastEvent = `⏰ ${offender?.name || "Player"} ran out of time (-${pen} pts)! Steal open!`;
+        }
+      } else {
+        b.cells[row][col].status = "skipped";
+        b.revealedAnswer = q.answer;
+        b.lastVideoUrl = q.videoUrl || null;
+        b.activeCell = null;
+        b.shotClockDeadline = null;
+        state.lastEvent = `⏰ Time's up! Answer: "${q.answer}"`;
+        checkGridFinished(state);
+      }
+      return state;
+    }
+
+    if (state.format === "pounce_bounce") {
+      if (b.phase === "pounce") {
+        closePouncePhase(state);
+      } else if (b.phase === "direct_bounce") {
+        const curPlayer = state.players[b.bounceTurnIdx % state.players.length];
+        if (curPlayer) b.bounceAttemptedIds.push(curPlayer.id);
+        if (b.infibounce) b.passBonus = Math.min(3, b.passBonus + 1);
+        b.resolutionLog.push(`⏰ ${curPlayer?.name || "Player"} timed out on clock`);
+        let nextIdx = -1;
+        for (let step = 1; step <= state.players.length; step++) {
+          const candIdx = (b.bounceTurnIdx + step) % state.players.length;
+          const cand = state.players[candIdx];
+          const pounced = b.pounces[cand.id] && !b.pounces[cand.id].passed;
+          if (!pounced && !b.bounceAttemptedIds.includes(cand.id)) {
+            nextIdx = candIdx;
+            break;
+          }
+        }
+        if (nextIdx === -1) {
+          b.shotClockDeadline = null;
+          resolvePouncesAndFinishQuestion(state);
+        } else {
+          b.bounceTurnIdx = nextIdx;
+          b.shotClockDeadline = Date.now() + SHOT_CLOCK_MS;
+          state.lastEvent = `⏰ Clock expired! Bounced to ${state.players[nextIdx].name}!`;
+        }
+      }
+      return state;
+    }
+
+    if ((state.format === "rapid_buzzer" || state.format === "progressive_connect") && b.phase === "active") {
+      if (b.buzzerPlayerId) {
+        const offender = state.players.find((p) => p.id === b.buzzerPlayerId);
+        const pen = state.format === "rapid_buzzer" ? b.wrongPenalty : Math.abs(state.payload.wrongPenalty ?? 10);
+        if (offender) offender.score -= pen;
+        b.attemptedIds.push(b.buzzerPlayerId);
+        b.buzzerPlayerId = null;
+        b.shotClockDeadline = Date.now() + SHOT_CLOCK_MS;
+        state.lastEvent = `⏰ ${offender?.name || "Player"} timed out (-${pen} pts)!`;
+      } else if (state.format === "rapid_buzzer") {
+        const q = state.payload.questions[b.qIndex];
+        b.phase = "resolved";
+        b.shotClockDeadline = null;
+        b.revealedAnswer = q.answer;
+        state.lastEvent = `⏰ Time's up! Answer: "${q.answer}"`;
+      }
+      return state;
+    }
+  }
+
+  // ==========================================================================
   // FORMAT 1: BUZZING WITH KVIZZING (5x5 GRID)
   // ==========================================================================
   if (state.format === "buzz_grid") {
@@ -237,6 +351,9 @@ export function applyRoomAction(state, playerId, action) {
 
     if (action.type === "select_cell") {
       if (b.activeCell) return state;
+      if (b.boardControllerId && actor.id !== b.boardControllerId && !player.isHost) {
+        throw new Error("Wait for the current board controller to pick a tile!");
+      }
       const { row, col } = action;
       const cell = b.cells?.[row]?.[col];
       if (!cell || cell.status !== "hidden") return state;
@@ -278,12 +395,14 @@ export function applyRoomAction(state, playerId, action) {
         actor.score += points;
         b.cells[row][col].status = "solved";
         b.cells[row][col].winnerName = actor.name;
+        b.boardControllerId = actor.id;
         b.revealedAnswer = q.answer;
         b.lastVideoUrl = q.videoUrl || null;
         b.activeCell = null;
         b.buzzerPlayerId = null;
+        b.shotClockDeadline = null;
         b.lastDisputed = null;
-        state.lastEvent = `✅ ${actor.name} nailed "${q.answer}" (+${points} pts)!`;
+        state.lastEvent = `✅ ${actor.name} nailed "${q.answer}" (+${points} pts) — ${actor.name} has the board!`;
         checkGridFinished(state);
       } else {
         const penalty = Math.round(points * (state.payload.negativeRatio ?? 0.5));
@@ -435,11 +554,20 @@ export function applyRoomAction(state, playerId, action) {
     const round = state.payload.rounds[b.roundIdx];
     const ladder = state.payload.pointsLadder ?? [40, 30, 20, 10];
 
-    if (action.type === "reveal_clue" && b.phase === "active" && !b.buzzerPlayerId) {
+    if (
+      action.type === "reveal_clue" &&
+      b.phase === "active" &&
+      (!b.buzzerPlayerId || state.players.length === 1)
+    ) {
       if (b.revealedCount < round.clues.length) {
         b.revealedCount += 1;
         b.visibleClues = round.clues.slice(0, b.revealedCount);
         b.currentPoints = ladder[b.revealedCount - 1] ?? 10;
+        if (state.players.length === 1) {
+          b.attemptedIds = [];
+          b.buzzerPlayerId = actor.id;
+          b.shotClockDeadline = Date.now() + SHOT_CLOCK_MS;
+        }
         state.lastEvent = `Clue ${b.revealedCount} unlocked (worth +${b.currentPoints} pts)`;
       }
       return state;
@@ -642,4 +770,16 @@ export function sanitizeRoomForClient(state, viewerId) {
     boardCopy.pounces = masked;
   }
   return { ...publicPart, board: boardCopy };
+}
+
+export function switchRoomPack(state, nextPack) {
+  state.packId = nextPack.id;
+  state.packTitle = nextPack.title;
+  state.format = nextPack.format;
+  state.payload = nextPack.payload;
+  for (const p of state.players) p.score = 0;
+  state.status = "playing";
+  state.board = initBoardForFormat(state);
+  state.lastEvent = `🔄 New Episode Loaded: ${nextPack.title}! Scores reset — cameras rolling!`;
+  return state;
 }

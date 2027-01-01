@@ -57,6 +57,7 @@ function pushBtn(label, { id = "", variant = "gold", size = "", type = "button",
 const state = {
   view: "play",        // 'play' | 'adda' | 'hof' | 'profile'
   playStep: "entry",   // 'entry' | 'pick_pack' | 'warmup'
+  playMode: "multi",   // 'solo' | 'multi'
   hofTab: "comics",    // 'comics' | 'tournaments' | 'badges' | 'archive'
   authConfig: { googleClientId: null, allowDevLogin: false },
   user: null,
@@ -213,7 +214,7 @@ function openAuthModal() {
       }
     };
     mountGsi();
-  } else {
+  } else if (!state.authConfig?.allowDevLogin) {
     gMount.innerHTML = "";
     hint.style.display = "block";
     hint.innerHTML = `
@@ -223,6 +224,9 @@ function openAuthModal() {
         <li>Add <code>GOOGLE_CLIENT_ID = "...apps.googleusercontent.com"</code> under <code>[vars]</code> in <code>wrangler.toml</code> and redeploy!</li>
       </ol>
     `;
+  } else {
+    gMount.innerHTML = "";
+    hint.style.display = "none";
   }
 
   if (state.authConfig?.allowDevLogin) {
@@ -269,6 +273,11 @@ async function openProfileView(idOrHandle) {
     state.viewedProfile = res.profile;
     state.editingProfile = false;
     state.view = "profile";
+    if (res.profile?.handle) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("user", res.profile.handle);
+      window.history.replaceState({}, "", url);
+    }
     document.querySelectorAll(".hud-tab").forEach((b) => b.classList.remove("active"));
     render();
   } catch (err) {
@@ -366,10 +375,20 @@ function startShotClockTicker() {
   if (state.clockTimer) clearInterval(state.clockTimer);
   state.clockTimer = setInterval(() => {
     const bar = document.getElementById("shot-clock-fill");
-    const deadline = state.room?.board?.shotClockDeadline;
-    if (!bar || !deadline) return;
+    const room = state.room;
+    const deadline = room?.board?.shotClockDeadline;
+    if (!deadline || room?.status !== "playing") return;
     const remMs = Math.max(0, deadline - Date.now());
-    bar.style.width = `${Math.min(100, (remMs / 25000) * 100).toFixed(1)}%`;
+    if (bar) {
+      bar.style.width = `${Math.min(100, (remMs / 25000) * 100).toFixed(1)}%`;
+    }
+    if (remMs <= 0 && state.lastExpiredDeadline !== deadline) {
+      const isHost = room.players?.find((p) => p.id === PLAYER_ID)?.isHost;
+      if (isHost || room.players?.length === 1) {
+        state.lastExpiredDeadline = deadline;
+        sendAction("timeout_turn");
+      }
+    }
   }, 250);
 }
 
@@ -382,7 +401,7 @@ function handleLocalFallback(path, options) {
   if (path === "/rooms" && method === "POST") {
     const pack = localFallbackDb.packs.find((p) => p.id === body.packId);
     const code = "KV" + Math.floor(10 + Math.random() * 89);
-    const raw = createInitialRoomState(code, pack, body.hostId, body.hostName);
+    const raw = createInitialRoomState(code, pack, body.hostId, body.hostName, { isSolo: Boolean(body.isSolo) });
     localFallbackDb.rooms.set(code, { state: raw, version: 1 });
     return { code, version: 1, room: sanitizeRoomForClient(raw, body.hostId) };
   }
@@ -433,16 +452,22 @@ function fullDisplayName(rawName) {
 // ROOM ACTIONS & REAL-TIME SYNC
 // ============================================================================
 
-async function createRoom(packId) {
+async function createRoom(packId, isSolo = false) {
   state.view = "play";
   const nameEl = document.getElementById("host-name-field");
-  const raw = stripLeadingAvatar(nameEl?.value || PLAYER_NAME) || "Host";
+  const raw = stripLeadingAvatar(nameEl?.value || PLAYER_NAME) || (isSolo ? "Player" : "Host");
   PLAYER_NAME = raw;
   localStorage.setItem("kv_player_name", raw);
 
   const res = await apiRequest("/rooms", {
     method: "POST",
-    body: JSON.stringify({ packId, hostId: PLAYER_ID, hostName: fullDisplayName(raw), isPublic: true }),
+    body: JSON.stringify({
+      packId,
+      hostId: PLAYER_ID,
+      hostName: fullDisplayName(raw),
+      isPublic: !isSolo,
+      isSolo,
+    }),
   });
   sfx.buzz();
   enterRoom(res.room, res.version);
@@ -468,12 +493,14 @@ function enterRoom(roomObj, version) {
   state.room = roomObj;
   state.roomVersion = version;
   state.actingPlayerId = PLAYER_ID;
-  const url = new URL(window.location.href);
-  url.searchParams.set("room", roomObj.code);
-  window.history.replaceState({}, "", url);
+  if (!roomObj.isSolo) {
+    const url = new URL(window.location.href);
+    url.searchParams.set("room", roomObj.code);
+    window.history.replaceState({}, "", url);
+  }
 
   if (state.pollTimer) clearInterval(state.pollTimer);
-  if (state.backendMode === "sqlite-api") {
+  if (state.backendMode === "sqlite-api" && !roomObj.isSolo) {
     state.pollTimer = setInterval(pollRoomUpdate, 650);
   }
   render();
@@ -586,6 +613,11 @@ function reactToGameEvent(ev) {
 
 async function switchView(nextView) {
   state.view = nextView;
+  const url = new URL(window.location.href);
+  if (nextView !== "profile" && url.searchParams.has("user")) {
+    url.searchParams.delete("user");
+    window.history.replaceState({}, "", url);
+  }
   document.querySelectorAll(".hud-tab").forEach((b) => b.classList.remove("active"));
   if (nextView === "play") document.getElementById("nav-play-btn")?.classList.add("active");
   if (nextView === "adda") document.getElementById("nav-adda-btn")?.classList.add("active");
@@ -627,16 +659,17 @@ function render() {
 
 function renderCleanHome(root) {
   const urlCode = (new URLSearchParams(window.location.search).get("room") || "").toUpperCase().slice(0, 4);
+  const isInviteFlow = urlCode.length === 4 && !state.ignoreUrlInvite;
   const bulbs = Array.from({ length: 12 }, () => `<span class="bulb"></span>`).join("");
 
   root.innerHTML = `
     <div class="home-stage">
       <div class="marquee-sign">
         <div class="bulb-strip">${bulbs}</div>
-        <div class="show-ribbon">&#127908; CAMERAS ROLLING &middot; ZERO LOGIN</div>
+        <div class="show-ribbon">${isInviteFlow ? `&#127903;&#65039; VIP STUDIO INVITE &middot; CODE ${escapeHtml(urlCode)}` : "&#127908; CAMERAS ROLLING &middot; ZERO LOGIN"}</div>
         <h1 class="marquee-title">KVIZZING <span>ARENA</span></h1>
         <p class="font-show" style="margin:0.45rem 0 0; color:var(--ink-lilac); font-size:0.98rem;">
-          Host a live multiplayer trivia show with friends—straight from KV's iconic formats!
+          ${isInviteFlow ? `Your friends are waiting in Studio ${escapeHtml(urlCode)} — pick your badge &amp; hop in!` : "Host a live multiplayer trivia show with friends—straight from KV's iconic formats!"}
         </p>
         <div class="format-pills-float">
           <span class="mini-show-badge">&#9889; 5&times;5 Buzz Grid</span>
@@ -659,14 +692,33 @@ function renderCleanHome(root) {
           <input id="player-stage-name" class="game-input" placeholder="Enter contestant name (e.g. Varun, Shakya, Diya)..." value="${escapeHtml(PLAYER_NAME)}" />
         </div>
 
-        ${pushBtn("&#127916; HOST A NEW GAME SHOW &rarr;", { id: "go-host-btn", variant: "gold", size: "xl" })}
+        ${
+          isInviteFlow
+            ? `
+              <form id="invite-join-form">
+                <input id="join-code-input" type="hidden" value="${escapeHtml(urlCode)}" />
+                ${pushBtn(`&#127916; JOIN STUDIO ${escapeHtml(urlCode)} &rarr;`, { id: "join-room-btn", variant: "gold", size: "xl", type: "submit" })}
+              </form>
+              <div style="text-align:center; margin-top:0.95rem;">
+                <button id="switch-host-mode-btn" class="author-link-btn" type="button" style="font-size:0.84rem; color:#6F5E8C;">
+                  Want to host a new game instead? Switch to Host Mode
+                </button>
+              </div>
+            `
+            : `
+              <div class="entry-cta-grid">
+                ${pushBtn("&#127919; PLAY SOLO &rarr;", { id: "go-solo-btn", variant: "teal", size: "xl" })}
+                ${pushBtn("&#127916; HOST ROOM &rarr;", { id: "go-host-btn", variant: "gold", size: "xl" })}
+              </div>
 
-        <div class="ticket-divider">OR JOIN A FRIEND'S STUDIO</div>
+              <div class="ticket-divider">OR JOIN A FRIEND'S STUDIO</div>
 
-        <form id="quick-join-form" style="display:flex; gap:0.65rem; align-items:center;">
-          <input id="join-code-input" class="game-input mono" maxlength="4" placeholder="4-LETTER CODE" value="${escapeHtml(urlCode)}" style="text-transform:uppercase; letter-spacing:0.16em; text-align:center; font-size:1.08rem; flex:1;" />
-          ${pushBtn("JOIN!", { id: "join-room-btn", variant: "coral", type: "submit" })}
-        </form>
+              <form id="quick-join-form" style="display:flex; gap:0.65rem; align-items:center;">
+                <input id="join-code-input" class="game-input mono" maxlength="4" placeholder="4-LETTER CODE" value="${escapeHtml(urlCode)}" style="text-transform:uppercase; letter-spacing:0.16em; text-align:center; font-size:1.08rem; flex:1;" />
+                ${pushBtn("JOIN!", { id: "join-room-btn", variant: "coral", type: "submit" })}
+              </form>
+            `
+        }
       </div>
 
       <button id="try-warmup-link" class="mystery-warmup-peek" type="button">
@@ -684,17 +736,40 @@ function renderCleanHome(root) {
     });
   });
 
-  document.getElementById("go-host-btn").addEventListener("click", () => {
+  document.getElementById("switch-host-mode-btn")?.addEventListener("click", () => {
+    state.ignoreUrlInvite = true;
+    render();
+  });
+
+  document.getElementById("invite-join-form")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = document.getElementById("player-stage-name").value.trim();
+    joinRoomByCode(urlCode, name);
+  });
+
+  document.getElementById("go-solo-btn")?.addEventListener("click", () => {
     const val = document.getElementById("player-stage-name").value.trim();
     if (val) {
       PLAYER_NAME = val;
       localStorage.setItem("kv_player_name", val);
     }
+    state.playMode = "solo";
     state.playStep = "pick_pack";
     render();
   });
 
-  document.getElementById("quick-join-form").addEventListener("submit", (e) => {
+  document.getElementById("go-host-btn")?.addEventListener("click", () => {
+    const val = document.getElementById("player-stage-name").value.trim();
+    if (val) {
+      PLAYER_NAME = val;
+      localStorage.setItem("kv_player_name", val);
+    }
+    state.playMode = "multi";
+    state.playStep = "pick_pack";
+    render();
+  });
+
+  document.getElementById("quick-join-form")?.addEventListener("submit", (e) => {
     e.preventDefault();
     const name = document.getElementById("player-stage-name").value.trim();
     const code = document.getElementById("join-code-input").value.trim();
@@ -779,6 +854,7 @@ function renderSoloWarmup(root) {
 // ============================================================================
 
 function renderEpisodePicker(root) {
+  const isSoloPick = state.playMode === "solo";
   const qFilter = state.packSearch.toLowerCase();
   const visiblePacks = state.packs.filter((p) => {
     const fmtOk = state.formatFilter === "all" || p.format === state.formatFilter;
@@ -791,12 +867,18 @@ function renderEpisodePicker(root) {
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.85rem; margin-bottom:1.3rem;">
         <div style="display:flex; align-items:center; gap:0.85rem; flex-wrap:wrap;">
           ${pushBtn("&larr; Back", { id: "back-home-btn", variant: "plum", size: "sm" })}
-          <h1 class="font-arcade" style="margin:0; font-size:1.55rem; text-shadow:0 4px 0 #120629;">PICK AN EPISODE CARTRIDGE (${visiblePacks.length})</h1>
+          <h1 class="font-arcade" style="margin:0; font-size:1.5rem; text-shadow:0 4px 0 #120629;">
+            ${isSoloPick ? "&#127919; PICK A SOLO EPISODE" : "&#127916; PICK AN EPISODE TO HOST"} (${visiblePacks.length})
+          </h1>
         </div>
 
         <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
-          <input id="host-name-field" class="game-input" style="width:170px; padding:0.48rem 0.8rem; font-size:0.9rem;" placeholder="Host Name" value="${escapeHtml(PLAYER_NAME || "Host")}" />
-          ${pushBtn("+ Import JSON", { id: "open-custom-pack-btn", variant: "cream", size: "sm" })}
+          <div class="arcade-pills">
+            <button class="arcade-pill ${isSoloPick ? "active" : ""}" id="mode-pill-solo" type="button">&#127919; Solo</button>
+            <button class="arcade-pill ${!isSoloPick ? "active" : ""}" id="mode-pill-multi" type="button">&#128101; Multiplayer</button>
+          </div>
+          <input id="host-name-field" class="game-input" style="width:155px; padding:0.48rem 0.8rem; font-size:0.9rem;" placeholder="Your Name" value="${escapeHtml(PLAYER_NAME || (isSoloPick ? "Player" : "Host"))}" />
+          ${pushBtn("+ Create Episode", { id: "open-custom-pack-btn", variant: "teal", size: "sm" })}
         </div>
       </div>
 
@@ -827,7 +909,7 @@ function renderEpisodePicker(root) {
               </div>
               <div style="display:flex; justify-content:space-between; align-items:center; padding-top:0.75rem; border-top:2px dashed #D8C9A3;">
                 <span class="mono" style="font-size:0.75rem; color:#6F5E8C; font-weight:800;">&#128250; ${escapeHtml(p.source_tag)}</span>
-                ${pushBtn("START SHOW &rarr;", { variant: "gold", size: "sm", attrs: `data-host-pack="${escapeHtml(p.id)}"` })}
+                ${pushBtn(isSoloPick ? "&#127919; PLAY SOLO &rarr;" : "HOST ROOM &rarr;", { variant: isSoloPick ? "teal" : "gold", size: "sm", attrs: `data-host-pack="${escapeHtml(p.id)}"` })}
               </div>
             </div>
           </article>`
@@ -860,8 +942,16 @@ function renderEpisodePicker(root) {
       render();
     });
   });
+  document.getElementById("mode-pill-solo")?.addEventListener("click", () => {
+    state.playMode = "solo";
+    render();
+  });
+  document.getElementById("mode-pill-multi")?.addEventListener("click", () => {
+    state.playMode = "multi";
+    render();
+  });
   root.querySelectorAll("[data-host-pack]").forEach((btn) => {
-    btn.addEventListener("click", () => createRoom(btn.dataset.hostPack));
+    btn.addEventListener("click", () => createRoom(btn.dataset.hostPack, state.playMode === "solo"));
   });
 }
 
@@ -965,32 +1055,96 @@ function renderLiveShow(root, room) {
 
     <div class="ticker-strip">
       <span id="live-event-text">&#127908; ${escapeHtml(room.lastEvent)}</span>
-      <div style="display:flex; align-items:center; gap:0.75rem;">
-        <button id="toggle-banter-btn" class="sticker-pop" type="button" style="font-size:0.78rem; padding:0.2rem 0.65rem;">
-          &#128172; Banter (${(room.chat || []).length})
-        </button>
-        <span class="mono" style="font-size:0.78rem; color:var(--gold);">STUDIO: ${room.code}</span>
+      <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+        ${
+          room.isSolo
+            ? `<span class="mono" style="font-size:0.78rem; color:var(--teal);">&#127919; SOLO CHALLENGE</span>`
+            : `<button id="toggle-banter-btn" class="sticker-pop" type="button" style="font-size:0.78rem; padding:0.2rem 0.65rem;">
+                 &#128172; Banter (${(room.chat || []).length})
+               </button>
+               <span class="mono" style="font-size:0.78rem; color:var(--gold);">STUDIO: ${room.code}</span>`
+        }
+        <button id="leave-studio-btn" class="sticker-pop" type="button" style="font-size:0.76rem; padding:0.18rem 0.55rem;">&#128682; ${room.isSolo ? "Exit Solo" : "Leave"}</button>
       </div>
     </div>
   `;
 
   if (room.status === "finished") {
     const sorted = [...room.players].sort((a, b) => b.score - a.score);
+    const medals = ["🥇", "🥈", "🥉"];
+    const nextPackOptions = state.packs
+      .filter((p) => p.id !== room.packId)
+      .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.title)} (${p.question_count} Qs)</option>`)
+      .join("");
+
     root.innerHTML = `
       ${scoreboard}
-      <div class="podium-desk" style="max-width:560px; margin:2rem auto; text-align:center;">
+      <div class="podium-desk" style="max-width:600px; margin:1.6rem auto; text-align:center;">
         <div class="show-ribbon">EPISODE CHAMPION</div>
-        <h2 class="font-arcade" style="font-size:2rem; margin:0.4rem 0 1.2rem;">&#127942; ${escapeHtml(sorted[0]?.name || "Winner")} (${sorted[0]?.score ?? 0} PTS)</h2>
-        <div style="display:flex; justify-content:center; gap:0.75rem; flex-wrap:wrap;">
-          ${pushBtn("Play Another Episode", { id: "back-lobby-btn", variant: "gold" })}
-          ${pushBtn("My Trophy Shelf", { id: "view-badges-btn", variant: "coral" })}
+        <h2 class="font-arcade" style="font-size:1.95rem; margin:0.4rem 0 0.9rem;">&#127942; ${escapeHtml(sorted[0]?.name || "Winner")} (${sorted[0]?.score ?? 0} PTS)</h2>
+
+        <div style="background:#FFF3B0; border:2.5px solid var(--ink-dark); border-radius:14px; padding:0.75rem 1rem; margin-bottom:1.1rem; text-align:left;">
+          ${sorted
+            .map(
+              (pl, idx) => `<div style="display:flex; justify-content:space-between; padding:0.25rem 0; font-weight:800;">
+                <span>${medals[idx] || `#${idx + 1}`} ${escapeHtml(pl.name)}</span>
+                <span class="mono">${pl.score} pts</span>
+              </div>`
+            )
+            .join("")}
         </div>
+
+        <div style="display:flex; justify-content:center; gap:0.65rem; flex-wrap:wrap; margin-bottom:1.15rem;">
+          ${pushBtn("&#128242; Copy Match Scorecard", { id: "copy-scorecard-btn", variant: "teal", size: "sm" })}
+          ${pushBtn("My Trophy Shelf", { id: "view-badges-btn", variant: "coral", size: "sm" })}
+          <button id="back-lobby-btn" class="sticker-pop" type="button">Exit Room</button>
+        </div>
+
+        ${
+          isHost && nextPackOptions
+            ? `<div style="padding-top:1rem; border-top:2.5px dashed #CBB994; text-align:left;">
+                 <div class="font-arcade" style="font-size:0.82rem; margin-bottom:0.45rem;">&#128260; KEEP PARTY TOGETHER (STUDIO ${escapeHtml(room.code)})</div>
+                 <form id="rematch-pack-form" style="display:flex; gap:0.55rem; flex-wrap:wrap; align-items:center;">
+                   <select id="rematch-pack-select" class="game-input" style="flex:1; min-width:210px; padding:0.55rem 0.8rem; font-size:0.9rem;">
+                     ${nextPackOptions}
+                   </select>
+                   ${pushBtn("Start Next Episode &rarr;", { variant: "gold", size: "sm", type: "submit" })}
+                 </form>
+               </div>`
+            : `<div style="font-size:0.84rem; color:#6F5E8C;">Host can launch the next episode right inside Studio ${escapeHtml(room.code)}!</div>`
+        }
       </div>
     `;
+    document.getElementById("leave-studio-btn")?.addEventListener("click", exitRoom);
     document.getElementById("back-lobby-btn")?.addEventListener("click", exitRoom);
     document.getElementById("view-badges-btn")?.addEventListener("click", () => {
       state.hofTab = "badges";
       switchView("hof");
+    });
+    document.getElementById("copy-scorecard-btn")?.addEventListener("click", async () => {
+      const lines = [
+        `🎙️ KVizzing Arena — ${room.packTitle}`,
+        ...sorted.map((pl, idx) => `${medals[idx] || "•"} ${pl.name}: ${pl.score} pts`),
+        `Play live: https://kvizzing.pages.dev/`,
+      ].join("\n");
+      try {
+        await navigator.clipboard.writeText(lines);
+        const front = document.querySelector("#copy-scorecard-btn .push-front");
+        if (front) front.textContent = "Scorecard Copied ✓";
+      } catch {}
+    });
+    document.getElementById("rematch-pack-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nextPackId = document.getElementById("rematch-pack-select").value;
+      const res = await apiRequest(`/rooms/${room.code}/switch-pack`, {
+        method: "POST",
+        body: JSON.stringify({ playerId: PLAYER_ID, packId: nextPackId }),
+      });
+      state.recordedFinishForRoom = null;
+      state.room = res.room;
+      state.roomVersion = res.version;
+      sfx.buzz();
+      render();
     });
     return;
   }
@@ -1027,6 +1181,12 @@ function renderLiveShow(root, room) {
 
   root.innerHTML = scoreboard + overrideBanner + stageHtml + banterDrawer;
 
+  document.getElementById("leave-studio-btn")?.addEventListener("click", async () => {
+    try {
+      await sendAction("leave_room");
+    } catch {}
+    exitRoom();
+  });
   document.getElementById("toggle-banter-btn")?.addEventListener("click", () => {
     state.showBanter = !state.showBanter;
     render();
@@ -1087,14 +1247,15 @@ function renderBuzzGridStage(room, isHost) {
         }
       </div>
     `;
-  } else if (b.lastVideoUrl && b.revealedAnswer) {
-    activeCue = `
-      <div style="margin-bottom:0.85rem; text-align:right;">
-        <a href="${escapeHtml(b.lastVideoUrl)}" target="_blank" rel="noopener" class="sticker-pop" style="text-decoration:none; display:inline-block; background:var(--gold);">
-          &#9654; Watch "${escapeHtml(b.revealedAnswer)}" moment on KV's YouTube &nearr;
-        </a>
-      </div>`;
   }
+  const controllerPlayer = room.players.find((p) => p.id === b.boardControllerId) || room.players[0];
+  const canPickTile = !b.activeCell && (isHost || !b.boardControllerId || b.boardControllerId === actorId);
+  const controlStrip = !b.activeCell
+    ? `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem; font-size:0.86rem; color:var(--ink-lilac);">
+         <span>&#127919; Board Control: <strong style="color:var(--gold);">${escapeHtml(controllerPlayer?.name || "Host")}</strong> ${canPickTile ? "— pick a tile!" : "is choosing the next tile..."}</span>
+         ${b.lastVideoUrl && b.revealedAnswer ? `<a href="${escapeHtml(b.lastVideoUrl)}" target="_blank" rel="noopener" class="sticker-pop" style="text-decoration:none; background:var(--gold); font-size:0.78rem;">&#9654; Watch "${escapeHtml(b.revealedAnswer)}" clip &nearr;</a>` : ""}
+       </div>`
+    : "";
 
   const headers = b.categories.map((c) => `<div class="tv-cat-box">${escapeHtml(c.title)}</div>`).join("");
   const cells = b.cells
@@ -1102,11 +1263,11 @@ function renderBuzzGridStage(room, isHost) {
     .map((cell) => {
       if (cell.status === "solved") return `<button class="tv-pt-tile solved" disabled>&#10003; ${escapeHtml(cell.winnerName || "")}</button>`;
       if (cell.status === "skipped") return `<button class="tv-pt-tile skipped" disabled>&mdash;</button>`;
-      return `<button class="tv-pt-tile" data-cell="${cell.row},${cell.col}" ${b.activeCell ? "disabled" : ""}>${cell.points}</button>`;
+      return `<button class="tv-pt-tile" data-cell="${cell.row},${cell.col}" ${!canPickTile ? "disabled" : ""}>${cell.points}</button>`;
     })
     .join("");
 
-  return `${activeCue}<div class="tv-wall-scroll"><div class="tv-wall-grid">${headers}${cells}</div></div>`;
+  return `${activeCue}${controlStrip}<div class="tv-wall-scroll"><div class="tv-wall-grid">${headers}${cells}</div></div>`;
 }
 
 function renderPounceStage(room, isHost) {
@@ -1231,7 +1392,7 @@ function renderConnectStage(room, isHost) {
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.85rem;">
         <span class="show-ribbon" style="margin:0; background:#059669;">CONNECT ${b.roundIdx + 1}/${b.totalRounds} &middot; WORTH +${b.currentPoints} PTS</span>
         <div style="display:flex; gap:0.45rem;">
-          ${b.phase === "active" && b.revealedCount < 4 && !b.buzzerPlayerId ? `<button id="reveal-clue-btn" class="sticker-pop" style="background:var(--gold);" type="button">Unlock Next Clue &rarr;</button>` : ""}
+          ${b.phase === "active" && b.revealedCount < 4 && (!b.buzzerPlayerId || room.players.length === 1) ? `<button id="reveal-clue-btn" class="sticker-pop" style="background:var(--gold);" type="button">Unlock Next Clue &rarr;</button>` : ""}
           ${isHost && b.phase === "active" ? `<button id="skip-q-btn" class="sticker-pop" type="button">Reveal</button>` : ""}
         </div>
       </div>
@@ -1566,7 +1727,7 @@ function renderCommunityAdda(root) {
       const [postId, reaction] = btn.dataset.react.split(":");
       await apiRequest(`/community/posts/${postId}/react`, {
         method: "POST",
-        body: JSON.stringify({ reaction }),
+        body: JSON.stringify({ reaction, voterId: PLAYER_ID }),
       });
       sfx.reveal();
       await switchView("adda");
@@ -1869,14 +2030,15 @@ function renderContestantProfile(root) {
             </div>
           </div>
 
-          ${
-            isMe
-              ? `<div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-                   ${pushBtn(state.editingProfile ? "Cancel" : "&#9998; Edit Pass", { id: "toggle-edit-prof-btn", variant: "cream", size: "sm" })}
-                   <button id="signout-btn" class="sticker-pop" type="button">Sign Out</button>
-                 </div>`
-              : ""
-          }
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            ${p.handle ? `<button id="share-profile-btn" class="sticker-pop" type="button">&#128279; Share Pass</button>` : ""}
+            ${
+              isMe
+                ? `${pushBtn(state.editingProfile ? "Cancel" : "&#9998; Edit Pass", { id: "toggle-edit-prof-btn", variant: "cream", size: "sm" })}
+                   <button id="signout-btn" class="sticker-pop" type="button">Sign Out</button>`
+                : ""
+            }
+          </div>
         </div>
 
         ${
@@ -1971,6 +2133,13 @@ function renderContestantProfile(root) {
     </div>
   `;
 
+  document.getElementById("share-profile-btn")?.addEventListener("click", async (e) => {
+    const shareUrl = `${window.location.origin}${window.location.pathname}?user=${encodeURIComponent(p.handle)}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      e.target.textContent = "Link Copied ✓";
+    } catch {}
+  });
   document.getElementById("toggle-edit-prof-btn")?.addEventListener("click", () => {
     state.editingProfile = !state.editingProfile;
     render();
@@ -2107,11 +2276,153 @@ document.addEventListener("DOMContentLoaded", async () => {
   const modal = document.getElementById("pack-modal");
   const jsonInput = document.getElementById("pack-json-input");
   const modalMsg = document.getElementById("pack-modal-msg");
+  const visualPane = document.getElementById("visual-pack-pane");
+  const jsonPane = document.getElementById("json-pack-pane");
+  const tabVisualBtn = document.getElementById("tab-visual-pack-btn");
+  const tabJsonBtn = document.getElementById("tab-json-pack-btn");
+  const vpQuestionsList = document.getElementById("vp-questions-list");
+
+  let visualDraftRows = [
+    { clue: "", answer: "", hint: "" },
+    { clue: "", answer: "", hint: "" },
+    { clue: "", answer: "", hint: "" },
+  ];
+
+  function renderVisualRows() {
+    if (!vpQuestionsList) return;
+    vpQuestionsList.innerHTML = visualDraftRows
+      .map(
+        (r, i) => `
+      <div style="background:#FFF; border:2.5px solid var(--ink-dark); border-radius:14px; padding:0.75rem; display:flex; flex-direction:column; gap:0.45rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong class="font-arcade" style="font-size:0.76rem; color:#9A0B34;">CLUE #${i + 1}</strong>
+          ${visualDraftRows.length > 2 ? `<button class="sticker-pop" data-del-vp="${i}" type="button" style="font-size:0.72rem; padding:0.15rem 0.45rem;">&times; Remove</button>` : ""}
+        </div>
+        <textarea class="game-input vp-clue-in" data-idx="${i}" rows="2" style="padding:0.5rem 0.75rem; font-size:0.88rem;" placeholder="Write a workable clue...">${escapeHtml(r.clue)}</textarea>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.45rem;">
+          <input class="game-input vp-ans-in" data-idx="${i}" style="padding:0.45rem 0.7rem; font-size:0.86rem;" placeholder="Answer (required)" value="${escapeHtml(r.answer)}" />
+          <input class="game-input vp-hint-in" data-idx="${i}" style="padding:0.45rem 0.7rem; font-size:0.86rem;" placeholder="Optional Hint" value="${escapeHtml(r.hint)}" />
+        </div>
+      </div>`
+      )
+      .join("");
+
+    vpQuestionsList.querySelectorAll(".vp-clue-in").forEach((el) => {
+      el.addEventListener("input", (e) => (visualDraftRows[Number(el.dataset.idx)].clue = e.target.value));
+    });
+    vpQuestionsList.querySelectorAll(".vp-ans-in").forEach((el) => {
+      el.addEventListener("input", (e) => (visualDraftRows[Number(el.dataset.idx)].answer = e.target.value));
+    });
+    vpQuestionsList.querySelectorAll(".vp-hint-in").forEach((el) => {
+      el.addEventListener("input", (e) => (visualDraftRows[Number(el.dataset.idx)].hint = e.target.value));
+    });
+    vpQuestionsList.querySelectorAll("[data-del-vp]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        visualDraftRows.splice(Number(btn.dataset.delVp), 1);
+        renderVisualRows();
+      });
+    });
+  }
+
+  renderVisualRows();
+
+  tabVisualBtn?.addEventListener("click", () => {
+    visualPane.hidden = false;
+    jsonPane.hidden = true;
+    tabVisualBtn.style.background = "var(--gold)";
+    tabJsonBtn.style.background = "#FFF";
+  });
+  tabJsonBtn?.addEventListener("click", () => {
+    visualPane.hidden = true;
+    jsonPane.hidden = false;
+    tabJsonBtn.style.background = "var(--gold)";
+    tabVisualBtn.style.background = "#FFF";
+  });
+
+  document.getElementById("vp-add-q-btn")?.addEventListener("click", () => {
+    if (visualDraftRows.length < 20) {
+      visualDraftRows.push({ clue: "", answer: "", hint: "" });
+      renderVisualRows();
+    }
+  });
+
+  document.getElementById("vp-publish-btn")?.addEventListener("click", async () => {
+    const title = document.getElementById("vp-title").value.trim();
+    const format = document.getElementById("vp-format").value;
+    const desc = document.getElementById("vp-desc").value.trim() || "Fan-crafted KVizzing episode pack!";
+    const validQs = visualDraftRows.filter((r) => r.clue.trim().length >= 5 && r.answer.trim().length >= 1);
+
+    if (title.length < 3) {
+      modalMsg.textContent = "Give your episode a title (at least 3 chars)!";
+      modalMsg.style.color = "#B91C1C";
+      return;
+    }
+    if (validQs.length < 2) {
+      modalMsg.textContent = "Add at least 2 clues with answers!";
+      modalMsg.style.color = "#B91C1C";
+      return;
+    }
+
+    const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 36);
+    const id = `ep-${slug}-${Math.random().toString(36).slice(2, 6)}`;
+    const payload =
+      format === "pounce_bounce"
+        ? {
+            pouncePoints: 10,
+            pouncePenalty: -5,
+            directPoints: 10,
+            infibounce: true,
+            questions: validQs.map((q) => ({
+              clue: q.clue.trim(),
+              fundaHint: q.hint.trim() || undefined,
+              answer: q.answer.trim(),
+              aliases: [],
+            })),
+          }
+        : {
+            points: 10,
+            wrongPenalty: 5,
+            questions: validQs.map((q) => ({
+              clue: q.clue.trim(),
+              answer: q.answer.trim(),
+              aliases: [],
+            })),
+          };
+
+    try {
+      await apiRequest("/packs", {
+        method: "POST",
+        body: JSON.stringify({
+          id,
+          title,
+          format,
+          difficulty: "medium",
+          thumbnail: format === "pounce_bounce" ? "🎙️" : "🔥",
+          description: desc,
+          source_tag: state.user ? `@${state.user.handle}` : PLAYER_NAME || "Community QM",
+          question_count: validQs.length,
+          payload,
+        }),
+      });
+      const pRes = await apiRequest("/packs");
+      state.packs = pRes.packs;
+      modalMsg.textContent = "";
+      sfx.correct();
+      burstConfetti();
+      modal.hidden = true;
+      render();
+    } catch (err) {
+      modalMsg.textContent = `Error: ${err.message}`;
+      modalMsg.style.color = "#B91C1C";
+    }
+  });
+
   document.getElementById("close-modal-btn").addEventListener("click", () => (modal.hidden = true));
 
   document.querySelectorAll("[data-template]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      jsonInput.value = JSON.stringify(TEMPLATES[btn.dataset.template], null, 2);
+      const tpl = { ...TEMPLATES[btn.dataset.template], id: `custom-${Date.now().toString(36)}` };
+      jsonInput.value = JSON.stringify(tpl, null, 2);
       modalMsg.textContent = "Template loaded — edit & click Save Cartridge!";
       modalMsg.style.color = "#065F46";
     });
@@ -2140,5 +2451,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   await initBackend();
-  render();
+  const initialUserParam = new URLSearchParams(window.location.search).get("user");
+  if (initialUserParam) {
+    await openProfileView(initialUserParam);
+  } else {
+    render();
+  }
 });

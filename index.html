@@ -51,29 +51,69 @@
     </div>
   </footer>
 
-  <!-- Custom Episode Cartridge Importer Modal -->
+  <!-- Visual Episode Creator & Custom JSON Modal -->
   <div id="pack-modal" class="modal-backdrop" hidden>
-    <div class="podium-desk" style="max-width:580px; width:100%; max-height:88vh; overflow-y:auto;">
+    <div class="podium-desk" style="max-width:640px; width:100%; max-height:90vh; overflow-y:auto;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.85rem;">
-        <strong class="font-arcade" style="font-size:1.15rem;">&#127916; IMPORT CUSTOM EPISODE</strong>
+        <strong class="font-arcade" style="font-size:1.2rem;">&#127916; EPISODE CREATOR STUDIO</strong>
         <button id="close-modal-btn" class="sticker-pop" type="button">&times; Close</button>
       </div>
-      <div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-bottom:0.8rem;">
-        <button class="sticker-pop" data-template="pounce_bounce" type="button">Pounce &amp; Bounce</button>
-        <button class="sticker-pop" data-template="buzz_grid" type="button">5&times;5 Buzz Grid</button>
-        <button class="sticker-pop" data-template="rapid_buzzer" type="button">Quick Buzzer</button>
+
+      <div style="display:flex; gap:0.5rem; margin-bottom:1rem;">
+        <button id="tab-visual-pack-btn" class="sticker-pop" style="background:var(--gold);" type="button">&#10024; Visual Creator</button>
+        <button id="tab-json-pack-btn" class="sticker-pop" type="button">{ } Import JSON</button>
       </div>
-      <textarea id="pack-json-input" class="game-input mono" rows="8" style="font-size:0.78rem; margin-bottom:0.75rem;" placeholder="Paste episode JSON..."></textarea>
-      <div id="pack-modal-msg" style="font-size:0.85rem; margin-bottom:0.75rem; font-weight:800;"></div>
-      <div style="display:flex; justify-content:flex-end; gap:0.6rem;">
-        <input id="pack-file-picker" type="file" accept=".json" hidden />
-        <button id="pick-file-btn" class="push-btn cream sm" type="button">
-          <span class="push-shadow"></span><span class="push-edge"></span><span class="push-front">Choose File</span>
-        </button>
-        <button id="save-pack-btn" class="push-btn gold sm" type="button">
-          <span class="push-shadow"></span><span class="push-edge"></span><span class="push-front">Save Cartridge</span>
-        </button>
+
+      <!-- TAB 1: NO-CODE VISUAL EPISODE CREATOR -->
+      <div id="visual-pack-pane">
+        <div style="display:grid; grid-template-columns:1.4fr 1fr; gap:0.6rem; margin-bottom:0.65rem;">
+          <div>
+            <label style="font-size:0.75rem; font-weight:900;">EPISODE TITLE</label>
+            <input id="vp-title" class="game-input" placeholder="e.g. 90s Cricket &amp; Cinema Special" />
+          </div>
+          <div>
+            <label style="font-size:0.75rem; font-weight:900;">SHOW FORMAT</label>
+            <select id="vp-format" class="game-input">
+              <option value="pounce_bounce">&#127908; Pounce &amp; Bounce</option>
+              <option value="rapid_buzzer">&#128293; Quick Buzzer Sprint</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-bottom:0.75rem;">
+          <label style="font-size:0.75rem; font-weight:900;">SHORT EPISODE TEASER</label>
+          <input id="vp-desc" class="game-input" placeholder="Workable lateral stories &amp; quick buzzers for game night!" />
+        </div>
+
+        <div id="vp-questions-list" style="display:flex; flex-direction:column; gap:0.65rem; margin-bottom:0.8rem;"></div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem;">
+          <button id="vp-add-q-btn" class="sticker-pop" type="button">+ Add Another Clue</button>
+          <button id="vp-publish-btn" class="push-btn gold sm" type="button">
+            <span class="push-shadow"></span><span class="push-edge"></span><span class="push-front">&#127916; Publish Episode (+15 XP)</span>
+          </button>
+        </div>
       </div>
+
+      <!-- TAB 2: ADVANCED JSON IMPORTER -->
+      <div id="json-pack-pane" hidden>
+        <div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-bottom:0.8rem;">
+          <button class="sticker-pop" data-template="pounce_bounce" type="button">Pounce &amp; Bounce</button>
+          <button class="sticker-pop" data-template="buzz_grid" type="button">5&times;5 Buzz Grid</button>
+          <button class="sticker-pop" data-template="rapid_buzzer" type="button">Quick Buzzer</button>
+        </div>
+        <textarea id="pack-json-input" class="game-input mono" rows="8" style="font-size:0.78rem; margin-bottom:0.75rem;" placeholder="Paste episode JSON..."></textarea>
+        <div style="display:flex; justify-content:flex-end; gap:0.6rem;">
+          <input id="pack-file-picker" type="file" accept=".json" hidden />
+          <button id="pick-file-btn" class="push-btn cream sm" type="button">
+            <span class="push-shadow"></span><span class="push-edge"></span><span class="push-front">Choose File</span>
+          </button>
+          <button id="save-pack-btn" class="push-btn gold sm" type="button">
+            <span class="push-shadow"></span><span class="push-edge"></span><span class="push-front">Save Cartridge</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="pack-modal-msg" style="font-size:0.85rem; margin-top:0.75rem; font-weight:800;"></div>
     </div>
   </div>
 

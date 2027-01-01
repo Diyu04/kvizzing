@@ -518,6 +518,16 @@ body.stage-shake { animation: stageShake 0.38s ease-in-out; }
   box-shadow: 0 0 0 3px rgba(255, 46, 99, 0.22);
 }
 
+.entry-cta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+@media (max-width: 540px) {
+  .entry-cta-grid { grid-template-columns: 1fr; }
+}
+
 .ticket-divider {
   display: flex;
   align-items: center;
