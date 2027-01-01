@@ -34,7 +34,9 @@ app.route(
   createApiRoutes(
     () => adapter,
     () => ({
-      googleClientId: process.env.GOOGLE_CLIENT_ID || "",
+      googleClientId:
+        process.env.GOOGLE_CLIENT_ID ||
+        "768716966555-iqre50d59e95v3lso1b94m7667m3i0ct.apps.googleusercontent.com",
       sessionSecret: process.env.SESSION_SECRET || "local-dev-kvizzing-secret",
       allowDevLogin: true,
     })

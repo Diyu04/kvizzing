@@ -191,22 +191,28 @@ function openAuthModal() {
   modal.hidden = false;
 
   const clientId = state.authConfig?.googleClientId;
-  if (clientId && window.google?.accounts?.id) {
+  if (clientId) {
     hint.style.display = "none";
-    gMount.innerHTML = "";
-    window.google.accounts.id.initialize({
-      client_id: clientId,
-      callback: handleGoogleCredential,
-    });
-    window.google.accounts.id.renderButton(gMount, {
-      theme: "filled_black",
-      size: "large",
-      shape: "pill",
-      text: "continue_with",
-      width: 280,
-    });
-  } else if (clientId) {
-    gMount.innerHTML = `<div style="font-size:0.85rem; color:#4C3D69;">Loading Google Sign-In...</div>`;
+    const mountGsi = (attempt = 0) => {
+      if (window.google?.accounts?.id) {
+        gMount.innerHTML = "";
+        window.google.accounts.id.initialize({
+          client_id: clientId,
+          callback: handleGoogleCredential,
+        });
+        window.google.accounts.id.renderButton(gMount, {
+          theme: "filled_black",
+          size: "large",
+          shape: "pill",
+          text: "continue_with",
+          width: 280,
+        });
+      } else if (attempt < 15) {
+        gMount.innerHTML = `<div style="font-size:0.85rem; color:#4C3D69;">Loading Google Sign-In...</div>`;
+        setTimeout(() => mountGsi(attempt + 1), 200);
+      }
+    };
+    mountGsi();
   } else {
     gMount.innerHTML = "";
     hint.style.display = "block";

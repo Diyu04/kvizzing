@@ -6,3 +6,6 @@ pages_build_output_dir = "./_site"
 binding = "DB"
 database_name = "kvizzing-db"
 database_id = "9e82b89e-5a06-45ff-8a33-c694db219f1b"
+
+[vars]
+GOOGLE_CLIENT_ID = "768716966555-iqre50d59e95v3lso1b94m7667m3i0ct.apps.googleusercontent.com"
