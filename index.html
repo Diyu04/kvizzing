@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KVizzing Arena — Play Live Quizzes with Friends</title>
-  <meta name="description" content="Unofficial fan-built multiplayer quiz studio, Comedian Hall of Fame &amp; Community Adda celebrating KVizzing with Kumar Varun." />
+  <title>KVizzing Arena — Live Multiplayer Comedy Quiz Studio</title>
+  <meta name="description" content="Unofficial fan-built multiplayer game show, Backstage Adda Clue Wall &amp; Comedian Hall of Fame celebrating KVizzing with Kumar Varun." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://kvizzing.pages.dev/" />
-  <meta property="og:title" content="KVizzing Arena — Play Live Quizzes with Friends" />
+  <meta property="og:title" content="KVizzing Arena — Live Multiplayer Comedy Quiz Studio" />
   <meta property="og:description" content="5x5 Buzzing Grids, Comedians Pounce &amp; Bounce, 4-Clue Connects &amp; Quick Buzzer Sprints — zero login." />
   <meta property="og:image" content="https://kvizzing.pages.dev/assets/og-preview.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -16,31 +16,31 @@
   <link rel="stylesheet" href="./assets/styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <button id="nav-home-btn" class="brand-btn" type="button">
-        <span class="kv-badge">KV</span>
-        <span class="hide-sm">KVizzing</span>
+  <header class="studio-hud">
+    <div class="hud-inner">
+      <button id="nav-home-btn" class="studio-logo" type="button">
+        <span class="logo-emblem">KV</span>
+        <span class="font-arcade hide-sm" style="font-size:1.02rem; letter-spacing:0.04em;">ARENA</span>
       </button>
 
-      <nav class="seg-nav" aria-label="Main navigation">
-        <button id="nav-play-btn" class="seg-btn active" type="button">Play</button>
-        <button id="nav-adda-btn" class="seg-btn" type="button"><span class="hide-sm">Community </span>Adda</button>
-        <button id="nav-hof-btn" class="seg-btn" type="button">Hall of Fame</button>
+      <nav class="hud-tabs" aria-label="Game Studio Sections">
+        <button id="nav-play-btn" class="hud-tab active" type="button">&#127918; Play</button>
+        <button id="nav-adda-btn" class="hud-tab" type="button">&#128204; Adda<span class="hide-sm"> Wall</span></button>
+        <button id="nav-hof-btn" class="hud-tab" type="button">&#127942; <span class="hide-sm">Hall of </span>Fame</button>
       </nav>
 
-      <div class="top-right">
-        <button id="career-rank-pill" class="xp-chip" type="button" title="Your KVizzing Rank">&#127903;&#65039; 0 XP</button>
-        <button id="sound-toggle-btn" class="icon-btn" type="button" aria-label="Toggle sound">&#128266;</button>
+      <div style="display:flex; align-items:center; gap:0.45rem;">
+        <button id="career-rank-pill" class="ticket-xp" type="button" title="Your KVizzing Trophy Shelf">&#127903;&#65039; 0 XP</button>
+        <button id="sound-toggle-btn" class="sound-cap" type="button" aria-label="Toggle studio sound">&#128266;</button>
       </div>
     </div>
   </header>
 
-  <main id="app-root" class="stage-wrap"></main>
+  <main id="app-root" class="stage-container"></main>
 
-  <footer class="site-footer">
+  <footer class="studio-footer">
     <div class="footer-inner">
-      <span>Unofficial non-commercial fan tribute to <strong>KVizzing with Kumar Varun</strong></span>
+      <span>Unofficial non-commercial fan tribute to <strong style="color:#FFF;">KVizzing with Kumar Varun</strong></span>
       <div class="footer-links">
         <a href="https://www.youtube.com/@KumarVarunOfficial" target="_blank" rel="noopener">@KumarVarunOfficial &nearr;</a>
         <a href="https://www.youtube.com/channel/UCGNttcniazbrHVCAMAT63ew/join" target="_blank" rel="noopener">Join KV's Membership &nearr;</a>
@@ -49,24 +49,28 @@
     </div>
   </footer>
 
-  <!-- Custom Pack JSON Modal (Accessed only from Episode Picker) -->
+  <!-- Custom Episode Cartridge Importer Modal -->
   <div id="pack-modal" class="modal-backdrop" hidden>
-    <div class="entry-card" style="max-width:580px; width:100%; max-height:88vh; overflow-y:auto;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
-        <strong class="display" style="font-size:1.15rem;">Import Custom Episode JSON</strong>
-        <button id="close-modal-btn" class="btn" type="button" style="padding:0.3rem 0.65rem;">&times;</button>
+    <div class="podium-desk" style="max-width:580px; width:100%; max-height:88vh; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.85rem;">
+        <strong class="font-arcade" style="font-size:1.15rem;">&#127916; IMPORT CUSTOM EPISODE</strong>
+        <button id="close-modal-btn" class="sticker-pop" type="button">&times; Close</button>
       </div>
-      <div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-bottom:0.75rem;">
-        <button class="filter-pill" data-template="pounce_bounce" type="button">Pounce &amp; Bounce Template</button>
-        <button class="filter-pill" data-template="buzz_grid" type="button">5&times;5 Grid Template</button>
-        <button class="filter-pill" data-template="rapid_buzzer" type="button">Quick Buzzer Template</button>
+      <div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-bottom:0.8rem;">
+        <button class="sticker-pop" data-template="pounce_bounce" type="button">Pounce &amp; Bounce</button>
+        <button class="sticker-pop" data-template="buzz_grid" type="button">5&times;5 Buzz Grid</button>
+        <button class="sticker-pop" data-template="rapid_buzzer" type="button">Quick Buzzer</button>
       </div>
-      <textarea id="pack-json-input" class="field mono" rows="9" style="font-size:0.78rem; margin-bottom:0.75rem;" placeholder="Paste pack JSON..."></textarea>
-      <div id="pack-modal-msg" style="font-size:0.83rem; margin-bottom:0.75rem;"></div>
-      <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
+      <textarea id="pack-json-input" class="game-input mono" rows="8" style="font-size:0.78rem; margin-bottom:0.75rem;" placeholder="Paste episode JSON..."></textarea>
+      <div id="pack-modal-msg" style="font-size:0.85rem; margin-bottom:0.75rem; font-weight:800;"></div>
+      <div style="display:flex; justify-content:flex-end; gap:0.6rem;">
         <input id="pack-file-picker" type="file" accept=".json" hidden />
-        <button id="pick-file-btn" class="btn" type="button">Choose File</button>
-        <button id="save-pack-btn" class="btn btn-gold" type="button">Save Episode</button>
+        <button id="pick-file-btn" class="push-btn cream sm" type="button">
+          <span class="push-shadow"></span><span class="push-edge"></span><span class="push-front">Choose File</span>
+        </button>
+        <button id="save-pack-btn" class="push-btn gold sm" type="button">
+          <span class="push-shadow"></span><span class="push-edge"></span><span class="push-front">Save Cartridge</span>
+        </button>
       </div>
     </div>
   </div>
