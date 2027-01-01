@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KVizzing Arena — "Workable Hai!" Live Multiplayer Quiz Studio &amp; Community Adda</title>
-  <meta name="description" content="Unofficial fan-built multiplayer quiz studio, 844-episode archive, Comedian Hall of Fame &amp; Community Adda celebrating KVizzing with Kumar Varun!" />
+  <title>KVizzing Arena — Play Live Quizzes with Friends</title>
+  <meta name="description" content="Unofficial fan-built multiplayer quiz studio, Comedian Hall of Fame &amp; Community Adda celebrating KVizzing with Kumar Varun." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://kvizzing.pages.dev/" />
-  <meta property="og:title" content="KVizzing Arena — 'Workable Hai!' Fan-Built Multiplayer Studio &amp; Adda" />
-  <meta property="og:description" content="Play 5x5 Buzzing Grids, Comedians Pounce &amp; InfiBounce, 4-Clue Connects &amp; Quick Buzzer Sprints with friends + explore all 21 KVizzing tournament champions!" />
+  <meta property="og:title" content="KVizzing Arena — Play Live Quizzes with Friends" />
+  <meta property="og:description" content="5x5 Buzzing Grids, Comedians Pounce &amp; Bounce, 4-Clue Connects &amp; Quick Buzzer Sprints — zero login." />
   <meta property="og:image" content="https://kvizzing.pages.dev/assets/og-preview.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://kvizzing.pages.dev/assets/og-preview.png" />
@@ -16,80 +16,57 @@
   <link rel="stylesheet" href="./assets/styles.css" />
 </head>
 <body>
-  <header class="studio-bar">
-    <div class="studio-bar-inner">
-      <button id="nav-home-btn" class="show-logo" type="button">
-        <span class="kv-clapboard">KV</span>
-        <div>
-          <div class="bungee" style="font-size:1.05rem; line-height:1.1;">KVIZZING ARENA</div>
-          <div style="font-size:0.71rem; color:#D8B4FE; font-weight:600;">12 Curated Packs &middot; 844-Episode Archive</div>
-        </div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button id="nav-home-btn" class="brand-btn" type="button">
+        <span class="kv-badge">KV</span>
+        <span class="hide-sm">KVizzing</span>
       </button>
 
-      <div class="top-actions">
-        <span class="on-air-badge">
-          <span class="on-air-dot"></span>
-          <span id="db-status-pill">ON AIR &middot; SQLITE</span>
-        </span>
-        <button id="nav-play-btn" class="arcade-btn btn-gold" type="button">&#127916; Play Studio</button>
-        <button id="nav-adda-btn" class="arcade-btn btn-coral" type="button">&#128172; KVizzers Adda</button>
-        <button id="nav-hof-btn" class="arcade-btn btn-cyan" type="button">&#127942; Hall of Fame</button>
-        <button id="career-rank-pill" class="rank-pill-btn" type="button" title="Your KVizzing Comedian Rank">&#127903;&#65039; Open-Mic</button>
-        <button id="open-upload-btn" class="arcade-btn" type="button" title="Import or create a full pack">+ Pack</button>
-        <button id="sound-toggle-btn" class="arcade-btn" type="button" aria-label="Toggle sound">&#128266;</button>
+      <nav class="seg-nav" aria-label="Main navigation">
+        <button id="nav-play-btn" class="seg-btn active" type="button">Play</button>
+        <button id="nav-adda-btn" class="seg-btn" type="button"><span class="hide-sm">Community </span>Adda</button>
+        <button id="nav-hof-btn" class="seg-btn" type="button">Hall of Fame</button>
+      </nav>
+
+      <div class="top-right">
+        <button id="career-rank-pill" class="xp-chip" type="button" title="Your KVizzing Rank">&#127903;&#65039; 0 XP</button>
+        <button id="sound-toggle-btn" class="icon-btn" type="button" aria-label="Toggle sound">&#128266;</button>
       </div>
     </div>
   </header>
 
   <main id="app-root" class="stage-wrap"></main>
 
-  <!-- Respectful Fan-Tribute Footer & Official @KumarVarunOfficial Links -->
-  <footer style="background:#120524; border-top:3px solid var(--gold); padding:2rem 1.25rem;">
-    <div style="max-width:1180px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.25rem;">
-      <div style="max-width:620px;">
-        <div class="bungee" style="font-size:0.95rem; color:var(--gold); margin-bottom:0.25rem;">
-          &#10084;&#65039; AN UNOFFICIAL, NON-COMMERCIAL FAN TRIBUTE TO KVIZZING WITH KUMAR VARUN
-        </div>
-        <p style="margin:0; font-size:0.84rem; color:#D8B4FE; line-height:1.5;">
-          Built out of pure love for India's sharpest, funniest quizzing community. All show formats, tournament lore &amp; episode video links celebrate Kumar Varun's work—support KV directly by subscribing, joining the official membership, and catching The KViz Show live in your city!
-        </p>
-      </div>
-      <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
-        <a href="https://www.youtube.com/@KumarVarunOfficial" target="_blank" rel="noopener" class="arcade-btn btn-coral" style="text-decoration:none; font-size:0.84rem;">
-          &#9654; @KumarVarunOfficial
-        </a>
-        <a href="https://www.youtube.com/channel/UCGNttcniazbrHVCAMAT63ew/join" target="_blank" rel="noopener" class="arcade-btn btn-gold" style="text-decoration:none; font-size:0.84rem;">
-          &#127775; Join KV's Membership
-        </a>
-        <a href="https://shop.kvizzing.co.in/" target="_blank" rel="noopener" class="arcade-btn" style="text-decoration:none; font-size:0.84rem;">
-          &#127903;&#65039; KVizzing Shop &amp; Live Shows
-        </a>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Unofficial non-commercial fan tribute to <strong>KVizzing with Kumar Varun</strong></span>
+      <div class="footer-links">
+        <a href="https://www.youtube.com/@KumarVarunOfficial" target="_blank" rel="noopener">@KumarVarunOfficial &nearr;</a>
+        <a href="https://www.youtube.com/channel/UCGNttcniazbrHVCAMAT63ew/join" target="_blank" rel="noopener">Join KV's Membership &nearr;</a>
+        <a href="https://shop.kvizzing.co.in/" target="_blank" rel="noopener">Live Shows &amp; Shop &nearr;</a>
       </div>
     </div>
   </footer>
 
-  <!-- Episode Pack Studio Modal -->
+  <!-- Custom Pack JSON Modal (Accessed only from Episode Picker) -->
   <div id="pack-modal" class="modal-backdrop" hidden>
-    <div class="cue-card" style="max-width:640px; width:100%; max-height:90vh; overflow-y:auto;">
+    <div class="entry-card" style="max-width:580px; width:100%; max-height:88vh; overflow-y:auto;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
-        <h2 class="bungee" style="margin:0; font-size:1.25rem;">&#127916; Full Episode Pack Studio</h2>
-        <button id="close-modal-btn" class="arcade-btn" type="button">&times;</button>
+        <strong class="display" style="font-size:1.15rem;">Import Custom Episode JSON</strong>
+        <button id="close-modal-btn" class="btn" type="button" style="padding:0.3rem 0.65rem;">&times;</button>
       </div>
-      <p style="font-size:0.86rem; color:var(--ink-muted); margin:0 0 0.85rem;">
-        Want to drop a single question? Use <strong>&#128172; KVizzers Adda</strong> (it auto-compiles into our live Community Pack!). To upload a full multi-question episode JSON, load a template below:
-      </p>
-      <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-bottom:0.85rem;">
-        <button class="arcade-btn btn-gold" data-template="buzz_grid" type="button">5&times;5 Buzz Grid</button>
-        <button class="arcade-btn btn-coral" data-template="pounce_bounce" type="button">Pounce &amp; Bounce</button>
-        <button class="arcade-btn btn-cyan" data-template="progressive_connect" type="button">4-Clue Connect</button>
-        <button class="arcade-btn btn-lime" data-template="rapid_buzzer" type="button">Quick Buzzer</button>
+      <div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+        <button class="filter-pill" data-template="pounce_bounce" type="button">Pounce &amp; Bounce Template</button>
+        <button class="filter-pill" data-template="buzz_grid" type="button">5&times;5 Grid Template</button>
+        <button class="filter-pill" data-template="rapid_buzzer" type="button">Quick Buzzer Template</button>
       </div>
-      <textarea id="pack-json-input" class="stage-input mono" rows="10" style="font-size:0.78rem; margin-bottom:0.8rem;" placeholder="Paste episode JSON here..."></textarea>
-      <div id="pack-modal-msg" style="font-size:0.85rem; font-weight:700; margin-bottom:0.75rem;"></div>
-      <div style="display:flex; justify-content:flex-end; gap:0.6rem; flex-wrap:wrap;">
+      <textarea id="pack-json-input" class="field mono" rows="9" style="font-size:0.78rem; margin-bottom:0.75rem;" placeholder="Paste pack JSON..."></textarea>
+      <div id="pack-modal-msg" style="font-size:0.83rem; margin-bottom:0.75rem;"></div>
+      <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
         <input id="pack-file-picker" type="file" accept=".json" hidden />
-        <button id="pick-file-btn" class="arcade-btn" type="button">Upload .json</button>
-        <button id="save-pack-btn" class="arcade-btn btn-lime" type="button">Publish Pack to DB &rarr;</button>
+        <button id="pick-file-btn" class="btn" type="button">Choose File</button>
+        <button id="save-pack-btn" class="btn btn-gold" type="button">Save Episode</button>
       </div>
     </div>
   </div>
