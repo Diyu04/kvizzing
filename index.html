@@ -14,6 +14,7 @@
   <meta name="twitter:image" content="https://kvizzing.pages.dev/assets/og-preview.png" />
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="./assets/styles.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
   <header class="studio-hud">
@@ -30,7 +31,8 @@
       </nav>
 
       <div style="display:flex; align-items:center; gap:0.45rem;">
-        <button id="career-rank-pill" class="ticket-xp" type="button" title="Your KVizzing Trophy Shelf">&#127903;&#65039; 0 XP</button>
+        <button id="career-rank-pill" class="ticket-xp" type="button" title="Your KVizzing XP">&#127903;&#65039; 0 XP</button>
+        <button id="auth-hud-btn" class="vip-pass-chip" type="button">&#128273; Sign In</button>
         <button id="sound-toggle-btn" class="sound-cap" type="button" aria-label="Toggle studio sound">&#128266;</button>
       </div>
     </div>
@@ -72,6 +74,26 @@
           <span class="push-shadow"></span><span class="push-edge"></span><span class="push-front">Save Cartridge</span>
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- VIP Backstage Pass (Google OIDC Sign-In) Modal -->
+  <div id="auth-modal" class="modal-backdrop" hidden>
+    <div class="podium-desk" style="max-width:440px; width:100%; text-align:center; position:relative;">
+      <div class="lanyard-slot"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.65rem;">
+        <span class="show-ribbon" style="margin:0;">VIP BACKSTAGE PASS</span>
+        <button id="close-auth-btn" class="sticker-pop" type="button">&times;</button>
+      </div>
+      <h2 class="font-arcade" style="margin:0.3rem 0 0.4rem; font-size:1.55rem;">CLAIM YOUR STUDIO ID</h2>
+      <p style="margin:0 0 1.2rem; font-size:0.9rem; color:#4C3D69;">
+        Sync your XP &amp; Trophy Pins across devices, chat under a verified <strong>@handle</strong> on Adda, and get credited for every Clue you contribute!
+      </p>
+
+      <div id="google-btn-mount" style="display:flex; justify-content:center; min-height:46px; margin-bottom:0.75rem;"></div>
+      <div id="auth-setup-hint" style="display:none; background:#FFF3B0; border:2px dashed #A66800; border-radius:14px; padding:0.8rem; font-size:0.82rem; text-align:left; margin-bottom:0.85rem;"></div>
+      <div id="dev-login-mount"></div>
+      <div id="auth-modal-err" style="color:#B91C1C; font-size:0.84rem; margin-top:0.5rem;"></div>
     </div>
   </div>
 

@@ -32,7 +32,7 @@ const WARMUP_CARDS = [
   },
 ];
 
-const PLAYER_ID = (() => {
+let PLAYER_ID = (() => {
   let id = localStorage.getItem("kv_player_uid");
   if (!id) {
     id = "p-" + Math.random().toString(36).slice(2, 10);
@@ -41,6 +41,8 @@ const PLAYER_ID = (() => {
   return id;
 })();
 
+const GUEST_ID = localStorage.getItem("kv_player_uid") || PLAYER_ID;
+let SESSION_TOKEN = localStorage.getItem("kv_auth_jwt") || "";
 let PLAYER_NAME = localStorage.getItem("kv_player_name") || "";
 let PLAYER_AVATAR = localStorage.getItem("kv_player_avatar") || "🎤";
 
@@ -53,9 +55,14 @@ function pushBtn(label, { id = "", variant = "gold", size = "", type = "button",
 }
 
 const state = {
-  view: "play",        // 'play' | 'adda' | 'hof'
+  view: "play",        // 'play' | 'adda' | 'hof' | 'profile'
   playStep: "entry",   // 'entry' | 'pick_pack' | 'warmup'
   hofTab: "comics",    // 'comics' | 'tournaments' | 'badges' | 'archive'
+  authConfig: { googleClientId: null, allowDevLogin: false },
+  user: null,
+  viewedProfile: null,
+  editingProfile: false,
+  openReplyForPost: {},
   showComposer: false,
   composerKind: "funda_clue",
   backendMode: "checking",
@@ -89,13 +96,178 @@ async function apiRequest(path, options = {}) {
   if (state.backendMode === "local-fallback") {
     return handleLocalFallback(path, options);
   }
+  const headers = { "content-type": "application/json", ...(options.headers || {}) };
+  if (SESSION_TOKEN) headers["authorization"] = `Bearer ${SESSION_TOKEN}`;
   const res = await fetch(`${API_BASE}${path}`, {
-    headers: { "content-type": "application/json" },
     ...options,
+    headers,
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
   return data;
+}
+
+function applyAuthenticatedUser(token, profile) {
+  if (token) {
+    SESSION_TOKEN = token;
+    localStorage.setItem("kv_auth_jwt", token);
+  }
+  state.user = profile;
+  if (profile) {
+    PLAYER_ID = profile.playerId;
+    PLAYER_NAME = stripLeadingAvatar(profile.displayName) || profile.handle;
+    PLAYER_AVATAR = profile.avatar || PLAYER_AVATAR;
+    localStorage.setItem("kv_player_name", PLAYER_NAME);
+    localStorage.setItem("kv_player_avatar", PLAYER_AVATAR);
+    for (const pid of profile.solvedPostIds || []) {
+      if (!state.solvedPostAnswers[pid]) state.solvedPostAnswers[pid] = "Cracked ✓";
+    }
+  }
+  syncAuthHudButton();
+  syncCareerRankPill();
+}
+
+function signOutUser() {
+  SESSION_TOKEN = "";
+  localStorage.removeItem("kv_auth_jwt");
+  state.user = null;
+  PLAYER_ID = GUEST_ID;
+  syncAuthHudButton();
+  syncCareerRankPill();
+  switchView("play");
+}
+
+function syncAuthHudButton() {
+  const btn = document.getElementById("auth-hud-btn");
+  if (!btn) return;
+  if (state.user) {
+    btn.classList.add("signed-in");
+    const pic = state.user.pictureUrl
+      ? `<img src="${escapeHtml(state.user.pictureUrl)}" alt="" />`
+      : `<span>${escapeHtml(state.user.avatar || "🎤")}</span>`;
+    btn.innerHTML = `${pic} <span>@${escapeHtml(state.user.handle)}</span>`;
+  } else {
+    btn.classList.remove("signed-in");
+    btn.innerHTML = `&#128273; Sign In`;
+  }
+}
+
+async function handleGoogleCredential(response) {
+  const errEl = document.getElementById("auth-modal-err");
+  if (errEl) errEl.textContent = "";
+  const localCareer = loadCareer();
+  try {
+    const res = await apiRequest("/auth/google", {
+      method: "POST",
+      body: JSON.stringify({
+        credential: response.credential,
+        guestPlayerId: GUEST_ID,
+        guestXp: localCareer.careerPoints,
+        guestMatches: localCareer.matchesPlayed,
+        guestWins: localCareer.matchesWon,
+        guestPounces: localCareer.pounceHits,
+        guestBadges: localCareer.unlockedBadges,
+      }),
+    });
+    applyAuthenticatedUser(res.token, res.profile);
+    document.getElementById("auth-modal").hidden = true;
+    sfx.correct();
+    burstConfetti();
+    await openProfileView(res.profile.handle);
+  } catch (err) {
+    if (errEl) errEl.textContent = err.message;
+  }
+}
+
+function openAuthModal() {
+  const modal = document.getElementById("auth-modal");
+  const gMount = document.getElementById("google-btn-mount");
+  const hint = document.getElementById("auth-setup-hint");
+  const devMount = document.getElementById("dev-login-mount");
+  const errEl = document.getElementById("auth-modal-err");
+  if (!modal) return;
+
+  errEl.textContent = "";
+  modal.hidden = false;
+
+  const clientId = state.authConfig?.googleClientId;
+  if (clientId && window.google?.accounts?.id) {
+    hint.style.display = "none";
+    gMount.innerHTML = "";
+    window.google.accounts.id.initialize({
+      client_id: clientId,
+      callback: handleGoogleCredential,
+    });
+    window.google.accounts.id.renderButton(gMount, {
+      theme: "filled_black",
+      size: "large",
+      shape: "pill",
+      text: "continue_with",
+      width: 280,
+    });
+  } else if (clientId) {
+    gMount.innerHTML = `<div style="font-size:0.85rem; color:#4C3D69;">Loading Google Sign-In...</div>`;
+  } else {
+    gMount.innerHTML = "";
+    hint.style.display = "block";
+    hint.innerHTML = `
+      <strong>&#9881;&#65039; Connect Google OAuth Client ID:</strong>
+      <ol style="margin:0.4rem 0 0; padding-left:1.2rem;">
+        <li>In Google Cloud Console &rarr; <em>Credentials</em>, create a <strong>Web application</strong> OAuth Client ID with Authorized Origin <code>https://kvizzing.pages.dev</code>.</li>
+        <li>Add <code>GOOGLE_CLIENT_ID = "...apps.googleusercontent.com"</code> under <code>[vars]</code> in <code>wrangler.toml</code> and redeploy!</li>
+      </ol>
+    `;
+  }
+
+  if (state.authConfig?.allowDevLogin) {
+    devMount.innerHTML = `
+      <div class="ticket-divider" style="margin:0.75rem 0;">LOCAL DEV SANDBOX SSO</div>
+      <form id="dev-sso-form" style="display:flex; flex-direction:column; gap:0.55rem;">
+        <input id="dev-sso-name" class="game-input" placeholder="Your Name (e.g. Diya Bajaj)" value="${escapeHtml(PLAYER_NAME || "Diya Bajaj")}" required />
+        <input id="dev-sso-email" class="game-input" type="email" placeholder="you@gmail.com" value="diya@kvizzing.dev" required />
+        ${pushBtn("&#9889; Instant Dev SSO Sign-In", { id: "dev-sso-submit", variant: "teal", type: "submit" })}
+      </form>
+    `;
+    document.getElementById("dev-sso-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const localCareer = loadCareer();
+      try {
+        const res = await apiRequest("/auth/dev-login", {
+          method: "POST",
+          body: JSON.stringify({
+            name: document.getElementById("dev-sso-name").value.trim(),
+            email: document.getElementById("dev-sso-email").value.trim(),
+            guestPlayerId: GUEST_ID,
+            guestXp: localCareer.careerPoints,
+          }),
+        });
+        applyAuthenticatedUser(res.token, res.profile);
+        modal.hidden = true;
+        sfx.correct();
+        burstConfetti();
+        await openProfileView(res.profile.handle);
+      } catch (err) {
+        errEl.textContent = err.message;
+      }
+    });
+  } else {
+    devMount.innerHTML = "";
+  }
+}
+
+async function openProfileView(idOrHandle) {
+  try {
+    const target = idOrHandle || state.user?.handle || state.user?.playerId;
+    if (!target) return openAuthModal();
+    const res = await apiRequest(`/profile/${encodeURIComponent(target)}`);
+    state.viewedProfile = res.profile;
+    state.editingProfile = false;
+    state.view = "profile";
+    document.querySelectorAll(".hud-tab").forEach((b) => b.classList.remove("active"));
+    render();
+  } catch (err) {
+    alert(err.message);
+  }
 }
 
 async function initBackend() {
@@ -109,14 +281,26 @@ async function initBackend() {
     const res = await fetch(`${API_BASE}/health`);
     if (!res.ok) throw new Error("No API");
     state.backendMode = "sqlite-api";
-    const [pRes, commRes, lbRes] = await Promise.all([
+    const [pRes, commRes, lbRes, authCfg] = await Promise.all([
       apiRequest("/packs"),
       apiRequest("/community"),
       apiRequest("/leaderboard"),
+      apiRequest("/auth/config").catch(() => ({ googleClientId: null, allowDevLogin: false })),
     ]);
     state.packs = pRes.packs;
     state.community = commRes;
     state.dbLeaderboard = lbRes;
+    state.authConfig = authCfg;
+
+    if (SESSION_TOKEN) {
+      const meRes = await apiRequest("/auth/me").catch(() => null);
+      if (meRes?.authenticated && meRes.profile) {
+        applyAuthenticatedUser(SESSION_TOKEN, meRes.profile);
+      } else {
+        SESSION_TOKEN = "";
+        localStorage.removeItem("kv_auth_jwt");
+      }
+    }
   } catch {
     state.backendMode = "local-fallback";
     const seed = await fetch("./src/data/seed-packs.json").then((r) => r.json());
@@ -153,9 +337,10 @@ function syncCareerRankPill() {
   const btn = document.getElementById("career-rank-pill");
   if (!btn) return;
   const profile = loadCareer();
-  const tier = getCurrentTier(profile.careerPoints, state.hof?.rankTiers || []);
-  btn.innerHTML = `${tier.badge} ${profile.careerPoints} XP`;
-  btn.title = `${tier.rankTitle} (${profile.careerPoints} XP)`;
+  const xp = Math.max(profile.careerPoints, state.user?.careerXp || 0);
+  const tier = getCurrentTier(xp, state.hof?.rankTiers || []);
+  btn.innerHTML = `${tier.badge} ${xp} XP`;
+  btn.title = `${tier.rankTitle} (${xp} XP)`;
 }
 
 function showBadgeUnlockToast(badgeIds) {
@@ -417,6 +602,7 @@ async function switchView(nextView) {
 
 function render() {
   const root = document.getElementById("app-root");
+  if (state.view === "profile") return renderContestantProfile(root);
   if (state.view === "adda") return renderCommunityAdda(root);
   if (state.view === "hof") return renderHallOfFame(root);
 
@@ -1209,11 +1395,15 @@ function renderCommunityAdda(root) {
               ? "pinned-clue-card"
               : `sticky-banter-card ${stickyPalette[idx % stickyPalette.length]}`;
 
+            const replyOpen = Boolean(state.openReplyForPost[post.id]);
             return `
               <article class="${cardClass}">
                 <span class="thumbtack"></span>
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.55rem;">
-                  <span style="font-size:0.82rem; font-weight:900;">${escapeHtml(post.author_name)} <span style="opacity:0.65;">&middot; ${escapeHtml(post.author_rank)}</span></span>
+                  <span style="font-size:0.82rem; font-weight:900;">
+                    <button class="author-link-btn" data-open-profile="${escapeHtml(post.author_id || "")}" type="button">${escapeHtml(post.author_name)}</button>
+                    <span style="opacity:0.65;">&middot; ${escapeHtml(post.author_rank)}</span>
+                  </span>
                   <span class="show-ribbon" style="margin:0; font-size:0.66rem; background:${isClue ? "#9A0B34" : "var(--ink-dark)"}; color:${isClue ? "#FFF" : "var(--gold)"};">
                     ${isClue ? "&#129504; MYSTERY CLUE (+10 XP)" : escapeHtml(post.topic_tag)}
                   </span>
@@ -1240,13 +1430,22 @@ function renderCommunityAdda(root) {
                   <button class="sticker-pop" data-react="${post.id}:fire" type="button">&#128293; ${post.fire_count}</button>
                   <button class="sticker-pop" data-react="${post.id}:laugh" type="button">&#128514; ${post.laugh_count}</button>
                   <button class="sticker-pop" data-react="${post.id}:brain" type="button">&#129504; ${post.brain_count}</button>
+                  <button class="sticker-pop" data-toggle-reply="${post.id}" type="button">&#128172; Reply (${(post.replies || []).length})</button>
                   ${isClue ? `<span class="mono" style="font-size:0.76rem; opacity:0.75; margin-left:auto;">&#9889; ${post.solve_count} cracked</span>` : ""}
                 </div>
 
                 ${
-                  (post.replies || []).length > 0
+                  (post.replies || []).length > 0 || replyOpen
                     ? `<div style="margin-top:0.85rem; padding-top:0.7rem; border-top:2px dashed rgba(30,17,54,0.2); font-size:0.85rem;">
-                         ${post.replies.map((r) => `<div style="background:rgba(255,255,255,0.55); padding:0.35rem 0.65rem; border-radius:10px; margin-bottom:0.3rem;"><strong>${escapeHtml(r.author_name)}:</strong> ${escapeHtml(r.body)}</div>`).join("")}
+                         ${(post.replies || []).map((r) => `<div style="background:rgba(255,255,255,0.55); padding:0.35rem 0.65rem; border-radius:10px; margin-bottom:0.35rem;"><strong>${escapeHtml(r.author_name)}:</strong> ${escapeHtml(r.body)}</div>`).join("")}
+                         ${
+                           replyOpen
+                             ? `<form class="adda-reply-form" data-post-id="${post.id}" style="display:flex; gap:0.4rem; margin-top:0.45rem; align-items:center;">
+                                  <input class="game-input" style="flex:1; padding:0.42rem 0.7rem; font-size:0.84rem;" placeholder="${state.user ? `Reply as @${escapeHtml(state.user.handle)}...` : "Write a reply..."}" required />
+                                  ${pushBtn("Post", { variant: "teal", size: "sm", type: "submit" })}
+                                </form>`
+                             : ""
+                         }
                        </div>`
                     : ""
                 }
@@ -1274,6 +1473,35 @@ function renderCommunityAdda(root) {
     btn.addEventListener("click", () => {
       state.hintShownPosts[btn.dataset.peekHint] = true;
       render();
+    });
+  });
+  root.querySelectorAll("[data-open-profile]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (btn.dataset.openProfile) openProfileView(btn.dataset.openProfile);
+    });
+  });
+  root.querySelectorAll("[data-toggle-reply]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.toggleReply;
+      state.openReplyForPost[id] = !state.openReplyForPost[id];
+      render();
+    });
+  });
+  root.querySelectorAll(".adda-reply-form").forEach((form) => {
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const postId = form.dataset.postId;
+      const body = form.querySelector("input").value.trim();
+      if (!body) return;
+      await apiRequest(`/community/posts/${postId}/reply`, {
+        method: "POST",
+        body: JSON.stringify({
+          authorName: state.user ? `@${state.user.handle}` : fullDisplayName(PLAYER_NAME || "Kvizzer"),
+          body,
+        }),
+      });
+      sfx.correct();
+      await switchView("adda");
     });
   });
 
@@ -1514,7 +1742,12 @@ function renderHallOfFame(root) {
                  .slice(0, 10)
                  .map(
                    (pl, idx) => `<div style="display:flex; justify-content:space-between; align-items:center; padding:0.55rem 0; border-bottom:2px dashed #E2D5B5;">
-                     <span><strong class="font-arcade">#${idx + 1}</strong> &nbsp;${escapeHtml(pl.display_name)}</span>
+                     <span>
+                       <strong class="font-arcade">#${idx + 1}</strong> &nbsp;
+                       <button class="author-link-btn" data-open-profile="${escapeHtml(pl.handle || pl.player_id)}" type="button">
+                         ${escapeHtml(pl.display_name)} ${pl.handle ? `<span class="mono" style="font-size:0.78rem; color:#047857;">✓ @${escapeHtml(pl.handle)}</span>` : ""}
+                       </button>
+                     </span>
                      <span class="led-score" style="font-size:0.9rem;">${pl.career_xp} XP</span>
                    </div>`
                  )
@@ -1581,12 +1814,187 @@ function renderHallOfFame(root) {
       render();
     });
   });
+  root.querySelectorAll("[data-open-profile]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (btn.dataset.openProfile) openProfileView(btn.dataset.openProfile);
+    });
+  });
   document.getElementById("corpus-search-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     state.corpusQuery = document.getElementById("corpus-q-input").value.trim();
     const res = await fetch(`${API_BASE}/corpus?q=${encodeURIComponent(state.corpusQuery)}`).then((r) => r.json());
     state.corpusResults = res.episodes || [];
     render();
+  });
+}
+
+// ============================================================================
+// CONTESTANT VIP BACKSTAGE PASS & PROFILE CARD VIEW
+// ============================================================================
+
+function renderContestantProfile(root) {
+  const p = state.viewedProfile || state.user;
+  if (!p) {
+    openAuthModal();
+    return renderCleanHome(root);
+  }
+
+  const isMe = Boolean(state.user && state.user.playerId === p.playerId);
+  const tier = getCurrentTier(p.careerXp || 0, state.hof?.rankTiers || []);
+
+  root.innerHTML = `
+    <div style="max-width:780px; margin:0.5rem auto;">
+      <div class="podium-desk" style="position:relative; margin-bottom:1.6rem;">
+        <div class="lanyard-slot"></div>
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem;">
+          <div style="display:flex; align-items:center; gap:1rem;">
+            ${
+              p.pictureUrl
+                ? `<img src="${escapeHtml(p.pictureUrl)}" alt="" style="width:78px; height:78px; border-radius:20px; border:3.5px solid var(--ink-dark); box-shadow:0 5px 0 var(--ink-dark);" />`
+                : `<div style="width:78px; height:78px; border-radius:20px; background:var(--gold); border:3.5px solid var(--ink-dark); display:flex; align-items:center; justify-content:center; font-size:2.4rem; box-shadow:0 5px 0 var(--ink-dark);">${escapeHtml(p.avatar || "🎤")}</div>`
+            }
+            <div>
+              <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                <h1 class="font-arcade" style="margin:0; font-size:1.65rem;">${escapeHtml(p.displayName)}</h1>
+                ${p.handle ? `<span class="show-ribbon" style="margin:0; background:#047857;">&#10003; @${escapeHtml(p.handle)}</span>` : ""}
+              </div>
+              <div class="font-show" style="font-weight:700; color:#9A0B34; margin-top:0.2rem;">${tier.badge} ${escapeHtml(tier.rankTitle)}</div>
+              <p style="margin:0.25rem 0 0; font-size:0.9rem; color:#4C3D69;">${escapeHtml(p.bio || "")}</p>
+            </div>
+          </div>
+
+          ${
+            isMe
+              ? `<div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                   ${pushBtn(state.editingProfile ? "Cancel" : "&#9998; Edit Pass", { id: "toggle-edit-prof-btn", variant: "cream", size: "sm" })}
+                   <button id="signout-btn" class="sticker-pop" type="button">Sign Out</button>
+                 </div>`
+              : ""
+          }
+        </div>
+
+        ${
+          isMe && state.editingProfile
+            ? `<form id="edit-profile-form" style="margin-top:1.15rem; padding-top:1rem; border-top:2px dashed #D8C9A3; display:grid; grid-template-columns:1fr 1fr; gap:0.65rem;">
+                 <div>
+                   <label style="font-size:0.76rem; font-weight:900;">UNIQUE @HANDLE</label>
+                   <input id="edit-prof-handle" class="game-input mono" value="${escapeHtml(p.handle || "")}" required />
+                 </div>
+                 <div>
+                   <label style="font-size:0.76rem; font-weight:900;">STAGE NAME</label>
+                   <input id="edit-prof-name" class="game-input" value="${escapeHtml(stripLeadingAvatar(p.displayName))}" required />
+                 </div>
+                 <div style="grid-column:1 / -1;">
+                   <label style="font-size:0.76rem; font-weight:900;">CONTESTANT BIO</label>
+                   <input id="edit-prof-bio" class="game-input" value="${escapeHtml(p.bio || "")}" maxlength="140" />
+                 </div>
+                 <div style="grid-column:1 / -1;">${pushBtn("Save Studio Pass", { variant: "gold", size: "sm", type: "submit" })}</div>
+               </form>`
+            : ""
+        }
+
+        <div class="stat-arcade-grid">
+          <div class="stat-arcade-box">
+            <div class="font-arcade" style="font-size:1.55rem; color:var(--gold);">${p.careerXp}</div>
+            <div style="font-size:0.78rem; color:var(--ink-lilac);">CAREER XP</div>
+          </div>
+          <div class="stat-arcade-box">
+            <div class="font-arcade" style="font-size:1.55rem; color:var(--teal);">${p.matchesWon}/${p.matchesPlayed}</div>
+            <div style="font-size:0.78rem; color:var(--ink-lilac);">WINS / PLAYED</div>
+          </div>
+          <div class="stat-arcade-box">
+            <div class="font-arcade" style="font-size:1.55rem; color:var(--coral);">${p.pounceHits}</div>
+            <div style="font-size:0.78rem; color:var(--ink-lilac);">POUNCE HITS</div>
+          </div>
+          <div class="stat-arcade-box">
+            <div class="font-arcade" style="font-size:1.55rem; color:#38BDF8;">${p.qmKarma}</div>
+            <div style="font-size:0.78rem; color:var(--ink-lilac);">QM KARMA</div>
+          </div>
+        </div>
+      </div>
+
+      ${
+        (p.authoredPacks || []).length > 0
+          ? `<h2 class="font-arcade" style="font-size:1.25rem; color:var(--gold); margin:0 0 0.85rem;">&#127916; AUTHORED EPISODE CARTRIDGES (${p.authoredPacks.length})</h2>
+             <div class="cartridge-grid" style="margin-bottom:1.6rem;">
+               ${p.authoredPacks
+                 .map(
+                   (pk) => `
+                 <div class="cartridge-card">
+                   <div class="cartridge-banner ${escapeHtml(pk.format)}">
+                     <span>${formatName(pk.format)}</span>
+                     <span>${pk.question_count} CLUES</span>
+                   </div>
+                   <div class="cartridge-body" style="flex-direction:row; align-items:center;">
+                     <strong>${escapeHtml(pk.thumbnail)} ${escapeHtml(pk.title)}</strong>
+                     ${pushBtn("Host &rarr;", { variant: "gold", size: "sm", attrs: `data-host-pack="${escapeHtml(pk.id)}"` })}
+                   </div>
+                 </div>`
+                 )
+                 .join("")}
+             </div>`
+          : ""
+      }
+
+      <h2 class="font-arcade" style="font-size:1.25rem; color:var(--gold); margin:0 0 0.85rem;">
+        &#128204; CONTRIBUTED CLUES &amp; ADDA NOTES (${(p.authoredPosts || []).length})
+      </h2>
+      ${
+        (p.authoredPosts || []).length === 0
+          ? `<div class="sticky-banter-card" style="transform:none;">
+               <p style="margin:0 0 0.75rem;">No clues pinned under this pass yet—drop a workable Funda clue on Adda Wall to earn +10 QM Karma!</p>
+               ${pushBtn("Go to Adda Wall &rarr;", { id: "prof-go-adda-btn", variant: "gold", size: "sm" })}
+             </div>`
+          : `<div class="pinboard-grid">
+               ${p.authoredPosts
+                 .map(
+                   (post) => `
+                 <div class="${post.kind === "funda_clue" ? "pinned-clue-card" : "sticky-banter-card mint"}">
+                   <span class="thumbtack"></span>
+                   <div class="show-ribbon" style="margin-bottom:0.45rem; font-size:0.66rem;">
+                     ${post.kind === "funda_clue" ? `&#9889; ${post.solve_count} CRACKED` : escapeHtml(post.topic_tag)}
+                   </div>
+                   <h3 class="font-show" style="margin:0 0 0.35rem; font-size:1.12rem;">${escapeHtml(post.title)}</h3>
+                   <p style="margin:0 0 0.65rem; font-size:0.88rem;">${escapeHtml(post.body)}</p>
+                   <div style="font-size:0.8rem; font-weight:800;">&#128293; ${post.fire_count} &nbsp; &#128514; ${post.laugh_count} &nbsp; &#129504; ${post.brain_count}</div>
+                 </div>`
+                 )
+                 .join("")}
+             </div>`
+      }
+    </div>
+  `;
+
+  document.getElementById("toggle-edit-prof-btn")?.addEventListener("click", () => {
+    state.editingProfile = !state.editingProfile;
+    render();
+  });
+  document.getElementById("signout-btn")?.addEventListener("click", signOutUser);
+  document.getElementById("prof-go-adda-btn")?.addEventListener("click", () => switchView("adda"));
+  root.querySelectorAll("[data-host-pack]").forEach((btn) => {
+    btn.addEventListener("click", () => createRoom(btn.dataset.hostPack));
+  });
+
+  document.getElementById("edit-profile-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      const res = await apiRequest("/profile", {
+        method: "PATCH",
+        body: JSON.stringify({
+          handle: document.getElementById("edit-prof-handle").value.trim().toLowerCase(),
+          displayName: document.getElementById("edit-prof-name").value.trim(),
+          avatar: PLAYER_AVATAR,
+          bio: document.getElementById("edit-prof-bio").value.trim(),
+        }),
+      });
+      applyAuthenticatedUser(res.token, res.profile);
+      state.viewedProfile = res.profile;
+      state.editingProfile = false;
+      sfx.correct();
+      render();
+    } catch (err) {
+      alert(err.message);
+    }
   });
 }
 
@@ -1670,8 +2078,18 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("nav-adda-btn").addEventListener("click", () => switchView("adda"));
   document.getElementById("nav-hof-btn").addEventListener("click", () => switchView("hof"));
   document.getElementById("career-rank-pill").addEventListener("click", () => {
-    state.hofTab = "badges";
-    switchView("hof");
+    if (state.user) openProfileView(state.user.handle);
+    else {
+      state.hofTab = "badges";
+      switchView("hof");
+    }
+  });
+  document.getElementById("auth-hud-btn")?.addEventListener("click", () => {
+    if (state.user) openProfileView(state.user.handle);
+    else openAuthModal();
+  });
+  document.getElementById("close-auth-btn")?.addEventListener("click", () => {
+    document.getElementById("auth-modal").hidden = true;
   });
 
   const soundBtn = document.getElementById("sound-toggle-btn");

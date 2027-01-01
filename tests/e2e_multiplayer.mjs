@@ -105,6 +105,41 @@ async function main() {
   await hostPage.waitForTimeout(800);
   await hostPage.screenshot({ path: join(OUT_DIR, "game-hof-cinema-desktop.png") });
 
+  // 8. Test SSO JWT Login -> Profile Card -> Verified Adda Clue + Reply -> Profile Karma!
+  const authCfg = await hostPage.evaluate(() => fetch("./api/auth/config").then((r) => r.json()));
+  if (authCfg.allowDevLogin) {
+    await hostPage.click("#auth-hud-btn");
+    await hostPage.waitForSelector("#dev-sso-form");
+    await hostPage.fill("#dev-sso-name", "Diya Bajaj");
+    await hostPage.fill("#dev-sso-email", "diya@kvizzing.dev");
+    await hostPage.click("#dev-sso-submit");
+    await hostPage.waitForSelector(".stat-arcade-grid");
+
+    // Contribute a verified Funda Clue on Community Adda & post a reply!
+    await hostPage.click("#nav-adda-btn");
+    await hostPage.click("#toggle-composer-btn");
+    await hostPage.fill("#post-title", "ISRO Thumba Rocket Bicycle Funda!");
+    await hostPage.fill("#post-body", "In 1963 at Thumba near Thiruvananthapuram, India's first Nike-Apache sounding rocket nose-cone was famously wheeled to the launchpad on what everyday vehicle?");
+    await hostPage.fill("#post-hint", "Two wheels, zero fuel!");
+    await hostPage.fill("#post-answer", "Bicycle");
+    await hostPage.click('#adda-post-form button[type="submit"]');
+    await hostPage.waitForTimeout(300);
+
+    // Reply under verified @diya_bajaj handle
+    const firstReplyBtn = await hostPage.$("[data-toggle-reply]");
+    if (firstReplyBtn) {
+      await firstReplyBtn.click();
+      await hostPage.fill(".adda-reply-form input", "Workable clue! Classic KVizzing funda.");
+      await hostPage.click('.adda-reply-form button[type="submit"]');
+      await hostPage.waitForTimeout(300);
+    }
+
+    // Open Contestant VIP Profile Card & capture screenshot!
+    await hostPage.click("#auth-hud-btn");
+    await hostPage.waitForSelector(".stat-arcade-grid");
+    await hostPage.screenshot({ path: join(OUT_DIR, "game-profile-desktop.png") });
+  }
+
   await browser.close();
 
   if (errors.length > 0) {

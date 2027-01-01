@@ -3,6 +3,12 @@ import { cors } from "hono/cors";
 import { zValidator } from "@hono/zod-validator";
 import { z } from "zod";
 import type { SqlDb } from "./db-adapter.js";
+import {
+  sanitizeHandleBase,
+  signSessionToken,
+  verifyGoogleIdToken,
+  verifySessionToken,
+} from "./auth.js";
 // @ts-ignore - shared pure JS modules
 import { isAnswerMatch } from "../src/core/matcher.js";
 // @ts-ignore
@@ -11,6 +17,12 @@ import {
   createInitialRoomState,
   sanitizeRoomForClient,
 } from "../src/core/game-engine.js";
+
+export interface AuthRuntimeConfig {
+  googleClientId: string;
+  sessionSecret: string;
+  allowDevLogin?: boolean;
+}
 
 const FORMATS = ["buzz_grid", "pounce_bounce", "progressive_connect", "rapid_buzzer"] as const;
 
@@ -29,7 +41,7 @@ const CreatePackSchema = z.object({
 const CreateRoomSchema = z.object({
   packId: z.string().min(1),
   hostId: z.string().min(2).max(64),
-  hostName: z.string().min(1).max(28),
+  hostName: z.string().min(1).max(32),
   isPublic: z.boolean().default(true),
 });
 
@@ -49,10 +61,34 @@ const SyncPlayerSchema = z.object({
   badges: z.array(z.string()).max(20),
 });
 
+const GoogleAuthSchema = z.object({
+  credential: z.string().min(20),
+  guestPlayerId: z.string().max(64).optional(),
+  guestXp: z.number().int().min(0).optional(),
+  guestMatches: z.number().int().min(0).optional(),
+  guestWins: z.number().int().min(0).optional(),
+  guestPounces: z.number().int().min(0).optional(),
+  guestBadges: z.array(z.string()).max(20).optional(),
+});
+
+const DevLoginSchema = z.object({
+  name: z.string().min(2).max(32),
+  email: z.string().email(),
+  guestPlayerId: z.string().max(64).optional(),
+  guestXp: z.number().int().min(0).optional(),
+});
+
+const UpdateProfileSchema = z.object({
+  handle: z.string().min(3).max(20).regex(/^[a-z0-9_]+$/),
+  displayName: z.string().min(1).max(28),
+  avatar: z.string().min(1).max(8),
+  bio: z.string().max(140),
+});
+
 const CreatePostSchema = z.object({
   kind: z.enum(["funda_clue", "discussion"]),
   authorId: z.string().min(2).max(64),
-  authorName: z.string().min(1).max(32),
+  authorName: z.string().min(1).max(36),
   authorRank: z.string().max(48).default("🎟️ Open-Mic"),
   topicTag: z.string().min(2).max(32).default("#WorkableHai"),
   title: z.string().min(3).max(120),
@@ -70,7 +106,7 @@ const ReactPostSchema = z.object({
 });
 
 const ReplyPostSchema = z.object({
-  authorName: z.string().min(1).max(32),
+  authorName: z.string().min(1).max(36),
   body: z.string().min(1).max(400),
 });
 
@@ -81,6 +117,141 @@ function randomRoomCode(): string {
     code += chars[Math.floor(Math.random() * chars.length)];
   }
   return code;
+}
+
+async function getBearerSession(c: any, secret: string) {
+  const authHeader = c.req.header("authorization") || "";
+  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : null;
+  return verifySessionToken(token, secret);
+}
+
+async function allocateUniqueHandle(db: SqlDb, seedName: string): Promise<string> {
+  const base = sanitizeHandleBase(seedName);
+  for (let attempt = 0; attempt < 15; attempt++) {
+    const candidate = attempt === 0 ? base : `${base}_${Math.floor(10 + Math.random() * 899)}`;
+    const existing = await db.queryOne("SELECT player_id FROM auth_users WHERE handle = ?", [candidate]);
+    if (!existing) return candidate;
+  }
+  return `${base}_${Date.now().toString(36).slice(-4)}`;
+}
+
+async function upsertGoogleAccount(
+  db: SqlDb,
+  params: {
+    sub: string;
+    email: string;
+    name: string;
+    picture?: string;
+    guestPlayerId?: string;
+    guestXp?: number;
+    guestMatches?: number;
+    guestWins?: number;
+    guestPounces?: number;
+    guestBadges?: string[];
+  }
+) {
+  const playerId = `g-${params.sub.slice(0, 28)}`;
+  let existingAuth = await db.queryOne<any>(
+    "SELECT * FROM auth_users WHERE google_sub = ?",
+    [params.sub]
+  );
+
+  let handle = existingAuth?.handle;
+  if (!existingAuth) {
+    handle = await allocateUniqueHandle(db, params.name || params.email.split("@")[0]);
+    await db.execute(
+      `INSERT INTO auth_users (player_id, google_sub, handle, email, picture_url, bio, created_at)
+       VALUES (?, ?, ?, ?, ?, 'Workable Funda Enthusiast', ?)`,
+      [playerId, params.sub, handle, params.email, params.picture || null, new Date().toISOString()]
+    );
+  } else if (params.picture && params.picture !== existingAuth.picture_url) {
+    await db.execute("UPDATE auth_users SET picture_url = ? WHERE player_id = ?", [
+      params.picture,
+      playerId,
+    ]);
+  }
+
+  const cleanDisplay = (params.name || handle).slice(0, 26);
+  const gXp = params.guestXp ?? 0;
+  const gMatches = params.guestMatches ?? 0;
+  const gWins = params.guestWins ?? 0;
+  const gPounces = params.guestPounces ?? 0;
+  const gBadges = JSON.stringify(params.guestBadges ?? []);
+
+  await db.execute(
+    `INSERT INTO players (player_id, display_name, avatar, career_xp, matches_played, matches_won, pounce_hits, badges_json, updated_at)
+     VALUES (?, ?, '🎤', ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(player_id) DO UPDATE SET
+       career_xp = MAX(players.career_xp, excluded.career_xp),
+       matches_played = MAX(players.matches_played, excluded.matches_played),
+       matches_won = MAX(players.matches_won, excluded.matches_won),
+       pounce_hits = MAX(players.pounce_hits, excluded.pounce_hits),
+       updated_at = excluded.updated_at`,
+    [playerId, cleanDisplay, gXp, gMatches, gWins, gPounces, gBadges, Date.now()]
+  );
+
+  // Re-attribute any guest Adda posts created on this browser before signing in!
+  if (params.guestPlayerId && params.guestPlayerId.startsWith("p-")) {
+    await db.execute(
+      "UPDATE community_posts SET author_id = ?, author_name = ? WHERE author_id = ?",
+      [playerId, `@${handle}`, params.guestPlayerId]
+    );
+  }
+
+  return loadFullUserProfile(db, playerId);
+}
+
+async function loadFullUserProfile(db: SqlDb, idOrHandle: string) {
+  const cleanHandle = idOrHandle.replace(/^@/, "").toLowerCase();
+  const authRow = await db.queryOne<any>(
+    "SELECT * FROM auth_users WHERE player_id = ? OR handle = ?",
+    [idOrHandle, cleanHandle]
+  );
+  const targetPlayerId = authRow?.player_id || idOrHandle;
+
+  const playerRow = await db.queryOne<any>(
+    "SELECT * FROM players WHERE player_id = ?",
+    [targetPlayerId]
+  );
+  if (!playerRow && !authRow) return null;
+
+  const authoredPosts = await db.queryAll<any>(
+    `SELECT id, kind, topic_tag, title, body, solve_count, fire_count, laugh_count, brain_count, created_at
+     FROM community_posts WHERE author_id = ? ORDER BY id DESC LIMIT 20`,
+    [targetPlayerId]
+  );
+
+  const authoredPacks = await db.queryAll<any>(
+    `SELECT p.id, p.title, p.format, p.question_count, p.thumbnail
+     FROM pack_authors pa JOIN packs p ON p.id = pa.pack_id
+     WHERE pa.author_id = ? ORDER BY pa.created_at DESC LIMIT 10`,
+    [targetPlayerId]
+  );
+
+  const solvedRows = await db.queryAll<{ post_id: number }>(
+    "SELECT post_id FROM player_clue_solves WHERE player_id = ?",
+    [targetPlayerId]
+  );
+
+  return {
+    playerId: targetPlayerId,
+    isVerifiedGoogle: Boolean(authRow),
+    handle: authRow?.handle || null,
+    pictureUrl: authRow?.picture_url || null,
+    bio: authRow?.bio || "KVizzing Arena Contestant",
+    joinedAt: authRow?.created_at || null,
+    displayName: playerRow?.display_name || authRow?.handle || "Kvizzer",
+    avatar: playerRow?.avatar || "🎤",
+    careerXp: playerRow?.career_xp ?? 0,
+    qmKarma: playerRow?.qm_karma ?? 0,
+    matchesPlayed: playerRow?.matches_played ?? 0,
+    matchesWon: playerRow?.matches_won ?? 0,
+    pounceHits: playerRow?.pounce_hits ?? 0,
+    badges: playerRow?.badges_json ? JSON.parse(playerRow.badges_json) : [],
+    solvedPostIds: solvedRows.map((r) => r.post_id),
+    authoredPosts,
+    authoredPacks,
+  };
 }
 
 async function rebuildCommunityAddaPack(db: SqlDb) {
@@ -96,7 +267,7 @@ async function rebuildCommunityAddaPack(db: SqlDb) {
     infibounce: true,
     questions: clues.map((c) => ({
       clue: c.body,
-      fundaHint: c.funda_hint || `Submitted by QM ${c.author_name}`,
+      fundaHint: c.funda_hint || `Submitted by ${c.author_name}`,
       answer: c.canonical_answer,
       aliases: [],
     })),
@@ -117,9 +288,54 @@ async function rebuildCommunityAddaPack(db: SqlDb) {
   );
 }
 
-export function createApiRoutes(getDb: (c: any) => SqlDb) {
+let authSchemaEnsured = false;
+
+async function ensureAuthTables(db: SqlDb) {
+  if (authSchemaEnsured) return;
+  await db.execute(
+    `CREATE TABLE IF NOT EXISTS auth_users (
+      player_id TEXT PRIMARY KEY,
+      google_sub TEXT UNIQUE NOT NULL,
+      handle TEXT UNIQUE NOT NULL,
+      email TEXT NOT NULL,
+      picture_url TEXT,
+      bio TEXT NOT NULL DEFAULT 'Workable Funda Enthusiast',
+      created_at TEXT NOT NULL
+    )`
+  );
+  await db.execute(
+    `CREATE TABLE IF NOT EXISTS player_clue_solves (
+      player_id TEXT NOT NULL,
+      post_id INTEGER NOT NULL,
+      solved_at TEXT NOT NULL,
+      PRIMARY KEY (player_id, post_id)
+    )`
+  );
+  await db.execute(
+    `CREATE TABLE IF NOT EXISTS pack_authors (
+      pack_id TEXT PRIMARY KEY,
+      author_id TEXT NOT NULL,
+      author_handle TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    )`
+  );
+  authSchemaEnsured = true;
+}
+
+export function createApiRoutes(
+  getDb: (c: any) => SqlDb,
+  getAuthConfig: (c: any) => AuthRuntimeConfig = () => ({
+    googleClientId: "",
+    sessionSecret: "kvizzing-default-hmac-secret",
+    allowDevLogin: false,
+  })
+) {
   const api = new Hono();
   api.use("*", cors());
+  api.use("*", async (c, next) => {
+    await ensureAuthTables(getDb(c));
+    await next();
+  });
 
   api.get("/health", async (c) => {
     const db = getDb(c);
@@ -137,7 +353,120 @@ export function createApiRoutes(getDb: (c: any) => SqlDb) {
     });
   });
 
-  // Portable D1 / SQLite Episode Search across @KumarVarunOfficial archive!
+  // ==========================================================================
+  // GOOGLE OIDC JWT SSO & CONTESTANT PROFILES
+  // ==========================================================================
+  api.get("/auth/config", (c) => {
+    const cfg = getAuthConfig(c);
+    return c.json({
+      googleClientId: cfg.googleClientId || null,
+      allowDevLogin: Boolean(cfg.allowDevLogin),
+    });
+  });
+
+  api.post("/auth/google", zValidator("json", GoogleAuthSchema), async (c) => {
+    const cfg = getAuthConfig(c);
+    if (!cfg.googleClientId) {
+      return c.json({ error: "GOOGLE_CLIENT_ID is not configured on the server yet." }, 400);
+    }
+    const body = c.req.valid("json");
+    try {
+      const gPayload = await verifyGoogleIdToken(body.credential, cfg.googleClientId);
+      const db = getDb(c);
+      const profile = await upsertGoogleAccount(db, {
+        sub: gPayload.sub,
+        email: gPayload.email,
+        name: gPayload.name || gPayload.given_name || gPayload.email.split("@")[0],
+        picture: gPayload.picture,
+        guestPlayerId: body.guestPlayerId,
+        guestXp: body.guestXp,
+        guestMatches: body.guestMatches,
+        guestWins: body.guestWins,
+        guestPounces: body.guestPounces,
+        guestBadges: body.guestBadges,
+      });
+      const token = await signSessionToken(
+        { uid: profile!.playerId, handle: profile!.handle! },
+        cfg.sessionSecret
+      );
+      return c.json({ token, profile });
+    } catch (err: any) {
+      return c.json({ error: err.message || "Google authentication failed" }, 401);
+    }
+  });
+
+  // Local-only test login (never enabled on production Cloudflare Workers!)
+  api.post("/auth/dev-login", zValidator("json", DevLoginSchema), async (c) => {
+    const cfg = getAuthConfig(c);
+    if (!cfg.allowDevLogin) return c.json({ error: "Not available in production" }, 403);
+    const body = c.req.valid("json");
+    const db = getDb(c);
+    const fakeSub = "dev-" + body.email.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const profile = await upsertGoogleAccount(db, {
+      sub: fakeSub,
+      email: body.email,
+      name: body.name,
+      guestPlayerId: body.guestPlayerId,
+      guestXp: body.guestXp,
+    });
+    const token = await signSessionToken(
+      { uid: profile!.playerId, handle: profile!.handle! },
+      cfg.sessionSecret
+    );
+    return c.json({ token, profile });
+  });
+
+  api.get("/auth/me", async (c) => {
+    const cfg = getAuthConfig(c);
+    const sess = await getBearerSession(c, cfg.sessionSecret);
+    if (!sess) return c.json({ authenticated: false, profile: null });
+    const db = getDb(c);
+    const profile = await loadFullUserProfile(db, sess.uid);
+    return c.json({ authenticated: Boolean(profile), profile });
+  });
+
+  api.patch("/profile", zValidator("json", UpdateProfileSchema), async (c) => {
+    const cfg = getAuthConfig(c);
+    const sess = await getBearerSession(c, cfg.sessionSecret);
+    if (!sess) return c.json({ error: "Sign in required" }, 401);
+
+    const db = getDb(c);
+    const b = c.req.valid("json");
+    const cleanHandle = b.handle.toLowerCase();
+
+    const conflict = await db.queryOne<any>(
+      "SELECT player_id FROM auth_users WHERE handle = ? AND player_id != ?",
+      [cleanHandle, sess.uid]
+    );
+    if (conflict) return c.json({ error: `@${cleanHandle} is already taken!` }, 409);
+
+    await db.execute(
+      "UPDATE auth_users SET handle = ?, bio = ? WHERE player_id = ?",
+      [cleanHandle, b.bio.trim(), sess.uid]
+    );
+    await db.execute(
+      "UPDATE players SET display_name = ?, avatar = ?, updated_at = ? WHERE player_id = ?",
+      [b.displayName.trim(), b.avatar, Date.now(), sess.uid]
+    );
+
+    const profile = await loadFullUserProfile(db, sess.uid);
+    const token = await signSessionToken(
+      { uid: sess.uid, handle: cleanHandle },
+      cfg.sessionSecret
+    );
+    return c.json({ token, profile });
+  });
+
+  api.get("/profile/:idOrHandle", async (c) => {
+    const db = getDb(c);
+    const profile = await loadFullUserProfile(db, c.req.param("idOrHandle"));
+    if (!profile) return c.json({ error: "Contestant profile not found" }, 404);
+    return c.json({ profile });
+  });
+
+  // ==========================================================================
+  // EPISODE ARCHIVE & PACKS
+  // ==========================================================================
   api.get("/corpus", async (c) => {
     const db = getDb(c);
     const q = (c.req.query("q") || "").trim();
@@ -171,7 +500,12 @@ export function createApiRoutes(getDb: (c: any) => SqlDb) {
 
   api.post("/packs", zValidator("json", CreatePackSchema), async (c) => {
     const db = getDb(c);
+    const cfg = getAuthConfig(c);
+    const sess = await getBearerSession(c, cfg.sessionSecret);
     const body = c.req.valid("json");
+    const nowIso = new Date().toISOString();
+    const sourceTag = sess ? `@${sess.handle}` : body.source_tag;
+
     await db.execute(
       `INSERT OR REPLACE INTO packs
        (id, title, format, difficulty, thumbnail, description, source_tag, question_count, payload_json, created_at)
@@ -183,22 +517,34 @@ export function createApiRoutes(getDb: (c: any) => SqlDb) {
         body.difficulty,
         body.thumbnail,
         body.description,
-        body.source_tag,
+        sourceTag,
         body.question_count,
         JSON.stringify(body.payload),
-        new Date().toISOString(),
+        nowIso,
       ]
     );
+
+    if (sess) {
+      await db.execute(
+        "INSERT OR REPLACE INTO pack_authors (pack_id, author_id, author_handle, created_at) VALUES (?, ?, ?, ?)",
+        [body.id, sess.uid, sess.handle, nowIso]
+      );
+      await db.execute(
+        "UPDATE players SET qm_karma = qm_karma + 15, career_xp = career_xp + 15 WHERE player_id = ?",
+        [sess.uid]
+      );
+    }
+
     return c.json({ ok: true, id: body.id }, 201);
   });
 
   // ==========================================================================
-  // COMMUNITY ADDA FEED, PLAYABLE FAN CLUES, REACTIONS & OPEN LOBBIES
+  // COMMUNITY ADDA FEED, PLAYABLE FAN CLUES, VERIFIED REPLIES & OPEN LOBBIES
   // ==========================================================================
   api.get("/community", async (c) => {
     const db = getDb(c);
     const posts = await db.queryAll<any>(
-      `SELECT id, kind, author_name, author_rank, topic_tag, title, body, funda_hint,
+      `SELECT id, kind, author_id, author_name, author_rank, topic_tag, title, body, funda_hint,
               solve_count, fire_count, laugh_count, brain_count, created_at
        FROM community_posts
        ORDER BY id DESC LIMIT 30`
@@ -213,7 +559,6 @@ export function createApiRoutes(getDb: (c: any) => SqlDb) {
       byPost.set(r.post_id, arr);
     }
 
-    // Active open rooms updated in the last 45 minutes waiting in lobby!
     const cutoff = Date.now() - 45 * 60_000;
     const openRoomRows = await db.queryAll<any>(
       "SELECT code, format, state_json, updated_at FROM rooms WHERE status = 'lobby' AND is_public = 1 AND updated_at > ? ORDER BY updated_at DESC LIMIT 8",
@@ -238,9 +583,20 @@ export function createApiRoutes(getDb: (c: any) => SqlDb) {
 
   api.post("/community/posts", zValidator("json", CreatePostSchema), async (c) => {
     const db = getDb(c);
+    const cfg = getAuthConfig(c);
+    const sess = await getBearerSession(c, cfg.sessionSecret);
     const b = c.req.valid("json");
+
     if (b.kind === "funda_clue" && (!b.canonicalAnswer || !b.canonicalAnswer.trim())) {
       return c.json({ error: "Funda clues must include the canonical answer!" }, 400);
+    }
+
+    let authorId = b.authorId;
+    let authorName = b.authorName;
+    if (sess) {
+      const pRow = await db.queryOne<any>("SELECT display_name, avatar FROM players WHERE player_id = ?", [sess.uid]);
+      authorId = sess.uid;
+      authorName = `${pRow?.avatar || "🎤"} @${sess.handle}`;
     }
 
     await db.execute(
@@ -249,8 +605,8 @@ export function createApiRoutes(getDb: (c: any) => SqlDb) {
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         b.kind,
-        b.authorId,
-        b.authorName,
+        authorId,
+        authorName,
         b.authorRank,
         b.topicTag,
         b.title,
@@ -263,8 +619,8 @@ export function createApiRoutes(getDb: (c: any) => SqlDb) {
 
     if (b.kind === "funda_clue") {
       await db.execute(
-        "UPDATE players SET qm_karma = qm_karma + 10 WHERE player_id = ?",
-        [b.authorId]
+        "UPDATE players SET qm_karma = qm_karma + 10, career_xp = career_xp + 10 WHERE player_id = ?",
+        [authorId]
       );
       await rebuildCommunityAddaPack(db);
     }
@@ -274,21 +630,47 @@ export function createApiRoutes(getDb: (c: any) => SqlDb) {
 
   api.post("/community/posts/:id/solve", zValidator("json", SolvePostSchema), async (c) => {
     const db = getDb(c);
+    const cfg = getAuthConfig(c);
+    const sess = await getBearerSession(c, cfg.sessionSecret);
     const postId = Number(c.req.param("id"));
     const { guess } = c.req.valid("json");
 
     const row = await db.queryOne<any>(
-      "SELECT canonical_answer FROM community_posts WHERE id = ? AND kind = 'funda_clue'",
+      "SELECT author_id, canonical_answer FROM community_posts WHERE id = ? AND kind = 'funda_clue'",
       [postId]
     );
     if (!row || !row.canonical_answer) return c.json({ error: "Clue not found" }, 404);
 
     const correct = isAnswerMatch(guess, row.canonical_answer, []);
-    if (correct) {
+    if (!correct) return c.json({ correct: false });
+
+    let awardedXp = 10;
+    if (sess) {
+      const already = await db.queryOne(
+        "SELECT post_id FROM player_clue_solves WHERE player_id = ? AND post_id = ?",
+        [sess.uid, postId]
+      );
+      if (already) {
+        awardedXp = 0;
+      } else {
+        await db.execute(
+          "INSERT INTO player_clue_solves (player_id, post_id, solved_at) VALUES (?, ?, ?)",
+          [sess.uid, postId, new Date().toISOString()]
+        );
+        await db.execute(
+          "UPDATE players SET career_xp = career_xp + 10 WHERE player_id = ?",
+          [sess.uid]
+        );
+        await db.execute("UPDATE community_posts SET solve_count = solve_count + 1 WHERE id = ?", [postId]);
+        if (row.author_id && row.author_id !== sess.uid) {
+          await db.execute("UPDATE players SET qm_karma = qm_karma + 2 WHERE player_id = ?", [row.author_id]);
+        }
+      }
+    } else {
       await db.execute("UPDATE community_posts SET solve_count = solve_count + 1 WHERE id = ?", [postId]);
-      return c.json({ correct: true, answer: row.canonical_answer });
     }
-    return c.json({ correct: false });
+
+    return c.json({ correct: true, answer: row.canonical_answer, awardedXp });
   });
 
   api.post("/community/posts/:id/react", zValidator("json", ReactPostSchema), async (c) => {
@@ -297,16 +679,29 @@ export function createApiRoutes(getDb: (c: any) => SqlDb) {
     const { reaction } = c.req.valid("json");
     const col = reaction === "fire" ? "fire_count" : reaction === "laugh" ? "laugh_count" : "brain_count";
     await db.execute(`UPDATE community_posts SET ${col} = ${col} + 1 WHERE id = ?`, [postId]);
+    const post = await db.queryOne<any>("SELECT author_id FROM community_posts WHERE id = ?", [postId]);
+    if (post?.author_id) {
+      await db.execute("UPDATE players SET qm_karma = qm_karma + 1 WHERE player_id = ?", [post.author_id]);
+    }
     return c.json({ ok: true });
   });
 
   api.post("/community/posts/:id/reply", zValidator("json", ReplyPostSchema), async (c) => {
     const db = getDb(c);
+    const cfg = getAuthConfig(c);
+    const sess = await getBearerSession(c, cfg.sessionSecret);
     const postId = Number(c.req.param("id"));
     const { authorName, body } = c.req.valid("json");
+
+    let finalAuthor = authorName;
+    if (sess) {
+      const pRow = await db.queryOne<any>("SELECT avatar FROM players WHERE player_id = ?", [sess.uid]);
+      finalAuthor = `${pRow?.avatar || "🎤"} @${sess.handle}`;
+    }
+
     await db.execute(
       "INSERT INTO community_replies (post_id, author_name, body, created_at) VALUES (?, ?, ?, ?)",
-      [postId, authorName, body, new Date().toISOString()]
+      [postId, finalAuthor, body, new Date().toISOString()]
     );
     return c.json({ ok: true }, 201);
   });
@@ -317,7 +712,12 @@ export function createApiRoutes(getDb: (c: any) => SqlDb) {
   api.get("/leaderboard", async (c) => {
     const db = getDb(c);
     const topPlayers = await db.queryAll(
-      "SELECT player_id, display_name, avatar, career_xp, qm_karma, matches_played, matches_won, pounce_hits, badges_json FROM players ORDER BY career_xp DESC LIMIT 20"
+      `SELECT p.player_id, p.display_name, p.avatar, p.career_xp, p.qm_karma,
+              p.matches_played, p.matches_won, p.pounce_hits, p.badges_json,
+              u.handle, u.picture_url
+       FROM players p
+       LEFT JOIN auth_users u ON u.player_id = p.player_id
+       ORDER BY p.career_xp DESC LIMIT 20`
     );
     const recentMatches = await db.queryAll(
       "SELECT room_code, pack_title, format, winner_name, winner_score, player_count, finished_at FROM match_history ORDER BY id DESC LIMIT 10"
@@ -327,7 +727,16 @@ export function createApiRoutes(getDb: (c: any) => SqlDb) {
 
   api.post("/players/sync", zValidator("json", SyncPlayerSchema), async (c) => {
     const db = getDb(c);
+    const cfg = getAuthConfig(c);
+    const sess = await getBearerSession(c, cfg.sessionSecret);
     const p = c.req.valid("json");
+    const targetId = sess ? sess.uid : p.playerId;
+
+    // Prevent unauthenticated requests from overwriting a Google-verified account!
+    if (targetId.startsWith("g-") && !sess) {
+      return c.json({ error: "Unauthorized for verified profile" }, 403);
+    }
+
     await db.execute(
       `INSERT INTO players (player_id, display_name, avatar, career_xp, matches_played, matches_won, pounce_hits, badges_json, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -341,7 +750,7 @@ export function createApiRoutes(getDb: (c: any) => SqlDb) {
          badges_json = excluded.badges_json,
          updated_at = excluded.updated_at`,
       [
-        p.playerId,
+        targetId,
         p.displayName,
         p.avatar,
         p.careerXp,

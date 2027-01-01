@@ -89,6 +89,36 @@ CREATE TABLE IF NOT EXISTS community_replies (
   created_at TEXT NOT NULL
 );
 
+-- ============================================================================
+-- GOOGLE SIGN-IN ACCOUNTS, SERVER-VERIFIED CLUE SOLVES & AUTHORED PACKS
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS auth_users (
+  player_id TEXT PRIMARY KEY,
+  google_sub TEXT UNIQUE NOT NULL,
+  handle TEXT UNIQUE NOT NULL,
+  email TEXT NOT NULL,
+  picture_url TEXT,
+  bio TEXT NOT NULL DEFAULT 'Workable Funda Enthusiast',
+  created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_auth_users_handle ON auth_users(handle);
+
+CREATE TABLE IF NOT EXISTS player_clue_solves (
+  player_id TEXT NOT NULL,
+  post_id INTEGER NOT NULL,
+  solved_at TEXT NOT NULL,
+  PRIMARY KEY (player_id, post_id)
+);
+
+CREATE TABLE IF NOT EXISTS pack_authors (
+  pack_id TEXT PRIMARY KEY,
+  author_id TEXT NOT NULL,
+  author_handle TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS idx_replies_post ON community_replies(post_id);
 
 CREATE TABLE IF NOT EXISTS episodes_archive (

@@ -29,7 +29,17 @@ if ((existingPacks?.cnt ?? 0) === 0) {
 const adapter = new NodeSqliteAdapter(sqlite);
 const app = new Hono();
 
-app.route("/api", createApiRoutes(() => adapter));
+app.route(
+  "/api",
+  createApiRoutes(
+    () => adapter,
+    () => ({
+      googleClientId: process.env.GOOGLE_CLIENT_ID || "",
+      sessionSecret: process.env.SESSION_SECRET || "local-dev-kvizzing-secret",
+      allowDevLogin: true,
+    })
+  )
+);
 
 const MIME: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
