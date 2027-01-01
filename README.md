@@ -1,20 +1,25 @@
-# KVizzing Arena (`kvizzing-arena`)
+# KVizzing Arena
 
-> **Zero-login multiplayer quiz web app, SQLite/Cloudflare D1 backend, and offline YouTube transcript pack generator** inspired by *KVizzing with Kumar Varun* — play **5×5 Buzzing Grids**, **Comedians Pounce & Bounce**, and **4-Clue Progressive Connect** with friends!
+> **Unofficial fan-built multiplayer quiz studio, Community Adda & Hall of Fame** celebrating *KVizzing with Kumar Varun* — powered by **Hono + Zod + SQLite / Cloudflare D1**.
 
+- **Live App:** [**https://kvizzing.pages.dev/**](https://kvizzing.pages.dev/)
 - **Backend Architecture Walkthrough:** [`BACKEND_ARCHITECTURE.md`](./BACKEND_ARCHITECTURE.md)
 
 ---
 
-## Playable KV Formats Included
+## Highlights & Playable KV Formats
 
 1. **⚡ Buzzing with KVizzing (`5×5 Buzzer Grid`):**
-   - Ported all 10 original categories (`50` clues) from `BuzzGrid` (*Quiz Down*, *Name is the Same*, *Flagging Off*, *Anagrammed Indian States*, *River Borders*, *Taking Off*, *12-Letter Adjectives*, *Retired Jerseys*, *Anagram Countries*, *Mr. & Mrs. Movies*).
-   - Fastest buzzer (`Spacebar` or mobile red Buzzer) locks the floor; `+Points` if right, `-Half Points` if wrong and floor re-opens for steals!
-2. **🎙️ KVizzing with the Comedians (`Pounce & Bounce`):**
-   - Workable lateral "funda" story clues! Non-active players can secretly **Pounce (`+10` / `-5`)** before the question goes to **Direct & Clockwise Bounce (`+10`, `0` penalty)**.
-3. **🧩 The KViz Show (`4-Clue Progressive Connect`):**
+   - 5×5 buzzer boards (*Quiz Down*, *Name is the Same*, *Flagging Off*, *Anagrammed Indian States*, *River Borders*, *Taking Off*, *Retired Jerseys*, and verified YouTube episode highlights with direct timestamp clip links).
+   - Fastest buzzer (`Spacebar` or mobile red Buzzer) locks the floor; `+Points` if right, `-Half Points` if wrong and floor re-opens for steals.
+2. **🎙️ KVizzing with the Comedians (`Pounce & Bounce` / `Infibounce`):**
+   - Workable lateral "funda" story clues! Non-active players can secretly **Pounce (`+10` / `-5`)** before the question goes to **Direct & Clockwise Bounce (`+10`, `0` penalty)**, plus `"KV: I'll Give It To You!"` host override.
+3. **🔥 Quick Buzzer Sprints (`+10` / `-5`):**
+   - Fastest-finger open buzzer rounds inspired by KVizzing Season finales.
+4. **🧩 The KViz Show (`4-Clue Progressive Connect`):**
    - Crack the hidden connection on Clue 1 for **`+40`**, Clue 2 for **`+30`**, Clue 3 for **`+20`**, or Clue 4 for **`+10`** (`-10` wrong buzz).
+5. **💬 KVizzers Community Adda & 🏆 Hall of Fame:**
+   - Live open-room lobby browser, fan Funda Clue composer (auto-compiled into a playable community pack), 24-Comedian stats leaderboard, all 21 KVizzing tournament editions, 6 panelist rank tiers, and a 520-episode `@KumarVarunOfficial` search archive.
 
 ---
 
