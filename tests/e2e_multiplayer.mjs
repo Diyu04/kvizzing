@@ -66,26 +66,21 @@ async function main() {
     errors.push(`Expected 403 on official pack overwrite, got ${overwriteRes.status}`);
   }
 
-  // 2. Test Mix & Match Custom Game Studio (Solo 5x5 Grid + Pounce Topics)
+  // 2. Test 2-Click Instant Play (Format Only -> Auto-Random Categories!)
   await hostPage.fill("#player-stage-name", "Varun");
   await hostPage.click("#go-solo-btn");
-  await hostPage.waitForSelector("#launch-mix-btn");
-  await hostPage.click("#preset-cinema-5");
-  await hostPage.screenshot({ path: join(OUT_DIR, "mix-studio-grid.png") });
+  await hostPage.waitForSelector('[data-instant-fmt="buzz_grid"]');
+  await hostPage.screenshot({ path: join(OUT_DIR, "quick-format-picker.png") });
 
-  await hostPage.click('[data-mix-fmt="pounce_bounce"]');
-  await hostPage.click('[data-mix-diff="medium"]');
-  await hostPage.click('[data-pick-topic="cinema"]');
-  await hostPage.click('[data-pick-topic="biztech"]');
-  await hostPage.screenshot({ path: join(OUT_DIR, "mix-studio-pounce.png") });
-
-  // Launch Solo Mix & Match Game — drops straight into Question 1!
-  await hostPage.click("#launch-mix-btn");
-  await hostPage.waitForSelector("#bounce-input", { timeout: 4000 });
+  // Click #2 -> Straight into a fresh randomized 5x5 Buzzing Grid!
+  await hostPage.click('[data-instant-fmt="buzz_grid"]');
+  await hostPage.waitForSelector(".tv-wall-grid", { timeout: 4000 });
   await hostPage.click("#leave-studio-btn");
 
-  // 3. Test Exact YouTube Episodes Tab & Multiplayer Invite Flow
+  // Also verify optional Custom Mix & Exact YouTube Episodes tabs
   await hostPage.click("#go-host-btn");
+  await hostPage.click('[data-ptab="custom"]');
+  await hostPage.waitForSelector("#launch-mix-btn");
   await hostPage.click('[data-ptab="exact"]');
   await hostPage.waitForSelector('[data-host-pack="ep-yt-buzzing-25"]');
   await hostPage.waitForTimeout(700);

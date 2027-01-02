@@ -60,7 +60,7 @@ const state = {
   view: "play",        // 'play' | 'adda' | 'hof' | 'profile'
   playStep: "entry",   // 'entry' | 'pick_pack' | 'warmup'
   playMode: "multi",   // 'solo' | 'multi'
-  pickerTab: "mix",    // 'mix' | 'exact' | 'community'
+  pickerTab: "quick",  // 'quick' | 'custom' | 'exact' | 'community'
   mixFormat: "buzz_grid",
   mixDifficulty: "mixed",
   mixCategories: [],
@@ -467,6 +467,31 @@ function fullDisplayName(rawName) {
 // ROOM ACTIONS & REAL-TIME SYNC
 // ============================================================================
 
+async function launchInstantRandomFormat(format, isSolo = false) {
+  state.view = "play";
+  const nameEl = document.getElementById("host-name-field");
+  const raw = stripLeadingAvatar(nameEl?.value || PLAYER_NAME) || (isSolo ? "Player" : "Host");
+  PLAYER_NAME = raw;
+  localStorage.setItem("kv_player_name", raw);
+
+  const res = await apiRequest("/rooms/mix", {
+    method: "POST",
+    body: JSON.stringify({
+      format,
+      difficulty: "mixed",
+      categoryIds: [],
+      topics: [],
+      count: format === "progressive_connect" ? 5 : 8,
+      hostId: PLAYER_ID,
+      hostName: fullDisplayName(raw),
+      isPublic: !isSolo,
+      isSolo,
+    }),
+  });
+  sfx.buzz();
+  enterRoom(res.room, res.version);
+}
+
 async function createMixRoom(isSolo = false) {
   state.view = "play";
   const nameEl = document.getElementById("host-name-field");
@@ -794,6 +819,7 @@ function renderCleanHome(root) {
       localStorage.setItem("kv_player_name", val);
     }
     state.playMode = "solo";
+    state.pickerTab = "quick";
     state.playStep = "pick_pack";
     render();
   });
@@ -805,6 +831,7 @@ function renderCleanHome(root) {
       localStorage.setItem("kv_player_name", val);
     }
     state.playMode = "multi";
+    state.pickerTab = "quick";
     state.playStep = "pick_pack";
     render();
   });
@@ -900,13 +927,75 @@ function renderEpisodePicker(root) {
 
   let bodyHtml = "";
 
-  if (state.pickerTab === "mix") {
-    const FMT_CARDS = [
-      { id: "buzz_grid", icon: "⚡", name: "5×5 Buzzing Grid", desc: "Pick up to 5 categories · 25 tiles (+10 to +50)" },
-      { id: "pounce_bounce", icon: "🎙️", name: "Pounce & Bounce", desc: "Workable lateral stories · +10/-5 Pounce" },
-      { id: "progressive_connect", icon: "🧩", name: "4-Clue Connect", desc: "Crack early for +40 → +30 → +20 → +10" },
-      { id: "rapid_buzzer", icon: "🔥", name: "Quick Buzzer", desc: "Fastest-finger open sprint · +10 / -5" },
-    ];
+  const FMT_CARDS = [
+    {
+      id: "buzz_grid",
+      icon: "⚡",
+      name: "5×5 Buzzing Grid",
+      badge: "5 RANDOM CATEGORIES · 25 TILES",
+      desc: "Classic KV buzzer wall (+10 to +50 pts). Auto-picks 5 fresh categories from our 22-category vault!",
+    },
+    {
+      id: "pounce_bounce",
+      icon: "🎙️",
+      name: "Pounce & Bounce",
+      badge: "8 WORKABLE STORY CLUES",
+      desc: "Signature KVizzing w/ the Comedians format! Work out lateral story clues (+10 / -5 secret Pounce in multiplayer).",
+    },
+    {
+      id: "progressive_connect",
+      icon: "🧩",
+      name: "4-Clue Connect",
+      badge: "5 PROGRESSIVE ROUNDS",
+      desc: "Crack the hidden connection early! Clue 1 = +40 pts, Clue 2 = +30, Clue 3 = +20, Clue 4 = +10.",
+    },
+    {
+      id: "rapid_buzzer",
+      icon: "🔥",
+      name: "Quick Buzzer Sprint",
+      badge: "8 FASTEST-FINGER CLUES",
+      desc: "High-speed open buzzer finale (+10 right / -5 wrong) with a 25-second shot clock!",
+    },
+  ];
+
+  if (state.pickerTab === "quick") {
+    bodyHtml = `
+      <p style="margin:0 0 1.15rem; color:var(--ink-lilac); font-size:0.98rem;">
+        Pick a format and jump straight in — we auto-shuffle fresh categories &amp; balanced questions for you!
+      </p>
+
+      <div class="instant-format-grid">
+        ${FMT_CARDS.map(
+          (f) => `
+          <article class="instant-format-card">
+            <div class="cartridge-banner ${f.id}">
+              <span>${f.icon} ${escapeHtml(f.name.toUpperCase())}</span>
+              <span style="background:rgba(0,0,0,0.28); padding:0.15rem 0.55rem; border-radius:999px;">${f.badge}</span>
+            </div>
+            <div class="cartridge-body">
+              <p style="margin:0; font-size:0.95rem; color:#3B2C59; font-weight:700; line-height:1.45;">${escapeHtml(f.desc)}</p>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; padding-top:0.65rem; border-top:2px dashed #D8C9A3;">
+                <button class="author-link-btn" data-customize-fmt="${f.id}" type="button" style="font-size:0.8rem; color:#6F5E8C;">
+                  &#9881;&#65039; Choose categories/difficulty
+                </button>
+                ${pushBtn(isSoloPick ? "&#127919; PLAY NOW &rarr;" : "&#127916; HOST NOW &rarr;", {
+                  variant: isSoloPick ? "teal" : "gold",
+                  size: "sm",
+                  attrs: `data-instant-fmt="${f.id}"`,
+                })}
+              </div>
+            </div>
+          </article>`
+        ).join("")}
+      </div>
+
+      <div style="display:flex; justify-content:center; gap:0.65rem; flex-wrap:wrap; padding-top:0.5rem;">
+        <button class="arcade-pill" data-ptab="custom" type="button">&#127899;&#65039; Custom Mix &amp; Difficulty</button>
+        <button class="arcade-pill" data-ptab="exact" type="button">&#128250; Play Exact YouTube Episodes (${exactPacks.length})</button>
+        <button class="arcade-pill" data-ptab="community" type="button">&#127775; Community Packs &amp; Creator (${commPacks.length})</button>
+      </div>
+    `;
+  } else if (state.pickerTab === "custom") {
 
     const matchingCount = countMatchingPool({
       format: state.mixFormat,
@@ -1093,8 +1182,8 @@ function renderEpisodePicker(root) {
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.85rem; margin-bottom:1.15rem;">
         <div style="display:flex; align-items:center; gap:0.85rem; flex-wrap:wrap;">
           ${pushBtn("&larr; Back", { id: "back-home-btn", variant: "plum", size: "sm" })}
-          <h1 class="font-arcade" style="margin:0; font-size:1.5rem; text-shadow:0 4px 0 #120629;">
-            ${isSoloPick ? "&#127919; BUILD YOUR SOLO GAME" : "&#127916; SET UP YOUR GAME SHOW"}
+          <h1 class="font-arcade" style="margin:0; font-size:1.55rem; text-shadow:0 4px 0 #120629;">
+            ${isSoloPick ? "&#127919; PICK A FORMAT TO PLAY" : "&#127916; PICK A FORMAT TO HOST"}
           </h1>
         </div>
 
@@ -1103,16 +1192,20 @@ function renderEpisodePicker(root) {
             <button class="arcade-pill ${isSoloPick ? "active" : ""}" id="mode-pill-solo" type="button">&#127919; Solo</button>
             <button class="arcade-pill ${!isSoloPick ? "active" : ""}" id="mode-pill-multi" type="button">&#128101; Multiplayer</button>
           </div>
-          <input id="host-name-field" class="game-input" style="width:150px; padding:0.48rem 0.8rem; font-size:0.9rem;" placeholder="Your Name" value="${escapeHtml(PLAYER_NAME || (isSoloPick ? "Player" : "Host"))}" />
-          ${pushBtn("+ Create Episode", { id: "open-custom-pack-btn", variant: "teal", size: "sm" })}
+          <input id="host-name-field" class="game-input" style="width:145px; padding:0.48rem 0.8rem; font-size:0.9rem;" placeholder="Your Name" value="${escapeHtml(PLAYER_NAME || (isSoloPick ? "Player" : "Host"))}" />
         </div>
       </div>
 
-      <div class="arcade-pills" style="margin-bottom:1.35rem;">
-        <button class="arcade-pill ${state.pickerTab === "mix" ? "active" : ""}" data-ptab="mix" type="button">&#127899;&#65039; Mix &amp; Match (292 Clues)</button>
-        <button class="arcade-pill ${state.pickerTab === "exact" ? "active" : ""}" data-ptab="exact" type="button">&#128250; Exact YouTube Episodes (${exactPacks.length})</button>
-        <button class="arcade-pill ${state.pickerTab === "community" ? "active" : ""}" data-ptab="community" type="button">&#127775; Community Packs (${commPacks.length})</button>
-      </div>
+      ${
+        state.pickerTab !== "quick"
+          ? `<div class="arcade-pills" style="margin-bottom:1.35rem;">
+               <button class="arcade-pill" data-ptab="quick" type="button">&#9889; Instant Play (Auto-Pick)</button>
+               <button class="arcade-pill ${state.pickerTab === "custom" ? "active" : ""}" data-ptab="custom" type="button">&#127899;&#65039; Custom Mix &amp; Difficulty</button>
+               <button class="arcade-pill ${state.pickerTab === "exact" ? "active" : ""}" data-ptab="exact" type="button">&#128250; Exact YouTube Episodes (${exactPacks.length})</button>
+               <button class="arcade-pill ${state.pickerTab === "community" ? "active" : ""}" data-ptab="community" type="button">&#127775; Community &amp; Create (${commPacks.length})</button>
+             </div>`
+          : ""
+      }
 
       ${bodyHtml}
     </div>
@@ -1137,6 +1230,18 @@ function renderEpisodePicker(root) {
     render();
   });
 
+  root.querySelectorAll("[data-instant-fmt]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      launchInstantRandomFormat(btn.dataset.instantFmt, state.playMode === "solo");
+    });
+  });
+  root.querySelectorAll("[data-customize-fmt]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.mixFormat = btn.dataset.customizeFmt;
+      state.pickerTab = "custom";
+      render();
+    });
+  });
   root.querySelectorAll("[data-ptab]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.pickerTab = btn.dataset.ptab;
