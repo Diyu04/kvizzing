@@ -88,19 +88,43 @@ async function main() {
 
   await hostPage.click('[data-host-pack="ep-yt-6th-ed-finale"]');
   await hostPage.waitForSelector("#start-match-btn");
-  const roomCode = new URL(hostPage.url()).searchParams.get("room");
+  const roomPath = new URL(hostPage.url()).pathname;
+  const roomCode = roomPath.split("/")[2];
+  if (!roomPath.startsWith("/room/") || !roomCode || roomCode.length !== 4) {
+    errors.push(`Expected clean /room/ABCD URL, got ${hostPage.url()}`);
+  }
 
-  await friendPage.goto(`${BASE_URL}/?room=${roomCode}`, { waitUntil: "networkidle" });
+  // Friend opens clean /room/ABCD invite URL directly!
+  await friendPage.goto(`${BASE_URL}/room/${roomCode}`, { waitUntil: "networkidle" });
   await friendPage.waitForSelector("#invite-join-form");
   await friendPage.fill("#player-stage-name", "Shakya");
   await friendPage.click("#join-room-btn");
   await friendPage.waitForSelector(".tv-podium");
   await hostPage.waitForFunction(() => document.querySelectorAll(".tv-podium").length === 2, null, { timeout: 4000 });
 
-  // 4. Hall of Fame: Verify ALL 24 Real Comedian Portrait Photos Load Cleanly!
+  // 4. Verify Direct Clean URLs (/adda?clue=1, /hall-of-fame, /hall-of-fame/editions) + Browser Back!
+  await hostPage.goto(`${BASE_URL}/adda?clue=1`, { waitUntil: "networkidle" });
+  await hostPage.waitForSelector("#adda-post-1");
+
   await hostPage.click("#nav-hof-btn");
   await hostPage.waitForSelector(".podium-arena img");
-  await hostPage.waitForTimeout(1200);
+  if (!hostPage.url().endsWith("/hall-of-fame")) {
+    errors.push(`Expected /hall-of-fame URL, got ${hostPage.url()}`);
+  }
+  await hostPage.click('[data-htab="tournaments"]');
+  await hostPage.waitForSelector(".cinema-grid");
+  if (!hostPage.url().endsWith("/hall-of-fame/editions")) {
+    errors.push(`Expected /hall-of-fame/editions URL, got ${hostPage.url()}`);
+  }
+
+  // Test Browser Back button!
+  await hostPage.goBack();
+  await hostPage.waitForSelector(".podium-arena img");
+  if (!hostPage.url().endsWith("/hall-of-fame")) {
+    errors.push(`Expected Back to return to /hall-of-fame, got ${hostPage.url()}`);
+  }
+
+  await hostPage.waitForTimeout(800);
   const brokenImgs = await hostPage.evaluate(() => {
     const imgs = [...document.querySelectorAll("img")];
     return imgs.filter((i) => !i.complete || i.naturalWidth === 0).map((i) => i.src);

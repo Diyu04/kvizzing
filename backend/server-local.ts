@@ -53,18 +53,22 @@ const MIME: Record<string, string> = {
 app.get("*", (c) => {
   const reqPath = c.req.path === "/" ? "/index.html" : c.req.path;
   const safePath = join(ROOT, normalize(reqPath));
-  if (
-    !safePath.startsWith(ROOT) ||
-    safePath.startsWith(join(ROOT, "backend")) ||
-    !existsSync(safePath) ||
-    statSync(safePath).isDirectory()
-  ) {
+  if (!safePath.startsWith(ROOT) || safePath.startsWith(join(ROOT, "backend"))) {
     return c.text("Not Found", 404);
   }
-  const ext = extname(safePath);
-  return new Response(readFileSync(safePath), {
-    headers: { "content-type": MIME[ext] || "application/octet-stream" },
-  });
+  if (existsSync(safePath) && !statSync(safePath).isDirectory()) {
+    const ext = extname(safePath);
+    return new Response(readFileSync(safePath), {
+      headers: { "content-type": MIME[ext] || "application/octet-stream" },
+    });
+  }
+  // SPA fallback for clean client-side routes (/adda, /hall-of-fame, /u/:handle, /room/:code, etc.)
+  if (!extname(reqPath)) {
+    return new Response(readFileSync(join(ROOT, "index.html")), {
+      headers: { "content-type": "text/html; charset=utf-8" },
+    });
+  }
+  return c.text("Not Found", 404);
 });
 
 serve({ fetch: app.fetch, port: PORT, hostname: "127.0.0.1" }, () => {

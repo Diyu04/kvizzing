@@ -327,7 +327,7 @@
       "finalsReached": 3,
       "episodesPlayed": 22,
       "archetype": "3-time Finalist — Lost Movies Final by 1 pt; clutch buzzer player",
-      "photoUrl": "./assets/comics/shantanu-anam.jpg"
+      "photoUrl": "/assets/comics/shantanu-anam.jpg"
     },
     {
       "name": "Nihal Parashar",
@@ -390,7 +390,7 @@
       "finalsReached": 2,
       "episodesPlayed": 12,
       "archetype": "2-time Finale contender (5th Ed & Pop Culture)",
-      "photoUrl": "./assets/comics/tushar-abhichandani.jpg"
+      "photoUrl": "/assets/comics/tushar-abhichandani.jpg"
     },
     {
       "name": "Anuya Jakatdar",
@@ -408,7 +408,7 @@
       "finalsReached": 1,
       "episodesPlayed": 31,
       "archetype": " Buzzing & Movies Finalist — Literature, Fandoms & Wordplay ace",
-      "photoUrl": "./assets/comics/smrutika-panigrahi.jpg"
+      "photoUrl": "/assets/comics/smrutika-panigrahi.jpg"
     },
     {
       "name": "Prashasti Singh",
@@ -426,7 +426,7 @@
       "finalsReached": 1,
       "episodesPlayed": 28,
       "archetype": "Sports Finalist — Corporate, Cricket & Bollywood specialist",
-      "photoUrl": "./assets/comics/rahul-subramanian.jpg"
+      "photoUrl": "/assets/comics/rahul-subramanian.jpg"
     },
     {
       "name": "Sulagna Panigrahi",
@@ -435,7 +435,7 @@
       "finalsReached": 1,
       "episodesPlayed": 23,
       "archetype": "India Edition Finalist — Consistent Buzzing & Comedians contender",
-      "photoUrl": "./assets/comics/sulagna-panigrahi.jpg"
+      "photoUrl": "/assets/comics/sulagna-panigrahi.jpg"
     },
     {
       "name": "Zakir Khan",
@@ -489,7 +489,7 @@
       "finalsReached": 0,
       "episodesPlayed": 13,
       "archetype": "Classic Trivia & European Football brain",
-      "photoUrl": "./assets/comics/siddharth-dudeja.jpg"
+      "photoUrl": "/assets/comics/siddharth-dudeja.jpg"
     },
     {
       "name": "Urooj Ashfaq",
@@ -498,7 +498,7 @@
       "finalsReached": 0,
       "episodesPlayed": 3,
       "archetype": "Friends & Pop-Culture fan favorite",
-      "photoUrl": "./assets/comics/urooj-ashfaq.jpg"
+      "photoUrl": "/assets/comics/urooj-ashfaq.jpg"
     }
   ],
   "rankTiers": [

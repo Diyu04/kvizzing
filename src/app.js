@@ -99,7 +99,148 @@ const state = {
 };
 
 const localFallbackDb = { packs: [], rooms: new Map(), posts: [] };
-const API_BASE = window.KV_API_BASE || "./api";
+const API_BASE = window.KV_API_BASE || "/api";
+
+function extractInviteRoomCode() {
+  const pathMatch = window.location.pathname.match(/^\/room\/([A-Za-z0-9]{4})\/?$/);
+  if (pathMatch) return pathMatch[1].toUpperCase();
+  const qRoom = new URLSearchParams(window.location.search).get("room");
+  return qRoom ? qRoom.toUpperCase().slice(0, 4) : "";
+}
+
+function computeUrlForState() {
+  if (state.view === "profile") {
+    const h = state.viewedProfile?.handle || state.user?.handle || state.viewedProfile?.playerId;
+    return h ? `/u/${encodeURIComponent(h)}` : "/profile";
+  }
+  if (state.view === "adda") {
+    const clue = new URLSearchParams(window.location.search).get("clue");
+    return clue && window.location.pathname.startsWith("/adda") ? `/adda?clue=${encodeURIComponent(clue)}` : "/adda";
+  }
+  if (state.view === "hof") {
+    if (state.hofTab === "tournaments") return "/hall-of-fame/editions";
+    if (state.hofTab === "badges") return "/hall-of-fame/trophies";
+    if (state.hofTab === "archive") return "/hall-of-fame/vault";
+    return "/hall-of-fame";
+  }
+  if (state.room) {
+    return state.room.isSolo ? "/solo/play" : `/room/${state.room.code}`;
+  }
+  if (state.playStep === "warmup") return "/warmup";
+  if (state.playStep === "pick_pack") {
+    const base = state.playMode === "solo" ? "/solo" : "/host";
+    if (state.pickerTab === "custom") return `${base}/custom`;
+    if (state.pickerTab === "exact") return state.playMode === "solo" ? "/solo/episodes" : "/episodes";
+    if (state.pickerTab === "community") return state.playMode === "solo" ? "/solo/packs" : "/packs";
+    return base;
+  }
+  const inv = extractInviteRoomCode();
+  if (inv && !state.ignoreUrlInvite) return `/room/${inv}`;
+  return "/";
+}
+
+function syncBrowserUrl() {
+  if (state.suppressUrlSync) return;
+  const target = computeUrlForState();
+  const current = window.location.pathname + window.location.search;
+  if (target !== current) {
+    window.history.pushState({}, "", target);
+  }
+  // Keep document title descriptive for sharing & browser history!
+  if (state.view === "adda") document.title = "KVizzers Adda Wall — KVizzing Arena";
+  else if (state.view === "hof") document.title = "Hall of Fame — KVizzing Arena";
+  else if (state.view === "profile" && state.viewedProfile) {
+    document.title = `@${state.viewedProfile.handle || state.viewedProfile.displayName} — KVizzing Arena`;
+  } else if (state.room && !state.room.isSolo) {
+    document.title = `Studio ${state.room.code} · ${state.room.packTitle} — KVizzing Arena`;
+  } else if (state.playStep === "pick_pack" && state.pickerTab === "exact") {
+    document.title = "Exact YouTube Episodes — KVizzing Arena";
+  } else {
+    document.title = "KVizzing Arena — Live Multiplayer Comedy Quiz Studio";
+  }
+}
+
+async function applyRouteFromUrl() {
+  const path = window.location.pathname.replace(/\/+$/, "") || "/";
+  const params = new URLSearchParams(window.location.search);
+
+  state.suppressUrlSync = true;
+  try {
+    // 1. Profile (/u/:handle or ?user=:handle)
+    const uMatch = path.match(/^\/u\/([^/]+)$/);
+    const userParam = uMatch ? decodeURIComponent(uMatch[1]) : params.get("user");
+    if (userParam) {
+      await openProfileView(userParam);
+      return;
+    }
+
+    // 2. Community Adda (/adda)
+    if (path === "/adda") {
+      await switchView("adda");
+      const clueId = params.get("clue");
+      if (clueId) {
+        setTimeout(() => {
+          document.getElementById(`adda-post-${clueId}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 80);
+      }
+      return;
+    }
+
+    // 3. Hall of Fame (/hall-of-fame/*)
+    if (path.startsWith("/hall-of-fame")) {
+      if (path.endsWith("/editions")) state.hofTab = "tournaments";
+      else if (path.endsWith("/trophies")) state.hofTab = "badges";
+      else if (path.endsWith("/vault")) state.hofTab = "archive";
+      else state.hofTab = "comics";
+      await switchView("hof");
+      return;
+    }
+
+    // 4. Play sub-routes (/warmup, /solo, /host, /episodes, /packs, /room/:code)
+    state.view = "play";
+    document.querySelectorAll(".hud-tab").forEach((b) => b.classList.remove("active"));
+    document.getElementById("nav-play-btn")?.classList.add("active");
+
+    if (path === "/warmup") {
+      state.room = null;
+      state.playStep = "warmup";
+    } else if (path === "/episodes" || path === "/solo/episodes") {
+      state.room = null;
+      state.playMode = path.startsWith("/solo") ? "solo" : "multi";
+      state.playStep = "pick_pack";
+      state.pickerTab = "exact";
+    } else if (path === "/packs" || path === "/solo/packs") {
+      state.room = null;
+      state.playMode = path.startsWith("/solo") ? "solo" : "multi";
+      state.playStep = "pick_pack";
+      state.pickerTab = "community";
+    } else if (path.startsWith("/solo")) {
+      if (!state.room) {
+        state.playMode = "solo";
+        state.playStep = "pick_pack";
+        state.pickerTab = path.endsWith("/custom") ? "custom" : "quick";
+      }
+    } else if (path.startsWith("/host")) {
+      state.room = null;
+      state.playMode = "multi";
+      state.playStep = "pick_pack";
+      state.pickerTab = path.endsWith("/custom") ? "custom" : "quick";
+    } else if (path.startsWith("/room/")) {
+      const rCode = path.split("/")[2]?.toUpperCase().slice(0, 4);
+      if (state.room?.code !== rCode) {
+        state.room = null;
+        state.ignoreUrlInvite = false;
+        state.playStep = "entry";
+      }
+    } else {
+      if (!extractInviteRoomCode()) state.room = null;
+      state.playStep = "entry";
+    }
+    render();
+  } finally {
+    state.suppressUrlSync = false;
+  }
+}
 
 async function apiRequest(path, options = {}) {
   if (state.backendMode === "local-fallback") {
@@ -281,11 +422,6 @@ async function openProfileView(idOrHandle) {
     state.viewedProfile = res.profile;
     state.editingProfile = false;
     state.view = "profile";
-    if (res.profile?.handle) {
-      const url = new URL(window.location.href);
-      url.searchParams.set("user", res.profile.handle);
-      window.history.replaceState({}, "", url);
-    }
     document.querySelectorAll(".hud-tab").forEach((b) => b.classList.remove("active"));
     render();
   } catch (err) {
@@ -295,7 +431,7 @@ async function openProfileView(idOrHandle) {
 
 async function initBackend() {
   try {
-    state.hof = await fetch("./src/data/hall-of-fame.json").then((r) => r.json());
+    state.hof = await fetch("/src/data/hall-of-fame.json").then((r) => r.json());
   } catch {
     state.hof = null;
   }
@@ -326,7 +462,7 @@ async function initBackend() {
     }
   } catch {
     state.backendMode = "local-fallback";
-    const seed = await fetch("./src/data/seed-packs.json").then((r) => r.json());
+    const seed = await fetch("/src/data/seed-packs.json").then((r) => r.json());
     localFallbackDb.packs = seed;
     state.packs = seed;
   }
@@ -558,11 +694,6 @@ function enterRoom(roomObj, version) {
   state.room = roomObj;
   state.roomVersion = version;
   state.actingPlayerId = PLAYER_ID;
-  if (!roomObj.isSolo) {
-    const url = new URL(window.location.href);
-    url.searchParams.set("room", roomObj.code);
-    window.history.replaceState({}, "", url);
-  }
 
   if (state.pollTimer) clearInterval(state.pollTimer);
   if (state.backendMode === "sqlite-api" && !roomObj.isSolo) {
@@ -678,11 +809,6 @@ function reactToGameEvent(ev) {
 
 async function switchView(nextView) {
   state.view = nextView;
-  const url = new URL(window.location.href);
-  if (nextView !== "profile" && url.searchParams.has("user")) {
-    url.searchParams.delete("user");
-    window.history.replaceState({}, "", url);
-  }
   document.querySelectorAll(".hud-tab").forEach((b) => b.classList.remove("active"));
   if (nextView === "play") document.getElementById("nav-play-btn")?.classList.add("active");
   if (nextView === "adda") document.getElementById("nav-adda-btn")?.classList.add("active");
@@ -704,6 +830,7 @@ async function switchView(nextView) {
 }
 
 function render() {
+  syncBrowserUrl();
   const root = document.getElementById("app-root");
   if (state.view === "profile") return renderContestantProfile(root);
   if (state.view === "adda") return renderCommunityAdda(root);
@@ -723,7 +850,7 @@ function render() {
 // ============================================================================
 
 function renderCleanHome(root) {
-  const urlCode = (new URLSearchParams(window.location.search).get("room") || "").toUpperCase().slice(0, 4);
+  const urlCode = extractInviteRoomCode();
   const isInviteFlow = urlCode.length === 4 && !state.ignoreUrlInvite;
   const bulbs = Array.from({ length: 12 }, () => `<span class="bulb"></span>`).join("");
 
@@ -1327,7 +1454,7 @@ function renderEpisodePicker(root) {
 function renderGreenRoom(root, room) {
   const me = room.players.find((p) => p.id === PLAYER_ID);
   const isHost = Boolean(me?.isHost);
-  const inviteUrl = `${window.location.origin}${window.location.pathname}?room=${room.code}`;
+  const inviteUrl = `${window.location.origin}/room/${room.code}`;
 
   root.innerHTML = `
     <div style="max-width:650px; margin:1.5rem auto;">
@@ -1837,11 +1964,10 @@ function bindStageActions() {
 function exitRoom() {
   state.view = "play";
   state.playStep = "entry";
+  state.ignoreUrlInvite = true;
   if (state.pollTimer) clearInterval(state.pollTimer);
   state.room = null;
-  const url = new URL(window.location.href);
-  url.searchParams.delete("room");
-  window.history.replaceState({}, "", url);
+  window.history.pushState({}, "", "/");
   switchView("play");
 }
 
@@ -1928,8 +2054,9 @@ function renderCommunityAdda(root) {
               : `sticky-banter-card ${stickyPalette[idx % stickyPalette.length]}`;
 
             const replyOpen = Boolean(state.openReplyForPost[post.id]);
+            const highlightedClue = new URLSearchParams(window.location.search).get("clue") === String(post.id);
             return `
-              <article class="${cardClass}">
+              <article id="adda-post-${post.id}" class="${cardClass}" style="${highlightedClue ? "outline:4px solid var(--gold); box-shadow:0 0 32px rgba(255,208,0,0.45), 0 10px 0 #120629;" : ""}">
                 <span class="thumbtack"></span>
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.55rem;">
                   <span style="font-size:0.82rem; font-weight:900;">
@@ -1963,6 +2090,7 @@ function renderCommunityAdda(root) {
                   <button class="sticker-pop" data-react="${post.id}:laugh" type="button">&#128514; ${post.laugh_count}</button>
                   <button class="sticker-pop" data-react="${post.id}:brain" type="button">&#129504; ${post.brain_count}</button>
                   <button class="sticker-pop" data-toggle-reply="${post.id}" type="button">&#128172; Reply (${(post.replies || []).length})</button>
+                  <button class="sticker-pop" data-share-post="${post.id}" type="button" title="Copy direct link to this card">&#128279;</button>
                   ${isClue ? `<span class="mono" style="font-size:0.76rem; opacity:0.75; margin-left:auto;">&#9889; ${post.solve_count} cracked</span>` : ""}
                 </div>
 
@@ -2017,6 +2145,15 @@ function renderCommunityAdda(root) {
       const id = btn.dataset.toggleReply;
       state.openReplyForPost[id] = !state.openReplyForPost[id];
       render();
+    });
+  });
+  root.querySelectorAll("[data-share-post]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const shareUrl = `${window.location.origin}/adda?clue=${btn.dataset.sharePost}`;
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        btn.textContent = "Copied ✓";
+      } catch {}
     });
   });
   root.querySelectorAll(".adda-reply-form").forEach((form) => {
@@ -2509,7 +2646,7 @@ function renderContestantProfile(root) {
   `;
 
   document.getElementById("share-profile-btn")?.addEventListener("click", async (e) => {
-    const shareUrl = `${window.location.origin}${window.location.pathname}?user=${encodeURIComponent(p.handle)}`;
+    const shareUrl = `${window.location.origin}/u/${encodeURIComponent(p.handle)}`;
     try {
       await navigator.clipboard.writeText(shareUrl);
       e.target.textContent = "Link Copied ✓";
@@ -2827,11 +2964,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   });
 
+  window.addEventListener("popstate", () => {
+    applyRouteFromUrl();
+  });
+
   await initBackend();
-  const initialUserParam = new URLSearchParams(window.location.search).get("user");
-  if (initialUserParam) {
-    await openProfileView(initialUserParam);
-  } else {
-    render();
-  }
+  await applyRouteFromUrl();
 });
