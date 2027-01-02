@@ -19,20 +19,61 @@ const QUICK_STICKERS = [
   "No Googling! 👀",
 ];
 
-const WARMUP_CARDS = [
-  {
-    clue: "Before winning two Oscars, this composer played keyboard jingles for Leo Coffee and MRF Tyres in Chennai under his birth name Dileep Kumar—until Mani Ratnam handed him 'Roja' in 1992.",
-    hint: "Mozart of Madras",
-    answer: "A. R. Rahman",
-    aliases: ["AR Rahman", "Rahman"],
-  },
-  {
-    clue: "NASA named the final phase of this spacecraft's mission its 'Grand Finale'—22 dives between Saturn and its rings before plunging into the planet in 2017.",
-    hint: "KP's World Cup 2026 winning buzzer",
-    answer: "Cassini",
-    aliases: ["Cassini Huygens"],
-  },
+const BACKSTAGE_FACTS = [
+  "KV Trivia: Ashish Shakya buzzed Severus Snape in 0.28 seconds in Buzzing Ep. 28!",
+  "KV Trivia: Rohan Joshi ('Mojorojo') holds a record 6 KVizzing Championship titles across 59 episodes!",
+  "KV Trivia: Biswa's India Quiz victory speech thanked Rohan & Ashish for not participating!",
+  "KV Trivia: Kenny Sebastian studied for 1 single day before winning the MELA Edition Finale!",
 ];
+
+function loadCompletedPacks() {
+  try {
+    return JSON.parse(localStorage.getItem("kv_completed_packs") || "{}");
+  } catch {
+    return {};
+  }
+}
+
+function saveCompletedPacks(map) {
+  localStorage.setItem("kv_completed_packs", JSON.stringify(map));
+}
+
+function recordPackCompletion(room, myScore) {
+  if (!room?.packId || room.packId === "mix-and-match") return;
+  const packMeta = state.packs.find((p) => p.id === room.packId);
+  const qCnt = packMeta?.question_count || 7;
+  const maxRef = room.format === "buzz_grid" ? 350 : room.format === "progressive_connect" ? qCnt * 30 : qCnt * 10;
+  const ratio = myScore / Math.max(10, maxRef);
+  const stars = ratio >= 0.65 ? 3 : ratio >= 0.35 ? 2 : 1;
+
+  const map = loadCompletedPacks();
+  const prev = map[room.packId];
+  map[room.packId] = {
+    bestScore: prev ? Math.max(prev.bestScore, myScore) : myScore,
+    stars: prev ? Math.max(prev.stars, stars) : stars,
+  };
+  saveCompletedPacks(map);
+}
+
+function getDailyChallenge() {
+  const now = new Date();
+  const todayIso = now.toISOString().slice(0, 10);
+  const utcDays = Math.floor(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) / 86_400_000);
+  const dayNumber = Math.max(1, utcDays - 20540);
+  const pool = QUESTION_BANK.pounceQuestions;
+  const dailyCard = pool[(dayNumber * 41) % pool.length];
+
+  let saved = { lastDate: "", streak: 0, usedHint: false, solveSecs: 0 };
+  try {
+    saved = { ...saved, ...JSON.parse(localStorage.getItem("kv_daily_v1") || "{}") };
+  } catch {}
+
+  const yesterdayIso = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+  const solvedToday = saved.lastDate === todayIso;
+  const activeStreak = solvedToday || saved.lastDate === yesterdayIso ? saved.streak : 0;
+
+  return { todayIso, yesterdayIso, dayNumber, dailyCard, saved, solvedToday, activeStreak };
+}
 
 let PLAYER_ID = (() => {
   let id = localStorage.getItem("kv_player_uid");
@@ -274,6 +315,17 @@ function applyAuthenticatedUser(token, profile) {
     for (const pid of profile.solvedPostIds || []) {
       if (!state.solvedPostAnswers[pid]) state.solvedPostAnswers[pid] = "Cracked ✓";
     }
+    if (profile.completedPacks) {
+      const localMap = loadCompletedPacks();
+      for (const [pkId, val] of Object.entries(profile.completedPacks)) {
+        const cur = localMap[pkId];
+        localMap[pkId] = {
+          bestScore: cur ? Math.max(cur.bestScore, val.bestScore) : val.bestScore,
+          stars: cur ? Math.max(cur.stars, val.stars) : val.stars,
+        };
+      }
+      saveCompletedPacks(localMap);
+    }
   }
   syncAuthHudButton();
   syncCareerRankPill();
@@ -491,6 +543,7 @@ async function syncCareerToBackend() {
         matchesWon: profile.matchesWon,
         pounceHits: profile.pounceHits,
         badges: profile.unlockedBadges,
+        completedPacks: loadCompletedPacks(),
       }),
     });
   } catch {}
@@ -809,6 +862,7 @@ function trackCareerDiff(prevRoom, nextRoom) {
     matchFinished = true;
     const top = Math.max(...nextRoom.players.map((p) => p.score));
     wonMatch = nextMe.score === top && top > 0;
+    recordPackCompletion(nextRoom, nextMe.score);
   }
 
   if (delta > 0 || pounceHit || matchFinished) {
@@ -910,6 +964,7 @@ function syncHudActiveTab() {
 function render() {
   syncBrowserUrl();
   syncHudActiveTab();
+  document.body.classList.toggle("in-live-game", Boolean(state.view === "play" && state.room && state.room.status === "playing"));
   const root = document.getElementById("app-root");
   if (state.view === "profile") return renderContestantProfile(root);
   if (state.view === "adda") return renderCommunityAdda(root);
@@ -993,8 +1048,16 @@ function renderCleanHome(root) {
       </div>
 
       <button id="try-warmup-link" class="mystery-warmup-peek" type="button">
-        <span style="font-size:1.35rem;">&#127183;</span>
-        <span>Quick 30-Sec Daily Warmup Clue (+5 XP) &rarr;</span>
+        <span style="font-size:1.35rem;">${getDailyChallenge().solvedToday ? "✅" : "🃏"}</span>
+        <span>
+          ${
+            (() => {
+              const dc = getDailyChallenge();
+              if (dc.solvedToday) return `Daily KVizzing #${dc.dayNumber} Cracked! · 🔥 ${dc.activeStreak}-Day Streak &rarr;`;
+              return `Daily KVizzing #${dc.dayNumber} (+10 XP)${dc.activeStreak > 0 ? ` · 🔥 ${dc.activeStreak}d Streak` : ""} &rarr;`;
+            })()
+          }
+        </span>
       </button>
     </div>
 
@@ -1096,6 +1159,7 @@ function renderFeaturedEpisodesStrip() {
   const exactAll = state.packs.filter(isExactEpPack);
   if (!exactAll.length) return "";
 
+  const completedMap = loadCompletedPacks();
   const picks = SPOTLIGHT_IDS.map((id) => exactAll.find((p) => p.id === id)).filter(Boolean);
   const cards = (picks.length >= 4 ? picks : exactAll.slice(0, 4)).slice(0, 4);
 
@@ -1111,26 +1175,30 @@ function renderFeaturedEpisodesStrip() {
 
       <div class="featured-ep-grid">
         ${cards
-          .map(
-            (p) => `
+          .map((p) => {
+            const comp = completedMap[p.id];
+            return `
           <article class="cinema-card">
             ${
               p.videoId
                 ? `<div class="cinema-thumb">
                      <img src="https://i.ytimg.com/vi/${escapeHtml(p.videoId)}/hqdefault.jpg" alt="${escapeHtml(p.title)}" />
-                     <span class="year-pill">${p.question_count} Qs</span>
+                     <span class="year-pill">${comp ? `✓ ${"⭐".repeat(comp.stars)} ${comp.bestScore}p` : `${p.question_count} Qs`}</span>
                      <span class="winner-ribbon">${formatName(p.format)}</span>
                    </div>`
                 : ""
-            }
+            }`;
+          })
+          .map(
+            (topHtml, i) => `${topHtml}
             <div style="padding:0.85rem 0.95rem; display:flex; flex-direction:column; justify-content:space-between; flex:1; gap:0.55rem;">
               <div>
-                <h3 class="font-show" style="margin:0 0 0.25rem; font-size:1rem; font-weight:700; line-height:1.3;">${escapeHtml(p.title)}</h3>
-                ${p.panelists ? `<div style="font-size:0.74rem; color:#6F5E8C; font-weight:800;">ft. ${escapeHtml(p.panelists)}</div>` : ""}
+                <h3 class="font-show" style="margin:0 0 0.25rem; font-size:1rem; font-weight:700; line-height:1.3;">${escapeHtml(cards[i].title)}</h3>
+                ${cards[i].panelists ? `<div style="font-size:0.74rem; color:#6F5E8C; font-weight:800;">ft. ${escapeHtml(cards[i].panelists)}</div>` : ""}
               </div>
               <div style="display:flex; gap:0.4rem; padding-top:0.5rem; border-top:2px dashed #D8C9A3;">
-                ${pushBtn("&#127919; Solo", { variant: "teal", size: "sm", attrs: `data-home-solo-ep="${escapeHtml(p.id)}" style="flex:1;"` })}
-                ${pushBtn("&#127916; Host", { variant: "gold", size: "sm", attrs: `data-home-host-ep="${escapeHtml(p.id)}" style="flex:1;"` })}
+                ${pushBtn("&#127919; Solo", { variant: "teal", size: "sm", attrs: `data-home-solo-ep="${escapeHtml(cards[i].id)}" style="flex:1;"` })}
+                ${pushBtn("&#127916; Host", { variant: "gold", size: "sm", attrs: `data-home-host-ep="${escapeHtml(cards[i].id)}" style="flex:1;"` })}
               </div>
             </div>
           </article>`
@@ -1146,25 +1214,52 @@ function renderFeaturedEpisodesStrip() {
 // ============================================================================
 
 function renderSoloWarmup(root) {
-  const wCard = WARMUP_CARDS[state.warmupIdx % WARMUP_CARDS.length];
+  const dc = getDailyChallenge();
+  const isPractice = Boolean(state.practiceMode);
+  const pool = QUESTION_BANK.pounceQuestions;
+  const wCard = isPractice
+    ? pool[(dc.dayNumber * 41 + 7 + state.warmupIdx * 13) % pool.length]
+    : dc.dailyCard;
+  const hintText = wCard.fundaHint || wCard.hint || "Think laterally — workable hai!";
+  const isSolved = isPractice ? state.warmupSolved : dc.solvedToday;
+
+  if (!state.dailyStartedAt) state.dailyStartedAt = Date.now();
+
   root.innerHTML = `
-    <div style="max-width:600px; margin:1.5rem auto;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.1rem;">
+    <div style="max-width:620px; margin:1.5rem auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1.1rem;">
         ${pushBtn("&larr; Back to Stage", { id: "back-entry-btn", variant: "plum", size: "sm" })}
-        ${pushBtn("Next Card &#8635;", { id: "next-warmup-btn", variant: "cream", size: "sm" })}
+        <div style="display:flex; gap:0.5rem; align-items:center;">
+          <span class="ticket-xp" style="cursor:default;">&#128293; ${dc.activeStreak}-DAY STREAK</span>
+          ${isSolved ? pushBtn("Bonus Practice Clue &#8635;", { id: "next-warmup-btn", variant: "cream", size: "sm" }) : ""}
+        </div>
       </div>
 
       <div class="studio-cue-card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
-          <span class="show-ribbon" style="margin:0; background:var(--ink-dark); color:var(--gold);">DAILY FUNDA CUE-CARD</span>
-          <span class="font-arcade" style="font-size:0.8rem; color:#9A0B34;">+5 XP</span>
+          <span class="show-ribbon" style="margin:0; background:var(--ink-dark); color:var(--gold);">
+            ${isPractice ? `BONUS PRACTICE CLUE #${state.warmupIdx + 1}` : `DAILY KVIZZING #${dc.dayNumber} · ${dc.todayIso}`}
+          </span>
+          <span class="font-arcade" style="font-size:0.8rem; color:#9A0B34;">${isPractice ? "+5 XP" : "+10 XP"}</span>
         </div>
         <p class="font-show" style="font-size:1.24rem; font-weight:700; line-height:1.5; margin:0 0 1.25rem;">${escapeHtml(wCard.clue)}</p>
-        ${state.warmupHint ? `<div style="background:#FFF3B0; border:2px dashed #A66800; padding:0.6rem 0.9rem; border-radius:12px; margin-bottom:1rem; font-weight:800;">&#128161; KV's Hint: ${escapeHtml(wCard.hint)}</div>` : ""}
+        ${state.warmupHint ? `<div style="background:#FFF3B0; border:2px dashed #A66800; padding:0.6rem 0.9rem; border-radius:12px; margin-bottom:1rem; font-weight:800;">&#128161; KV's Hint: ${escapeHtml(hintText)}</div>` : ""}
 
         ${
-          state.warmupSolved
-            ? `<div class="rubber-stamp">&#10003; WORKABLE! ANSWER: ${escapeHtml(wCard.answer)} (+5 XP)</div>`
+          isSolved
+            ? `
+              <div class="answer-slam-banner" style="margin-bottom:0.9rem;">
+                <div>
+                  <div class="font-arcade" style="font-size:0.72rem; color:var(--gold);">&#10003; WORKABLE CRACK!</div>
+                  <div class="font-arcade" style="font-size:1.35rem; color:#FFF;">${escapeHtml(wCard.answer)}</div>
+                </div>
+                <span style="font-size:1.7rem;">&#128293;</span>
+              </div>
+              <div style="display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center;">
+                ${!isPractice ? pushBtn("&#128242; Share Daily Result", { id: "share-daily-btn", variant: "teal", size: "sm" }) : ""}
+                ${pushBtn("Play Full 8-Clue Episode &rarr;", { id: "daily-go-full-btn", variant: "gold", size: "sm" })}
+              </div>
+            `
             : `<form id="warmup-form" style="display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center;">
                  <input id="warmup-ans" class="game-input" style="flex:1; min-width:180px;" placeholder="Type your workable guess..." autofocus />
                  ${pushBtn("Crack It!", { variant: "gold", type: "submit" })}
@@ -1176,14 +1271,31 @@ function renderSoloWarmup(root) {
   `;
 
   document.getElementById("back-entry-btn").addEventListener("click", () => {
+    state.practiceMode = false;
     state.playStep = "entry";
     render();
   });
-  document.getElementById("next-warmup-btn").addEventListener("click", () => {
-    state.warmupIdx = (state.warmupIdx + 1) % WARMUP_CARDS.length;
+  document.getElementById("next-warmup-btn")?.addEventListener("click", () => {
+    state.practiceMode = true;
+    state.warmupIdx = state.warmupIdx + 1;
     state.warmupSolved = false;
     state.warmupHint = false;
     render();
+  });
+  document.getElementById("daily-go-full-btn")?.addEventListener("click", () => {
+    state.practiceMode = false;
+    launchInstantRandomFormat("pounce_bounce", true);
+  });
+  document.getElementById("share-daily-btn")?.addEventListener("click", async () => {
+    const fresh = getDailyChallenge();
+    const secs = fresh.saved.solveSecs || 12;
+    const hTag = fresh.saved.usedHint ? "💡 1 Hint" : "⚡ No Hints";
+    const text = `🎙️ Daily KVizzing #${fresh.dayNumber}\n🟩 Cracked in ${secs}s · ${hTag} (🔥 ${fresh.activeStreak}-Day Streak)\nPlay today's clue: ${window.location.origin}/warmup`;
+    try {
+      await navigator.clipboard.writeText(text);
+      const front = document.querySelector("#share-daily-btn .push-front");
+      if (front) front.textContent = "Copied Daily Card ✓";
+    } catch {}
   });
   document.getElementById("warmup-hint-btn")?.addEventListener("click", () => {
     state.warmupHint = true;
@@ -1193,17 +1305,33 @@ function renderSoloWarmup(root) {
     e.preventDefault();
     const guess = document.getElementById("warmup-ans").value;
     if (isAnswerMatch(guess, wCard.answer, wCard.aliases)) {
-      state.warmupSolved = true;
-      const { newlyUnlocked } = recordCareerEvent({ pointsDelta: 5 });
+      if (isPractice) {
+        state.warmupSolved = true;
+      } else {
+        const solveSecs = Math.max(2, Math.round((Date.now() - (state.dailyStartedAt || Date.now())) / 1000));
+        const nextStreak = dc.saved.lastDate === dc.yesterdayIso ? dc.saved.streak + 1 : 1;
+        localStorage.setItem(
+          "kv_daily_v1",
+          JSON.stringify({
+            lastDate: dc.todayIso,
+            streak: nextStreak,
+            usedHint: Boolean(state.warmupHint),
+            solveSecs,
+          })
+        );
+      }
+      const { newlyUnlocked } = recordCareerEvent({ pointsDelta: isPractice ? 5 : 10 });
       syncCareerRankPill();
       showBadgeUnlockToast(newlyUnlocked);
       syncCareerToBackend();
       sfx.correct();
       burstConfetti();
+      spawnActionBanner(isPractice ? "🎯 +5 XP!" : "🔥 DAILY CRACKED! +10 XP", "good");
       render();
     } else {
       sfx.wrong();
       triggerStageShake();
+      spawnActionBanner("💥 NOT QUITE — TRY AGAIN!", "bad");
     }
   });
 }
@@ -1420,7 +1548,21 @@ function renderEpisodePicker(root) {
       return sOk && qOk;
     });
 
+    const completedMap = loadCompletedPacks();
+    const conqueredCount = exactPacks.filter((p) => Boolean(completedMap[p.id])).length;
+    const conquestPct = exactPacks.length ? Math.round((conqueredCount / exactPacks.length) * 100) : 0;
+
     bodyHtml = `
+      <div style="background:#24114D; border:2.5px solid rgba(255,208,0,0.4); border-radius:16px; padding:0.75rem 1.1rem; margin-bottom:1.1rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.8rem;">
+        <div style="font-size:0.88rem;">
+          <strong class="font-arcade" style="color:var(--gold);">&#127942; EPISODE CONQUEST: ${conqueredCount} / ${exactPacks.length}</strong>
+          <span style="color:var(--ink-lilac); margin-left:0.5rem;">Complete episodes to earn ⭐⭐⭐ stamps!</span>
+        </div>
+        <div style="width:220px; max-width:100%;" class="shot-bar">
+          <div class="shot-bar-fill" style="width:${conquestPct}%; background:var(--gold);"></div>
+        </div>
+      </div>
+
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.25rem;">
         <div class="arcade-pills">
           <button class="arcade-pill ${state.exactSeries === "all" ? "active" : ""}" data-eseries="all" type="button">All (${exactPacks.length})</button>
@@ -1435,14 +1577,15 @@ function renderEpisodePicker(root) {
 
       <div class="cinema-grid">
         ${filteredExact
-          .map(
-            (p) => `
-          <article class="cinema-card">
+          .map((p) => {
+            const comp = completedMap[p.id];
+            return `
+          <article class="cinema-card" style="${comp ? "border-color:#047857;" : ""}">
             ${
               p.videoId
                 ? `<div class="cinema-thumb">
                      <img src="https://i.ytimg.com/vi/${escapeHtml(p.videoId)}/hqdefault.jpg" alt="${escapeHtml(p.title)}" loading="lazy" />
-                     <span class="year-pill">${p.question_count} Qs</span>
+                     <span class="year-pill" style="${comp ? "background:#047857; color:#FFF; font-weight:800;" : ""}">${comp ? `✓ ${"⭐".repeat(comp.stars)} · ${comp.bestScore}p` : `${p.question_count} Qs`}</span>
                      <span class="winner-ribbon">${formatName(p.format)}</span>
                    </div>`
                 : ""
@@ -1457,12 +1600,13 @@ function renderEpisodePicker(root) {
                 ${p.panelists ? `<div style="font-size:0.78rem; color:#6F5E8C; font-weight:800; margin-bottom:0.35rem;">ft. ${escapeHtml(p.panelists)}</div>` : ""}
                 <p style="margin:0; font-size:0.84rem; color:#4C3D69;">${escapeHtml(p.description)}</p>
               </div>
-              <div style="padding-top:0.65rem; border-top:2px dashed #D8C9A3; display:flex; justify-content:flex-end;">
-                ${pushBtn(isSoloPick ? "&#127919; Play Episode &rarr;" : "Host Episode &rarr;", { variant: isSoloPick ? "teal" : "gold", size: "sm", attrs: `data-host-pack="${escapeHtml(p.id)}"` })}
+              <div style="padding-top:0.65rem; border-top:2px dashed #D8C9A3; display:flex; gap:0.45rem;">
+                ${pushBtn("&#127919; Play Solo", { variant: "teal", size: "sm", attrs: `data-solo-pack="${escapeHtml(p.id)}" style="flex:1;"` })}
+                ${pushBtn("&#127916; Host Room", { variant: "gold", size: "sm", attrs: `data-multi-pack="${escapeHtml(p.id)}" style="flex:1;"` })}
               </div>
             </div>
-          </article>`
-          )
+          </article>`;
+          })
           .join("")}
       </div>
     `;
@@ -1498,32 +1642,45 @@ function renderEpisodePicker(root) {
     `;
   }
 
+  const isDedicatedEpisodesView = state.pickerTab === "exact";
   root.innerHTML = `
     <div>
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.85rem; margin-bottom:1.15rem;">
         <div style="display:flex; align-items:center; gap:0.85rem; flex-wrap:wrap;">
-          ${pushBtn("&larr; Back", { id: "back-home-btn", variant: "plum", size: "sm" })}
-          <h1 class="font-arcade" style="margin:0; font-size:1.55rem; text-shadow:0 4px 0 #120629;">
-            ${isSoloPick ? "&#127919; PICK A FORMAT TO PLAY" : "&#127916; PICK A FORMAT TO HOST"}
-          </h1>
+          ${isDedicatedEpisodesView ? "" : pushBtn("&larr; Back", { id: "back-home-btn", variant: "plum", size: "sm" })}
+          <div>
+            <h1 class="font-arcade" style="margin:0; font-size:${isDedicatedEpisodesView ? "1.85rem" : "1.55rem"}; text-shadow:0 4px 0 #120629;">
+              ${
+                isDedicatedEpisodesView
+                  ? `&#128250; PLAY ${exactPacks.length} YOUTUBE EPISODES`
+                  : isSoloPick
+                  ? "&#127919; PICK A FORMAT TO PLAY"
+                  : "&#127916; PICK A FORMAT TO HOST"
+              }
+            </h1>
+            ${isDedicatedEpisodesView ? `<p style="margin:0.15rem 0 0; font-size:0.9rem; color:var(--ink-lilac);">Step into the hot seat on real <strong>@KumarVarunOfficial</strong> episodes — play Solo instantly or Host with friends!</p>` : ""}
+          </div>
         </div>
 
         <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
-          <div class="arcade-pills">
-            <button class="arcade-pill ${isSoloPick ? "active" : ""}" id="mode-pill-solo" type="button">&#127919; Solo</button>
-            <button class="arcade-pill ${!isSoloPick ? "active" : ""}" id="mode-pill-multi" type="button">&#128101; Multiplayer</button>
-          </div>
+          ${
+            isDedicatedEpisodesView
+              ? pushBtn("&#9889; Random Format Mix", { id: "ep-to-quick-btn", variant: "plum", size: "sm" })
+              : `<div class="arcade-pills">
+                   <button class="arcade-pill ${isSoloPick ? "active" : ""}" id="mode-pill-solo" type="button">&#127919; Solo</button>
+                   <button class="arcade-pill ${!isSoloPick ? "active" : ""}" id="mode-pill-multi" type="button">&#128101; Multiplayer</button>
+                 </div>`
+          }
           <input id="host-name-field" class="game-input" style="width:145px; padding:0.48rem 0.8rem; font-size:0.9rem;" placeholder="Your Name" value="${escapeHtml(PLAYER_NAME || (isSoloPick ? "Player" : "Host"))}" />
         </div>
       </div>
 
       ${
-        state.pickerTab !== "quick"
+        !isDedicatedEpisodesView && state.pickerTab !== "quick"
           ? `<div class="arcade-pills" style="margin-bottom:1.35rem;">
                <button class="arcade-pill" data-ptab="quick" type="button">&#9889; Instant Play (Auto-Pick)</button>
                <button class="arcade-pill ${state.pickerTab === "custom" ? "active" : ""}" data-ptab="custom" type="button">&#127899;&#65039; Custom Mix &amp; Difficulty</button>
-               <button class="arcade-pill ${state.pickerTab === "exact" ? "active" : ""}" data-ptab="exact" type="button">&#128250; Exact YouTube Episodes (${exactPacks.length})</button>
-               <button class="arcade-pill ${state.pickerTab === "community" ? "active" : ""}" data-ptab="community" type="button">&#127775; Community &amp; Create (${commPacks.length})</button>
+               <button class="arcade-pill ${state.pickerTab === "community" ? "active" : ""}" data-ptab="community" type="button">&#127775; Community &amp; Create${commPacks.length ? ` (${commPacks.length})` : ""}</button>
              </div>`
           : ""
       }
@@ -1532,8 +1689,12 @@ function renderEpisodePicker(root) {
     </div>
   `;
 
-  document.getElementById("back-home-btn").addEventListener("click", () => {
+  document.getElementById("back-home-btn")?.addEventListener("click", () => {
     state.playStep = "entry";
+    render();
+  });
+  document.getElementById("ep-to-quick-btn")?.addEventListener("click", () => {
+    state.pickerTab = "quick";
     render();
   });
   document.getElementById("open-custom-pack-btn")?.addEventListener("click", () => {
@@ -1652,6 +1813,12 @@ function renderEpisodePicker(root) {
   document.getElementById("launch-mix-top-btn")?.addEventListener("click", () => {
     createMixRoom(state.playMode === "solo");
   });
+  root.querySelectorAll("[data-solo-pack]").forEach((btn) => {
+    btn.addEventListener("click", () => createRoom(btn.dataset.soloPack, true));
+  });
+  root.querySelectorAll("[data-multi-pack]").forEach((btn) => {
+    btn.addEventListener("click", () => createRoom(btn.dataset.multiPack, false));
+  });
   root.querySelectorAll("[data-host-pack]").forEach((btn) => {
     btn.addEventListener("click", () => createRoom(btn.dataset.hostPack, state.playMode === "solo"));
   });
@@ -1696,7 +1863,7 @@ function renderGreenRoom(root, room) {
           }
         </div>
 
-        <div class="podium-row" style="margin-bottom:1.4rem;">
+        <div class="podium-row" style="margin-bottom:1.1rem;">
           ${room.players
             .map(
               (p) => `
@@ -1708,6 +1875,16 @@ function renderGreenRoom(root, room) {
             .join("")}
         </div>
 
+        <div style="background:#FFF3B0; border:2.5px dashed #A66800; border-radius:14px; padding:0.75rem 1rem; margin-bottom:1.15rem;">
+          <div style="font-size:0.82rem; font-weight:800; margin-bottom:0.45rem;">&#127908; ${escapeHtml(room.lastEvent)}</div>
+          <div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-bottom:0.45rem;">
+            ${["🔥 Ready to roll!", "⚡ Shakya speed mode!", "👀 No Googling!", "🧠 Workable hai!"]
+              .map((h) => `<button class="sticker-pop" data-lobby-hype="${escapeHtml(h)}" type="button" style="font-size:0.76rem; padding:0.2rem 0.6rem;">${escapeHtml(h)}</button>`)
+              .join("")}
+          </div>
+          <div style="font-size:0.76rem; color:#6F5E8C;">${escapeHtml(BACKSTAGE_FACTS[room.code.charCodeAt(0) % BACKSTAGE_FACTS.length])}</div>
+        </div>
+
         ${
           isHost
             ? pushBtn("&#127916; ROLL CAMERAS &amp; START SHOW!", { id: "start-match-btn", variant: "gold", size: "xl" })
@@ -1716,6 +1893,10 @@ function renderGreenRoom(root, room) {
       </div>
     </div>
   `;
+
+  root.querySelectorAll("[data-lobby-hype]").forEach((btn) => {
+    btn.addEventListener("click", () => sendAction("lobby_hype", { text: btn.dataset.lobbyHype }));
+  });
 
   document.getElementById("copy-invite-btn")?.addEventListener("click", async () => {
     try {
@@ -1772,8 +1953,31 @@ function renderLiveShow(root, room) {
   `;
 
   if (room.status === "finished") {
-    const sorted = [...room.players].sort((a, b) => b.score - a.score);
+    let standings = [...room.players].sort((a, b) => b.score - a.score);
     const medals = ["🥇", "🥈", "🥉"];
+
+    // In Solo Mode, benchmark the player directly against the Episode's Comedian Panelists!
+    if (room.isSolo && me) {
+      const packMeta = state.packs.find((p) => p.id === room.packId);
+      const rawPanel = packMeta?.panelists || "Rohan Joshi, Ashish Shakya & Sahil Shah";
+      const comicNames = rawPanel
+        .split(/,|&/)
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .slice(0, 3);
+      const qCnt = packMeta?.question_count || 7;
+      const unit = room.format === "buzz_grid" ? 35 : room.format === "progressive_connect" ? 25 : 10;
+      const ghostRatios = [0.65, 0.45, 0.2];
+      const ghosts = comicNames.map((nm, i) => ({
+        id: `ghost-${i}`,
+        name: `🎙️ ${nm} (Show Benchmark)`,
+        score: Math.round(((qCnt * unit * ghostRatios[i]) / 5)) * 5,
+        isGhost: true,
+      }));
+      standings = [{ ...me, name: `${me.name} (YOU)`, isYou: true }, ...ghosts].sort((a, b) => b.score - a.score);
+    }
+
+    const myRankIdx = standings.findIndex((x) => x.isYou || x.id === PLAYER_ID);
     const nextPackOptions = state.packs
       .filter((p) => p.id !== room.packId)
       .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.title)} (${p.question_count} Qs)</option>`)
@@ -1781,14 +1985,16 @@ function renderLiveShow(root, room) {
 
     root.innerHTML = `
       ${scoreboard}
-      <div class="podium-desk" style="max-width:600px; margin:1.6rem auto; text-align:center;">
-        <div class="show-ribbon">EPISODE CHAMPION</div>
-        <h2 class="font-arcade" style="font-size:1.95rem; margin:0.4rem 0 0.9rem;">&#127942; ${escapeHtml(sorted[0]?.name || "Winner")} (${sorted[0]?.score ?? 0} PTS)</h2>
+      <div class="podium-desk" style="max-width:620px; margin:1.6rem auto; text-align:center;">
+        <div class="show-ribbon">${room.isSolo ? (myRankIdx === 0 ? "👑 YOU BEAT THE ENTIRE PANEL!" : `SOLO BENCHMARK · #${myRankIdx + 1} ON PANEL`) : "EPISODE CHAMPION"}</div>
+        <h2 class="font-arcade" style="font-size:1.9rem; margin:0.4rem 0 0.9rem;">
+          &#127942; ${escapeHtml(standings[0]?.name || "Winner")} (${standings[0]?.score ?? 0} PTS)
+        </h2>
 
         <div style="background:#FFF3B0; border:2.5px solid var(--ink-dark); border-radius:14px; padding:0.75rem 1rem; margin-bottom:1.1rem; text-align:left;">
-          ${sorted
+          ${standings
             .map(
-              (pl, idx) => `<div style="display:flex; justify-content:space-between; padding:0.25rem 0; font-weight:800;">
+              (pl, idx) => `<div style="display:flex; justify-content:space-between; padding:0.32rem 0.5rem; border-radius:8px; font-weight:800; ${pl.isYou ? "background:var(--gold); border:2px solid var(--ink-dark);" : ""}">
                 <span>${medals[idx] || `#${idx + 1}`} ${escapeHtml(pl.name)}</span>
                 <span class="mono">${pl.score} pts</span>
               </div>`
@@ -1805,7 +2011,7 @@ function renderLiveShow(root, room) {
         ${
           isHost && nextPackOptions
             ? `<div style="padding-top:1rem; border-top:2.5px dashed #CBB994; text-align:left;">
-                 <div class="font-arcade" style="font-size:0.82rem; margin-bottom:0.45rem;">&#128260; KEEP PARTY TOGETHER (STUDIO ${escapeHtml(room.code)})</div>
+                 <div class="font-arcade" style="font-size:0.82rem; margin-bottom:0.45rem;">${room.isSolo ? "&#127919; UP NEXT — PICK YOUR NEXT SOLO EPISODE" : `&#128260; KEEP PARTY TOGETHER (STUDIO ${escapeHtml(room.code)})`}</div>
                  <form id="rematch-pack-form" style="display:flex; gap:0.55rem; flex-wrap:wrap; align-items:center;">
                    <select id="rematch-pack-select" class="game-input" style="flex:1; min-width:210px; padding:0.55rem 0.8rem; font-size:0.9rem;">
                      ${nextPackOptions}
@@ -1826,7 +2032,7 @@ function renderLiveShow(root, room) {
     document.getElementById("copy-scorecard-btn")?.addEventListener("click", async () => {
       const lines = [
         `🎙️ KVizzing Arena — ${room.packTitle}`,
-        ...sorted.map((pl, idx) => `${medals[idx] || "•"} ${pl.name}: ${pl.score} pts`),
+        ...standings.map((pl, idx) => `${medals[idx] || "•"} ${pl.name}: ${pl.score} pts`),
         `Play live: https://kvizzing.pages.dev/`,
       ].join("\n");
       try {
@@ -1853,7 +2059,7 @@ function renderLiveShow(root, room) {
 
   const disp = room.board?.lastDisputed;
   const overrideBanner =
-    isHost && disp
+    !room.isSolo && isHost && disp
       ? `<div style="background:#FFF3B0; color:var(--ink-dark); border:3px solid var(--ink-dark); border-radius:16px; padding:0.75rem 1.1rem; margin-bottom:1.1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; box-shadow:0 6px 0 #110626;">
            <span><strong>${escapeHtml(disp.playerName)}</strong> guessed <em>"${escapeHtml(disp.typedAnswer)}"</em> — workable?</span>
            ${pushBtn(`&#128077; KV: "I'll Give It To You!" (+${disp.awardPoints})`, { id: "host-override-btn", variant: "teal", size: "sm" })}
@@ -2266,7 +2472,18 @@ function bindStageActions() {
   });
 
   document.getElementById("host-override-btn")?.addEventListener("click", () => sendAction("host_override"));
-  document.getElementById("buzz-btn")?.addEventListener("click", () => sendAction("buzz"));
+  const buzzBtnEl = document.getElementById("buzz-btn");
+  if (buzzBtnEl && !buzzBtnEl.disabled) {
+    const clueKey = `${state.room?.code}:${state.roomVersion}`;
+    if (state.lastBuzzClueKey !== clueKey) {
+      state.lastBuzzClueKey = clueKey;
+      state.buzzOpenedAt = Date.now();
+    }
+    buzzBtnEl.addEventListener("click", () => {
+      const reactionMs = state.buzzOpenedAt ? Date.now() - state.buzzOpenedAt : undefined;
+      sendAction("buzz", { reactionMs });
+    });
+  }
   document.getElementById("skip-q-btn")?.addEventListener("click", () => sendAction("skip_question"));
   document.getElementById("reveal-clue-btn")?.addEventListener("click", () => sendAction("reveal_clue"));
   document.getElementById("next-q-btn")?.addEventListener("click", () => sendAction("next_question"));

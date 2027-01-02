@@ -145,6 +145,12 @@ function buildConnectRoundBoard(state, roundIdx) {
   };
 }
 
+function formatReactionTag(ms) {
+  const n = Number(ms);
+  if (!Number.isFinite(n) || n < 60 || n > 25000) return "";
+  return ` in ${(n / 1000).toFixed(2)}s`;
+}
+
 export function applyRoomAction(state, playerId, action) {
   const player = state.players.find((p) => p.id === playerId);
 
@@ -190,6 +196,15 @@ export function applyRoomAction(state, playerId, action) {
       }
       state.lastEvent = `${player.name} left the studio.`;
     }
+    return state;
+  }
+
+  if (action.type === "lobby_hype" && state.status === "lobby") {
+    const label = String(action.text || "🔥 Ready to roll!").trim().slice(0, 60);
+    state.lastEvent = `${player.name}: ${label}`;
+    state.chat = state.chat || [];
+    state.chat.push({ sender: player.name, text: label, ts: Date.now() });
+    if (state.chat.length > 35) state.chat = state.chat.slice(-35);
     return state;
   }
 
@@ -382,7 +397,7 @@ export function applyRoomAction(state, playerId, action) {
       if (b.attemptedIds.includes(actor.id)) return state;
       b.buzzerPlayerId = actor.id;
       b.shotClockDeadline = Date.now() + SHOT_CLOCK_MS;
-      state.lastEvent = `🔔 ${actor.name} buzzed in first!`;
+      state.lastEvent = `🔔 ${actor.name} buzzed${formatReactionTag(action.reactionMs)}!`;
       return state;
     }
 
@@ -577,7 +592,7 @@ export function applyRoomAction(state, playerId, action) {
       if (b.attemptedIds.includes(actor.id)) return state;
       b.buzzerPlayerId = actor.id;
       b.shotClockDeadline = Date.now() + SHOT_CLOCK_MS;
-      state.lastEvent = `🔔 ${actor.name} buzzed at +${b.currentPoints} pts!`;
+      state.lastEvent = `🔔 ${actor.name} buzzed${formatReactionTag(action.reactionMs)} at +${b.currentPoints} pts!`;
       return state;
     }
 
@@ -649,7 +664,7 @@ export function applyRoomAction(state, playerId, action) {
       if (b.attemptedIds.includes(actor.id)) return state;
       b.buzzerPlayerId = actor.id;
       b.shotClockDeadline = Date.now() + SHOT_CLOCK_MS;
-      state.lastEvent = `⚡ ${actor.name} hit the Quick Buzzer!`;
+      state.lastEvent = `⚡ ${actor.name} hit the Quick Buzzer${formatReactionTag(action.reactionMs)}!`;
       return state;
     }
 

@@ -77,6 +77,14 @@ const SyncPlayerSchema = z.object({
   matchesWon: z.number().int().min(0),
   pounceHits: z.number().int().min(0),
   badges: z.array(z.string()).max(20),
+  completedPacks: z
+    .record(
+      z.object({
+        bestScore: z.number().int(),
+        stars: z.number().int().min(1).max(3),
+      })
+    )
+    .optional(),
 });
 
 const GoogleAuthSchema = z.object({
@@ -257,6 +265,15 @@ async function loadFullUserProfile(db: SqlDb, idOrHandle: string) {
     [targetPlayerId]
   );
 
+  const compRows = await db.queryAll<{ pack_id: string; best_score: number; stars: number }>(
+    "SELECT pack_id, best_score, stars FROM player_pack_completions WHERE player_id = ?",
+    [targetPlayerId]
+  );
+  const completedPacks: Record<string, { bestScore: number; stars: number }> = {};
+  for (const r of compRows) {
+    completedPacks[r.pack_id] = { bestScore: r.best_score, stars: r.stars };
+  }
+
   return {
     playerId: targetPlayerId,
     isVerifiedGoogle: Boolean(authRow),
@@ -273,6 +290,7 @@ async function loadFullUserProfile(db: SqlDb, idOrHandle: string) {
     pounceHits: playerRow?.pounce_hits ?? 0,
     badges: playerRow?.badges_json ? JSON.parse(playerRow.badges_json) : [],
     solvedPostIds: solvedRows.map((r) => r.post_id),
+    completedPacks,
     authoredPosts,
     authoredPacks,
   };
@@ -351,10 +369,21 @@ async function ensureAuthTables(db: SqlDb) {
       PRIMARY KEY (voter_id, post_id, reaction)
     )`
   );
+  await db.execute(
+    `CREATE TABLE IF NOT EXISTS player_pack_completions (
+      player_id TEXT NOT NULL,
+      pack_id TEXT NOT NULL,
+      best_score INTEGER NOT NULL DEFAULT 0,
+      stars INTEGER NOT NULL DEFAULT 1,
+      completed_at TEXT NOT NULL,
+      PRIMARY KEY (player_id, pack_id)
+    )`
+  );
 
-  // Ensure Mix-and-Match sentinel + all 101 Wave 1–3 Exact YouTube Episodes exist in D1 (run once!)
-  const hasWave3 = await db.queryOne("SELECT id FROM packs WHERE id = 'ep-eve-music'");
-  if (!hasWave3) {
+  // Ensure Mix-and-Match sentinel + all 101+ Exact YouTube Episodes exist in D1 (run once!)
+  const hasWave3b = await db.queryOne("SELECT id FROM packs WHERE id = 'community-adda-live-pack'");
+  const hasMusic = await db.queryOne("SELECT id FROM packs WHERE id = 'ep-eve-music'");
+  if (!hasMusic || !hasWave3b) {
     await db.execute(
       `INSERT OR REPLACE INTO packs (id, title, format, difficulty, thumbnail, description, source_tag, question_count, payload_json, created_at)
        VALUES ('mix-and-match', 'Custom Mix & Match Show', 'pounce_bounce', 'medium', '🎛️', 'Dynamically shuffled custom KVizzing show', 'Mix & Match Studio', 8, '{}', '2026-04-20T00:00:00Z')`
@@ -383,6 +412,17 @@ async function ensureAuthTables(db: SqlDb) {
         ]
       );
     }
+    const postCnt = await db.queryOne<{ cnt: number }>("SELECT COUNT(*) AS cnt FROM community_posts");
+    if ((postCnt?.cnt ?? 0) < 6) {
+      await db.execute(
+        `INSERT INTO community_posts (kind, author_id, author_name, author_rank, topic_tag, title, body, funda_hint, canonical_answer, solve_count, fire_count, laugh_count, brain_count, created_at)
+         VALUES
+         ('funda_clue', 'seed-qm-1', '🎬 @IndiranagarQM', '👑 Mojorojo Boss', '#CinemaFunda', '1999 Matrix Role Turned Down!', 'Will Smith famously passed on playing Neo in The Matrix (1999) because he did not understand the bullet-time pitch—choosing to star in which steampunk Western flop instead?', 'Giant mechanical spider!', 'Wild Wild West', 19, 24, 9, 14, '2026-04-18T10:00:00Z'),
+         ('funda_clue', 'seed-qm-2', '🏏 @ChinnaswamyBuzzer', '⚡ Shakya Speedster', '#CricketLore', 'MS Dhoni''s Lone International Wicket!', 'MS Dhoni rolled his arm over in the 2009 ICC Champions Trophy against West Indies and rattled the stumps for his ONLY international wicket ever. Name the batter!', 'West Indies middle-order batter (T. D.)', 'Travis Dowlin', 11, 18, 6, 15, '2026-04-19T12:00:00Z'),
+         ('discussion', 'seed-qm-3', '🧠 @FilterKaapiKvizzer', '🎙️ Comedians Regular', '#BuzzingEp28', 'Ashish buzzing Severus Snape in 0.28 seconds in Ep. 28!!', 'Just played the Harry Potter Special pack here and STILL cannot fathom how Ashish buzzed in 0.28s before KV even finished saying silly incantations! Drop your best score on Ep. 28 below 👇', NULL, NULL, 0, 29, 21, 8, '2026-04-20T08:30:00Z')`
+      );
+    }
+    await rebuildCommunityAddaPack(db);
   }
   authSchemaEnsured = true;
 }
@@ -902,6 +942,21 @@ export function createApiRoutes(
         Date.now(),
       ]
     );
+
+    if (p.completedPacks) {
+      const nowIso = new Date().toISOString();
+      const entries = Object.entries(p.completedPacks).slice(0, 150);
+      for (const [packId, val] of entries) {
+        await db.execute(
+          `INSERT INTO player_pack_completions (player_id, pack_id, best_score, stars, completed_at)
+           VALUES (?, ?, ?, ?, ?)
+           ON CONFLICT(player_id, pack_id) DO UPDATE SET
+             best_score = MAX(player_pack_completions.best_score, excluded.best_score),
+             stars = MAX(player_pack_completions.stars, excluded.stars)`,
+          [targetId, packId, val.bestScore, val.stars, nowIso]
+        );
+      }
+    }
     return c.json({ ok: true });
   });
 

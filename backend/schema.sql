@@ -126,6 +126,15 @@ CREATE TABLE IF NOT EXISTS player_post_reactions (
   PRIMARY KEY (voter_id, post_id, reaction)
 );
 
+CREATE TABLE IF NOT EXISTS player_pack_completions (
+  player_id TEXT NOT NULL,
+  pack_id TEXT NOT NULL,
+  best_score INTEGER NOT NULL DEFAULT 0,
+  stars INTEGER NOT NULL DEFAULT 1,
+  completed_at TEXT NOT NULL,
+  PRIMARY KEY (player_id, pack_id)
+);
+
 CREATE INDEX IF NOT EXISTS idx_replies_post ON community_replies(post_id);
 
 CREATE TABLE IF NOT EXISTS episodes_archive (

@@ -8,6 +8,7 @@
 import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isAnswerMatch } from "../src/core/matcher.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
@@ -47,6 +48,15 @@ async function main() {
     });
   }
 
+  // 0. Unicode NFD Diacritic Matcher Check (P0.3)
+  if (
+    !isAnswerMatch("Jurgen Klopp", "Jürgen Klopp") ||
+    !isAnswerMatch("Socrates", "Sócrates") ||
+    !isAnswerMatch("Souffle", "Soufflé")
+  ) {
+    errors.push("Unicode NFD matcher check failed");
+  }
+
   await hostPage.goto(BASE_URL, { waitUntil: "networkidle" });
 
   // 1. Official Exact Episode Overwrite Must Be Blocked (403)
@@ -77,22 +87,31 @@ async function main() {
   await hostPage.waitForSelector(".tv-wall-grid", { timeout: 4000 });
   await hostPage.click("#leave-studio-btn");
 
-  // Also verify optional Custom Mix & Exact YouTube Episodes tabs
+  // Also verify optional Custom Mix & Dedicated /episodes Catalog (P0.2 + P1.2)
   await hostPage.click("#go-host-btn");
   await hostPage.click('[data-ptab="custom"]');
   await hostPage.waitForSelector("#launch-mix-btn");
-  await hostPage.click('[data-ptab="exact"]');
-  await hostPage.waitForSelector('[data-host-pack="ep-yt-buzzing-25"]');
-  await hostPage.waitForTimeout(700);
-  await hostPage.screenshot({ path: join(OUT_DIR, "exact-episodes-tab.png") });
+  await hostPage.click("#nav-episodes-btn");
+  await hostPage.waitForSelector('[data-multi-pack="ep-yt-6th-ed-finale"]');
+  await hostPage.waitForTimeout(600);
+  await hostPage.screenshot({ path: join(OUT_DIR, "p0-clean-episodes-desktop.png") });
 
-  await hostPage.click('[data-host-pack="ep-yt-6th-ed-finale"]');
+  await hostPage.click('[data-multi-pack="ep-yt-6th-ed-finale"]');
   await hostPage.waitForSelector("#start-match-btn");
+  await hostPage.click('[data-lobby-hype="⚡ Shakya speed mode!"]');
   const roomPath = new URL(hostPage.url()).pathname;
   const roomCode = roomPath.split("/")[2];
   if (!roomPath.startsWith("/room/") || !roomCode || roomCode.length !== 4) {
     errors.push(`Expected clean /room/ABCD URL, got ${hostPage.url()}`);
   }
+
+  // Friend verifies 0px mobile header clipping + sticky bottom nav (P0.1)!
+  await friendPage.goto(BASE_URL, { waitUntil: "networkidle" });
+  const mobileHudWidth = await friendPage.evaluate(() => document.querySelector(".hud-inner").scrollWidth);
+  if (mobileHudWidth > 390) {
+    errors.push(`Mobile HUD clipped: scrollWidth=${mobileHudWidth} > 390`);
+  }
+  await friendPage.screenshot({ path: join(OUT_DIR, "p0-mobile-bottom-nav.png") });
 
   // Friend opens clean /room/ABCD invite URL directly!
   await friendPage.goto(`${BASE_URL}/room/${roomCode}`, { waitUntil: "networkidle" });
