@@ -152,6 +152,8 @@ function extractInviteRoomCode() {
 }
 
 function computeUrlForState() {
+  if (state.view === "privacy") return "/privacy";
+  if (state.view === "terms") return "/terms";
   if (state.view === "profile") {
     const h = state.viewedProfile?.handle || state.user?.handle || state.viewedProfile?.playerId;
     return h ? `/u/${encodeURIComponent(h)}` : "/profile";
@@ -209,6 +211,14 @@ async function applyRouteFromUrl() {
 
   state.suppressUrlSync = true;
   try {
+    // 0. Legal / Google OAuth Branding Pages (/privacy, /terms)
+    if (path === "/privacy" || path === "/terms") {
+      state.view = path === "/privacy" ? "privacy" : "terms";
+      document.querySelectorAll(".hud-tab").forEach((b) => b.classList.remove("active"));
+      render();
+      return;
+    }
+
     // 1. Profile (/u/:handle or ?user=:handle)
     const uMatch = path.match(/^\/u\/([^/]+)$/);
     const userParam = uMatch ? decodeURIComponent(uMatch[1]) : params.get("user");
@@ -966,6 +976,7 @@ function render() {
   syncHudActiveTab();
   document.body.classList.toggle("in-live-game", Boolean(state.view === "play" && state.room && state.room.status === "playing"));
   const root = document.getElementById("app-root");
+  if (state.view === "privacy" || state.view === "terms") return renderLegalPage(root, state.view);
   if (state.view === "profile") return renderContestantProfile(root);
   if (state.view === "adda") return renderCommunityAdda(root);
   if (state.view === "hof") return renderHallOfFame(root);
@@ -3240,6 +3251,34 @@ function renderContestantProfile(root) {
       alert(err.message);
     }
   });
+}
+
+function renderLegalPage(root, kind) {
+  const isPrivacy = kind === "privacy";
+  root.innerHTML = `
+    <div style="max-width:680px; margin:1.5rem auto;">
+      <div class="podium-desk">
+        <span class="show-ribbon">${isPrivacy ? "PRIVACY POLICY" : "TERMS OF SERVICE"}</span>
+        <h1 class="font-arcade" style="margin:0.5rem 0 1rem; font-size:1.65rem;">
+          ${isPrivacy ? "KVizzing Arena · Privacy Policy" : "KVizzing Arena · Terms of Use"}
+        </h1>
+        ${
+          isPrivacy
+            ? `<p><strong>1. Zero-Login Play:</strong> You can play Solo and Multiplayer quizzes on KVizzing Arena without creating an account.</p>
+               <p><strong>2. Optional Google Sign-In:</strong> If you choose to sign in with Google, we receive only your basic profile identifier, display name, email address, and profile avatar to save your <code>@handle</code>, XP, badges, and Community Adda contributions.</p>
+               <p><strong>3. Data Privacy:</strong> Your email address is never displayed publicly, sold, or shared with third parties. No tracking ads or commercial profiling are used.</p>
+               <p><strong>4. Deletion:</strong> You may request deletion of your profile data at any time via the support email listed on the Google Sign-In screen.</p>`
+            : `<p><strong>1. Non-Commercial Fan Tribute:</strong> KVizzing Arena is a free, unofficial, non-commercial fan project celebrating <em>KVizzing with Kumar Varun</em>. All original show trademarks and episode videos belong to their respective creators, and links point directly to official YouTube uploads.</p>
+               <p><strong>2. Community Conduct:</strong> Keep stage names, custom episodes, and Community Adda posts respectful, family-friendly, and free of spam or abuse.</p>
+               <p><strong>3. Availability:</strong> Provided "as-is" free of charge for quiz enthusiasts.</p>`
+        }
+        <div style="margin-top:1.2rem;">
+          ${pushBtn("&larr; Back to KVizzing Arena", { id: "legal-back-btn", variant: "gold", size: "sm" })}
+        </div>
+      </div>
+    </div>
+  `;
+  document.getElementById("legal-back-btn")?.addEventListener("click", () => switchView("play"));
 }
 
 // ============================================================================
