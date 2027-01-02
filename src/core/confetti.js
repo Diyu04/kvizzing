@@ -1,5 +1,5 @@
 /**
- * Lightweight zero-dependency Canvas Confetti & Floating Score Pop for KVizzing Arena!
+ * Lightweight zero-dependency Canvas Confetti, Stage Shake & Floating Arcade Banner Popups!
  */
 export function burstConfetti() {
   const canvas = document.createElement("canvas");
@@ -10,15 +10,15 @@ export function burstConfetti() {
   document.body.appendChild(canvas);
 
   const ctx = canvas.getContext("2d");
-  const colors = ["#FFD60A", "#FF3366", "#00E5FF", "#AAFF00", "#A855F7", "#FFFDF5"];
-  const pieces = Array.from({ length: 75 }, () => ({
-    x: canvas.width * (0.25 + Math.random() * 0.5),
-    y: canvas.height * 0.42,
-    vx: (Math.random() - 0.5) * 16,
+  const colors = ["#FFD60A", "#FF3366", "#00E5A3", "#38BDF8", "#A855F7", "#FFFDF5"];
+  const pieces = Array.from({ length: 80 }, () => ({
+    x: canvas.width * (0.22 + Math.random() * 0.56),
+    y: canvas.height * 0.4,
+    vx: (Math.random() - 0.5) * 17,
     vy: -Math.random() * 15 - 5,
     size: 6 + Math.random() * 7,
     rot: Math.random() * Math.PI * 2,
-    vRot: (Math.random() - 0.5) * 0.25,
+    vRot: (Math.random() - 0.5) * 0.26,
     color: colors[Math.floor(Math.random() * colors.length)],
   }));
 
@@ -29,7 +29,7 @@ export function burstConfetti() {
     for (const p of pieces) {
       p.x += p.vx;
       p.y += p.vy;
-      p.vy += 0.42; // gravity
+      p.vy += 0.42;
       p.vx *= 0.99;
       p.rot += p.vRot;
       ctx.save();
@@ -53,4 +53,15 @@ export function triggerStageShake() {
   void document.body.offsetWidth;
   document.body.classList.add("stage-shake");
   setTimeout(() => document.body.classList.remove("stage-shake"), 480);
+}
+
+/**
+ * Spawns an animated comic/game-show floating FX badge ("🎯 +10 PTS!", "⏰ TIME'S UP!", "↪️ BOUNCED!")
+ */
+export function spawnActionBanner(label, tone = "good") {
+  const el = document.createElement("div");
+  el.className = `fx-banner-pop fx-${tone}`;
+  el.textContent = label;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1650);
 }

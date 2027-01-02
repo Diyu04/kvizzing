@@ -1,5 +1,5 @@
 import { sfx } from "./core/audio.js";
-import { burstConfetti, triggerStageShake } from "./core/confetti.js";
+import { burstConfetti, spawnActionBanner, triggerStageShake } from "./core/confetti.js";
 import { isAnswerMatch } from "./core/matcher.js";
 import { getCurrentTier, loadCareer, recordCareerEvent } from "./core/career.js";
 import {
@@ -522,14 +522,45 @@ function showBadgeUnlockToast(badgeIds) {
 function startShotClockTicker() {
   if (state.clockTimer) clearInterval(state.clockTimer);
   state.clockTimer = setInterval(() => {
-    const bar = document.getElementById("shot-clock-fill");
     const room = state.room;
     const deadline = room?.board?.shotClockDeadline;
-    if (!deadline || room?.status !== "playing") return;
+    if (!deadline || room?.status !== "playing" || room?.board?.phase === "resolved") return;
+
     const remMs = Math.max(0, deadline - Date.now());
+    const sec = Math.ceil(remMs / 1000);
+    const pct = Math.min(100, Math.max(0, (remMs / 25000) * 100));
+
+    const bar = document.getElementById("shot-clock-fill");
+    const hud = document.getElementById("shot-clock-hud");
+    const secEl = document.getElementById("shot-clock-sec");
+    const arcEl = document.getElementById("shot-clock-arc");
+    const lblEl = document.getElementById("shot-clock-label");
+
     if (bar) {
-      bar.style.width = `${Math.min(100, (remMs / 25000) * 100).toFixed(1)}%`;
+      bar.style.width = `${pct.toFixed(1)}%`;
+      bar.style.backgroundColor = sec <= 5 ? "#FF2E63" : sec <= 10 ? "#FFD000" : "#00E5A3";
     }
+    if (secEl) secEl.textContent = String(sec);
+    if (arcEl) {
+      const circ = 113.1; // 2 * pi * 18
+      arcEl.style.strokeDashoffset = `${(circ * (1 - pct / 100)).toFixed(1)}`;
+      arcEl.style.stroke = sec <= 5 ? "#FF2E63" : sec <= 10 ? "#FFD000" : "#00E5A3";
+    }
+    if (hud) {
+      hud.classList.toggle("clock-panic", sec <= 5 && remMs > 0);
+    }
+    if (lblEl) {
+      lblEl.textContent = sec <= 5 ? "🔥 HURRY UP!" : sec <= 10 ? "⚡ TICKING..." : "⏱️ SHOT CLOCK";
+      lblEl.style.color = sec <= 5 ? "#FF7597" : "var(--gold)";
+    }
+
+    // Play crisp wooden studio ticks during final 7 seconds!
+    const tickKey = `${deadline}:${sec}`;
+    if (sec >= 1 && sec <= 7 && state.lastTickPlayed !== tickKey) {
+      state.lastTickPlayed = tickKey;
+      sfx.tick(sec <= 3);
+    }
+
     if (remMs <= 0 && state.lastExpiredDeadline !== deadline) {
       const isHost = room.players?.find((p) => p.id === PLAYER_ID)?.isHost;
       if (isHost || room.players?.length === 1) {
@@ -537,7 +568,7 @@ function startShotClockTicker() {
         sendAction("timeout_turn");
       }
     }
-  }, 250);
+  }, 200);
 }
 
 function handleLocalFallback(path, options) {
@@ -797,14 +828,34 @@ function trackCareerDiff(prevRoom, nextRoom) {
 
 function reactToGameEvent(ev) {
   if (!ev) return;
-  if (ev.includes("buzzed") || ev.includes("Quick Buzzer")) sfx.buzz();
-  else if (ev.includes("✅") || ev.includes("🎯") || ev.includes("🔥") || ev.includes("🏆") || ev.includes("👍")) {
+  if (ev.includes("🏆")) {
+    sfx.victory();
+    burstConfetti();
+    spawnActionBanner("🏆 EPISODE COMPLETE!", "good");
+  } else if (ev.includes("⏰") || ev.includes("Time's up")) {
+    sfx.timeout();
+    triggerStageShake();
+    spawnActionBanner("⏰ TIME'S UP!", "warn");
+  } else if (ev.includes("buzzed") || ev.includes("Quick Buzzer")) {
+    sfx.buzz();
+  } else if (ev.includes("locked a secret Pounce")) {
+    sfx.pounceLock();
+    spawnActionBanner("🐾 POUNCE LOCKED!", "bounce");
+  } else if (ev.includes("↪️") || ev.includes("passed")) {
+    sfx.bounce();
+    spawnActionBanner("↪️ BOUNCED!", "bounce");
+  } else if (ev.includes("✅") || ev.includes("🎯") || ev.includes("🔥") || ev.includes("👍")) {
     sfx.correct();
     burstConfetti();
+    const ptsMatch = ev.match(/\(\+\d+\s*(?:pts)?\)/i);
+    spawnActionBanner(`🎯 CRACKED IT! ${ptsMatch ? ptsMatch[0] : ""}`.trim(), "good");
   } else if (ev.includes("❌") || ev.includes("💥")) {
     sfx.wrong();
     triggerStageShake();
-  } else if (ev.includes("unlocked") || ev.includes("hint")) sfx.reveal();
+    spawnActionBanner("💥 OOF! WRONG BUZZ", "bad");
+  } else if (ev.includes("unlocked") || ev.includes("hint")) {
+    sfx.reveal();
+  }
 }
 
 // ============================================================================
@@ -1054,10 +1105,18 @@ function renderSoloWarmup(root) {
 function renderEpisodePicker(root) {
   const isSoloPick = state.playMode === "solo";
   const exactPacks = state.packs.filter(
-    (p) => p.isExactEpisode || String(p.id).startsWith("ep-yt-") || String(p.id).startsWith("ep-wc26-")
+    (p) =>
+      p.isExactEpisode ||
+      String(p.id).startsWith("ep-yt-") ||
+      String(p.id).startsWith("ep-wc26-") ||
+      String(p.id).startsWith("ep-com-")
   );
   const commPacks = state.packs.filter(
-    (p) => !p.isExactEpisode && !String(p.id).startsWith("ep-yt-") && !String(p.id).startsWith("ep-wc26-")
+    (p) =>
+      !p.isExactEpisode &&
+      !String(p.id).startsWith("ep-yt-") &&
+      !String(p.id).startsWith("ep-wc26-") &&
+      !String(p.id).startsWith("ep-com-")
   );
 
   let bodyHtml = "";
@@ -1245,7 +1304,7 @@ function renderEpisodePicker(root) {
   } else if (state.pickerTab === "exact") {
     const buzzCnt = exactPacks.filter((p) => p.series === "Buzzing with KVizzing").length;
     const wcCnt = exactPacks.filter((p) => p.series === "KVizzing World Cup 2026").length;
-    const comCnt = exactPacks.filter((p) => p.series === "Comedians Finals").length;
+    const comCnt = exactPacks.filter((p) => p.series === "KVizzing w/ the Comedians").length;
     const qLower = state.exactSearch.toLowerCase();
     const filteredExact = exactPacks.filter((p) => {
       const sOk = state.exactSeries === "all" || p.series === state.exactSeries;
@@ -1261,7 +1320,7 @@ function renderEpisodePicker(root) {
           <button class="arcade-pill ${state.exactSeries === "all" ? "active" : ""}" data-eseries="all" type="button">All Episodes (${exactPacks.length})</button>
           <button class="arcade-pill ${state.exactSeries === "Buzzing with KVizzing" ? "active" : ""}" data-eseries="Buzzing with KVizzing" type="button">&#9889; Buzzing (${buzzCnt})</button>
           <button class="arcade-pill ${state.exactSeries === "KVizzing World Cup 2026" ? "active" : ""}" data-eseries="KVizzing World Cup 2026" type="button">&#127757; World Cup 2026 (${wcCnt})</button>
-          <button class="arcade-pill ${state.exactSeries === "Comedians Finals" ? "active" : ""}" data-eseries="Comedians Finals" type="button">&#127942; Comedians Finals (${comCnt})</button>
+          <button class="arcade-pill ${state.exactSeries === "KVizzing w/ the Comedians" ? "active" : ""}" data-eseries="KVizzing w/ the Comedians" type="button">&#127908; Comedians (${comCnt})</button>
         </div>
         <input id="exact-ep-search" class="game-input" style="width:240px; padding:0.46rem 0.85rem; font-size:0.88rem;" placeholder="Search panelist or episode..." value="${escapeHtml(state.exactSearch)}" />
       </div>
@@ -1741,7 +1800,121 @@ function renderLiveShow(root, room) {
 
 function renderShotClock(board) {
   if (!board?.shotClockDeadline || board.phase === "resolved") return "";
-  return `<div class="shot-bar"><div id="shot-clock-fill" class="shot-bar-fill" style="width:100%;"></div></div>`;
+  const remMs = Math.max(0, board.shotClockDeadline - Date.now());
+  const sec = Math.ceil(remMs / 1000);
+  const pct = Math.min(100, Math.max(0, (remMs / 25000) * 100));
+  const circ = 113.1;
+  const offset = (circ * (1 - pct / 100)).toFixed(1);
+  const stroke = sec <= 5 ? "#FF2E63" : sec <= 10 ? "#FFD000" : "#00E5A3";
+
+  return `
+    <div id="shot-clock-hud" class="clock-hud ${sec <= 5 && remMs > 0 ? "clock-panic" : ""}">
+      <div class="clock-dial">
+        <svg width="44" height="44" viewBox="0 0 44 44">
+          <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="4.5" />
+          <circle id="shot-clock-arc" cx="22" cy="22" r="18" fill="none" stroke="${stroke}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${offset}" />
+        </svg>
+        <span id="shot-clock-sec" class="clock-sec-num">${sec}</span>
+      </div>
+      <div class="shot-bar">
+        <div id="shot-clock-fill" class="shot-bar-fill" style="width:${pct.toFixed(1)}%; background:${stroke};"></div>
+      </div>
+      <span id="shot-clock-label" class="font-arcade" style="font-size:0.74rem; color:var(--gold); white-space:nowrap;">
+        ${sec <= 5 ? "🔥 HURRY UP!" : "⏱️ SHOT CLOCK"}
+      </span>
+    </div>
+  `;
+}
+
+function renderPlayByPlayStack(logs = []) {
+  if (!logs || !logs.length) return "";
+  const cards = logs
+    .map((raw, idx) => {
+      const delay = `${idx * 70}ms`;
+
+      // 1. Pounce HIT / Cracked on Direct or Bounce / KV Override
+      if (raw.includes("cracked it") || raw.includes("Pounce HIT") || raw.includes("KV Override")) {
+        const pts = raw.match(/\(\+(\d+)\)/)?.[1] || "10";
+        const isPounce = raw.includes("Pounce HIT");
+        const isOverride = raw.includes("KV Override");
+        const icon = isPounce ? "🐾" : isOverride ? "👍" : "🎯";
+        const cleanText = raw
+          .replace(/^(🎯|🐾|👍)\s*/, "")
+          .replace(/\s*\(\+\d+\)!?/, "");
+        return `
+          <div class="pbp-card pbp-win" style="animation-delay:${delay};">
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span class="pbp-icon">${icon}</span>
+              <div>
+                <div class="font-arcade" style="font-size:0.7rem; opacity:0.75;">${isPounce ? "SECRET POUNCE BULLSEYE" : isOverride ? "QUIZMASTER OVERRIDE" : "WORKABLE CRACK!"}</div>
+                <div style="font-weight:800; font-size:0.92rem;">${escapeHtml(cleanText)}</div>
+              </div>
+            </div>
+            <span class="pbp-pill">+${pts} PTS</span>
+          </div>`;
+      }
+
+      // 2. Pounce MISS (-5)
+      if (raw.includes("Pounce MISS")) {
+        const cleanText = raw.replace(/^💥\s*Pounce MISS:\s*/, "").replace(/\s*\(-\d+\)!?/, "");
+        return `
+          <div class="pbp-card pbp-miss" style="animation-delay:${delay};">
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span class="pbp-icon">💥</span>
+              <div>
+                <div class="font-arcade" style="font-size:0.7rem; opacity:0.75;">POUNCE GAMBLE BACKFIRED</div>
+                <div style="font-weight:800; font-size:0.92rem;">${escapeHtml(cleanText)}</div>
+              </div>
+            </div>
+            <span class="pbp-pill">-5 PTS</span>
+          </div>`;
+      }
+
+      // 3. Shot Clock Timeout
+      if (raw.includes("timed out")) {
+        const who = raw.replace(/^⏰\s*/, "").replace(/\s*timed out.*$/, "");
+        return `
+          <div class="pbp-card pbp-timeout" style="animation-delay:${delay};">
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span class="pbp-icon">⏰</span>
+              <div>
+                <div class="font-arcade" style="font-size:0.7rem; opacity:0.8;">25s SHOT CLOCK EXPIRED</div>
+                <div style="font-weight:800; font-size:0.92rem;">${escapeHtml(who)} ran out of time!</div>
+              </div>
+            </div>
+            <span class="pbp-pill">BUZZER HORN</span>
+          </div>`;
+      }
+
+      // 4. Safe Direct/Bounce Guess or Pass
+      const triedMatch = raw.match(/^(.*?)\s+tried\s+"(.*)"\s*\(0 penalty\)/);
+      if (triedMatch) {
+        return `
+          <div class="pbp-card pbp-pass" style="animation-delay:${delay};">
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span class="pbp-icon">↪️</span>
+              <div>
+                <div class="font-arcade" style="font-size:0.7rem; opacity:0.75;">SWUNG &amp; BOUNCED NEXT</div>
+                <div style="font-weight:800; font-size:0.92rem;">${escapeHtml(triedMatch[1])} guessed <s style="opacity:0.7;">"${escapeHtml(triedMatch[2])}"</s></div>
+              </div>
+            </div>
+            <span class="pbp-pill">SAFE &middot; 0 PENALTY</span>
+          </div>`;
+      }
+
+      const passWho = raw.replace(/\s*passed.*$/, "");
+      return `
+        <div class="pbp-card pbp-pass" style="animation-delay:${delay};">
+          <div style="display:flex; align-items:center; gap:0.65rem;">
+            <span class="pbp-icon">⏭️</span>
+            <div style="font-weight:800; font-size:0.92rem;">${escapeHtml(passWho)} passed the mic &rarr;</div>
+          </div>
+          <span class="pbp-pill">BOUNCED</span>
+        </div>`;
+    })
+    .join("");
+
+  return `<div class="pbp-stack">${cards}</div>`;
 }
 
 function renderBuzzGridStage(room, isHost) {
@@ -1836,8 +2009,10 @@ function renderPounceStage(room, isHost) {
         </form>`;
     }
   } else if (b.phase === "direct_bounce") {
+    const liveFeed = renderPlayByPlayStack(b.resolutionLog);
     if (turnPlayer?.id === actorId) {
       controls = `
+        ${liveFeed}
         <div class="font-arcade" style="font-size:0.84rem; color:#9A0B34; margin-bottom:0.55rem;">
           ON MIC (${turnPlayer.id === b.directPlayerId ? "DIRECT" : "BOUNCE"} &middot; +${activePts} PTS, 0 PENALTY): ${escapeHtml(turnPlayer.name)}
         </div>
@@ -1847,14 +2022,18 @@ function renderPounceStage(room, isHost) {
           <button id="pass-bounce-btn" class="sticker-pop" type="button">Pass &rarr;</button>
         </form>`;
     } else {
-      controls = `<p style="margin:0; font-weight:800; color:#5B4B7A;">Mic is on ${escapeHtml(turnPlayer?.name)} (+${activePts} pts)...</p>`;
+      controls = `${liveFeed}<p style="margin:0; font-weight:800; color:#5B4B7A;">Mic is on ${escapeHtml(turnPlayer?.name)} (+${activePts} pts)...</p>`;
     }
   } else {
     controls = `
-      <div style="background:#DCFCE7; border:3px solid #15803D; color:#14532D; padding:1rem 1.15rem; border-radius:16px; margin-bottom:1rem;">
-        <div class="font-arcade" style="font-size:1.25rem; margin-bottom:0.35rem;">&#10003; ANSWER: ${escapeHtml(b.revealedAnswer)}</div>
-        ${b.resolutionLog.map((l) => `<div style="font-size:0.88rem;">&bull; ${escapeHtml(l)}</div>`).join("")}
+      <div class="answer-slam-banner">
+        <div>
+          <div class="font-arcade" style="font-size:0.72rem; color:var(--gold);">&#127942; OFFICIAL KV ANSWER</div>
+          <div class="font-arcade" style="font-size:1.45rem; color:#FFF;">${escapeHtml(b.revealedAnswer)}</div>
+        </div>
+        <span style="font-size:1.8rem;">&#127881;</span>
       </div>
+      ${renderPlayByPlayStack(b.resolutionLog)}
       <div style="display:flex; gap:0.7rem; flex-wrap:wrap; align-items:center;">
         ${isHost ? pushBtn("Next Clue &rarr;", { id: "next-q-btn", variant: "gold", size: "sm" }) : ""}
         ${b.videoUrl ? `<a href="${escapeHtml(b.videoUrl)}" target="_blank" rel="noopener" class="sticker-pop" style="text-decoration:none;">&#9654; Watch KV Episode Moment &nearr;</a>` : ""}
@@ -1892,7 +2071,13 @@ function renderRapidBuzzerStage(room, isHost) {
       <p class="font-show" style="font-size:1.26rem; font-weight:700; line-height:1.5; margin:0 0 1.15rem;">${escapeHtml(b.clue)}</p>
       ${
         b.phase === "resolved"
-          ? `<div class="rubber-stamp" style="margin-bottom:1rem;">ANSWER: ${escapeHtml(b.revealedAnswer)}</div>
+          ? `<div class="answer-slam-banner">
+               <div>
+                 <div class="font-arcade" style="font-size:0.72rem; color:var(--gold);">&#9889; OFFICIAL ANSWER</div>
+                 <div class="font-arcade" style="font-size:1.4rem; color:#FFF;">${escapeHtml(b.revealedAnswer)}</div>
+               </div>
+               <span style="font-size:1.75rem;">&#128293;</span>
+             </div>
              <div style="display:flex; gap:0.65rem; align-items:center;">
                ${isHost ? pushBtn("Next &rarr;", { id: "next-q-btn", variant: "gold", size: "sm" }) : ""}
                ${b.videoUrl ? `<a href="${escapeHtml(b.videoUrl)}" target="_blank" rel="noopener" class="sticker-pop" style="text-decoration:none;">&#9654; Watch Clip</a>` : ""}
@@ -1937,9 +2122,13 @@ function renderConnectStage(room, isHost) {
 
       ${
         b.phase === "resolved"
-          ? `<div style="background:#DCFCE7; border:3px solid #15803D; color:#14532D; padding:1rem; border-radius:14px; margin-bottom:0.95rem;">
-               <div class="font-arcade" style="font-size:1.15rem;">CONNECTION: ${escapeHtml(b.revealedAnswer)}</div>
-               ${b.explanation ? `<div style="font-size:0.88rem; margin-top:0.3rem;">${escapeHtml(b.explanation)}</div>` : ""}
+          ? `<div class="answer-slam-banner">
+               <div>
+                 <div class="font-arcade" style="font-size:0.72rem; color:var(--gold);">&#129513; THE CONNECTION</div>
+                 <div class="font-arcade" style="font-size:1.35rem; color:#FFF;">${escapeHtml(b.revealedAnswer)}</div>
+                 ${b.explanation ? `<div style="font-size:0.88rem; color:var(--ink-lilac); margin-top:0.25rem;">${escapeHtml(b.explanation)}</div>` : ""}
+               </div>
+               <span style="font-size:1.75rem;">&#129504;</span>
              </div>
              ${isHost ? pushBtn("Next Connect &rarr;", { id: "next-q-btn", variant: "gold", size: "sm" }) : ""}`
           : !b.buzzerPlayerId
@@ -2793,6 +2982,12 @@ const TEMPLATES = {
 };
 
 document.addEventListener("DOMContentLoaded", async () => {
+  window.addEventListener("pointerdown", (e) => {
+    if (e.target?.closest?.("button, .push-btn, .tv-pt-tile, .arcade-pill, .sticker-pop")) {
+      sfx.click();
+    }
+  });
+
   window.addEventListener("keydown", (e) => {
     if (e.code === "Space" && !["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName || "")) {
       const buzzBtn = document.getElementById("buzz-btn");

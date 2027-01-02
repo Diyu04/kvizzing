@@ -352,9 +352,9 @@ async function ensureAuthTables(db: SqlDb) {
     )`
   );
 
-  // Ensure Mix-and-Match sentinel + all 51 Wave-1 Exact YouTube Episodes exist in D1 (run once!)
-  const hasWave1 = await db.queryOne("SELECT id FROM packs WHERE id = 'ep-wc26-31-final'");
-  if (!hasWave1) {
+  // Ensure Mix-and-Match sentinel + all 75 Wave-1 & Wave-2 Exact YouTube Episodes exist in D1 (run once!)
+  const hasWave2 = await db.queryOne("SELECT id FROM packs WHERE id = 'ep-com-india-sf1'");
+  if (!hasWave2) {
     await db.execute(
       `INSERT OR REPLACE INTO packs (id, title, format, difficulty, thumbnail, description, source_tag, question_count, payload_json, created_at)
        VALUES ('mix-and-match', 'Custom Mix & Match Show', 'pounce_bounce', 'medium', '🎛️', 'Dynamically shuffled custom KVizzing show', 'Mix & Match Studio', 8, '{}', '2026-04-20T00:00:00Z')`
@@ -590,7 +590,8 @@ export function createApiRoutes(
             isExactEpisode: Boolean(
               parsed.isExactEpisode ||
                 String(r.id).startsWith("ep-yt-") ||
-                String(r.id).startsWith("ep-wc26-")
+                String(r.id).startsWith("ep-wc26-") ||
+                String(r.id).startsWith("ep-com-")
             ),
           };
         } catch {}

@@ -71,6 +71,35 @@ body {
   60% { transform: translateX(8px) rotate(0.6deg); }
 }
 
+@keyframes clockHeartbeat {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.13); }
+}
+
+@keyframes alarmWiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-14deg); }
+  75% { transform: rotate(14deg); }
+}
+
+@keyframes stampSlam {
+  0% { opacity: 0; transform: scale(1.22) rotate(-2deg); }
+  70% { opacity: 1; transform: scale(0.97) rotate(0.5deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+@keyframes cardSlidePop {
+  0% { opacity: 0; transform: translateY(10px) scale(0.96); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes fxFloatPop {
+  0% { opacity: 0; transform: translate(-50%, 16px) scale(0.7); }
+  18% { opacity: 1; transform: translate(-50%, -6px) scale(1.08); }
+  78% { opacity: 1; transform: translate(-50%, -26px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -46px) scale(0.92); }
+}
+
 @keyframes bulbPulse {
   0%, 100% { opacity: 1; box-shadow: 0 0 10px #FFD000; }
   50% { opacity: 0.45; box-shadow: none; }
@@ -1080,19 +1109,160 @@ body.stage-shake { animation: stageShake 0.38s ease-in-out; }
   margin-bottom: 1.4rem;
 }
 
+/* Animated Studio Shot-Clock Gauge + Fuse Bar */
+.clock-hud {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  background: #1B0D38;
+  color: #FFF;
+  border: 3px solid var(--ink-dark);
+  border-radius: 16px;
+  padding: 0.45rem 0.85rem;
+  margin-bottom: 1rem;
+  box-shadow: 0 5px 0 rgba(17, 6, 38, 0.22);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.clock-hud.clock-panic {
+  border-color: var(--coral);
+  background: #33081D;
+  box-shadow: 0 0 22px rgba(255, 46, 99, 0.55);
+}
+
+.clock-dial {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.clock-hud.clock-panic .clock-dial {
+  animation: clockHeartbeat 0.55s infinite ease-in-out;
+}
+
+.clock-dial svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+.clock-sec-num {
+  font-family: 'Bungee', cursive;
+  font-size: 0.96rem;
+  color: var(--gold);
+  z-index: 1;
+}
+.clock-hud.clock-panic .clock-sec-num { color: #FF7597; }
+
 .shot-bar {
-  height: 8px;
-  background: #E6DEC8;
+  flex: 1;
+  height: 11px;
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 999px;
   overflow: hidden;
-  margin-bottom: 1rem;
-  border: 1.5px solid var(--ink-dark);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
 }
 .shot-bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--teal), var(--gold), var(--coral));
-  transition: width 0.25s linear;
+  background: var(--teal);
+  border-radius: 999px;
+  transition: width 0.22s linear, background-color 0.25s ease;
 }
+
+/* Slam-In Answer Plaque & Broadcast Play-by-Play Outcome Cards */
+.answer-slam-banner {
+  background: linear-gradient(135deg, #160A2E 0%, #2E1563 100%);
+  color: #FFF;
+  border: 3.5px solid var(--ink-dark);
+  border-radius: 18px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  box-shadow: 0 7px 0 #110626;
+  animation: stampSlam 0.34s cubic-bezier(0.3, 0.7, 0.4, 1.4) both;
+}
+
+.pbp-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-bottom: 1rem;
+}
+
+.pbp-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0.95rem;
+  border-radius: 14px;
+  border: 2.5px solid var(--ink-dark);
+  box-shadow: 0 4px 0 rgba(17, 6, 38, 0.18);
+  animation: cardSlidePop 0.28s ease-out both;
+}
+
+.pbp-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  border: 2px solid var(--ink-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+  background: #FFF;
+}
+
+.pbp-win { background: linear-gradient(90deg, #DCFCE7, #BBF7D0); color: #064E3B; }
+.pbp-miss { background: linear-gradient(90deg, #FFE4E6, #FECDD3); color: #7F1D1D; }
+.pbp-timeout { background: linear-gradient(90deg, #FEF3C7, #FDE68A); color: #78350F; }
+.pbp-timeout .pbp-icon { animation: alarmWiggle 0.45s ease-in-out 3; }
+.pbp-pass { background: linear-gradient(90deg, #EDE9FE, #E0E7FF); color: #2E1065; }
+
+.pbp-pill {
+  font-family: 'Bungee', cursive;
+  font-size: 0.78rem;
+  padding: 0.24rem 0.65rem;
+  border-radius: 999px;
+  border: 2px solid var(--ink-dark);
+  white-space: nowrap;
+}
+.pbp-win .pbp-pill { background: var(--gold); color: var(--ink-dark); }
+.pbp-miss .pbp-pill { background: var(--coral); color: #FFF; }
+.pbp-timeout .pbp-pill { background: #F97316; color: #FFF; }
+.pbp-pass .pbp-pill { background: #FFF; color: #047857; }
+
+/* Floating Center-Top Arcade FX Popups */
+.fx-banner-pop {
+  position: fixed;
+  top: 92px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.6rem 1.35rem;
+  border-radius: 999px;
+  border: 3.5px solid var(--ink-dark);
+  font-family: 'Bungee', cursive;
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  box-shadow: 0 8px 0 #110626, 0 16px 35px rgba(0,0,0,0.45);
+  z-index: 9500;
+  pointer-events: none;
+  white-space: nowrap;
+  animation: fxFloatPop 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.fx-good { background: var(--gold); color: var(--ink-dark); }
+.fx-bad { background: var(--coral); color: #FFF; }
+.fx-warn { background: #F97316; color: #FFF; }
+.fx-bounce { background: var(--teal); color: #05291E; }
 
 /* Royal Blue & Gold Jeopardy 5x5 TV Monitor Wall! */
 .tv-wall-scroll { width: 100%; overflow-x: auto; padding-bottom: 6px; }
