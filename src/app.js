@@ -424,8 +424,10 @@ async function openProfileView(idOrHandle) {
     state.view = "profile";
     document.querySelectorAll(".hud-tab").forEach((b) => b.classList.remove("active"));
     render();
-  } catch (err) {
-    alert(err.message);
+  } catch {
+    state.view = "play";
+    state.playStep = "entry";
+    render();
   }
 }
 
