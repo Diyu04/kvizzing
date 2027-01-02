@@ -884,8 +884,32 @@ async function switchView(nextView) {
   render();
 }
 
+function isExactEpPack(p) {
+  return Boolean(
+    p?.isExactEpisode ||
+      /^(ep-yt-|ep-wc26-|ep-com-|ep-masters-|ep-kviz-|ep-anyone-|ep-members-|ep-eve-)/.test(String(p?.id || ""))
+  );
+}
+
+function syncHudActiveTab() {
+  document.querySelectorAll(".hud-tab").forEach((b) => b.classList.remove("active"));
+  if (state.view === "adda") document.getElementById("nav-adda-btn")?.classList.add("active");
+  else if (state.view === "hof") document.getElementById("nav-hof-btn")?.classList.add("active");
+  else if (
+    state.view === "play" &&
+    !state.room &&
+    state.playStep === "pick_pack" &&
+    state.pickerTab === "exact"
+  ) {
+    document.getElementById("nav-episodes-btn")?.classList.add("active");
+  } else if (state.view === "play") {
+    document.getElementById("nav-play-btn")?.classList.add("active");
+  }
+}
+
 function render() {
   syncBrowserUrl();
+  syncHudActiveTab();
   const root = document.getElementById("app-root");
   if (state.view === "profile") return renderContestantProfile(root);
   if (state.view === "adda") return renderCommunityAdda(root);
@@ -913,7 +937,7 @@ function renderCleanHome(root) {
     <div class="home-stage">
       <div class="marquee-sign">
         <div class="bulb-strip">${bulbs}</div>
-        <div class="show-ribbon">${isInviteFlow ? `&#127903;&#65039; VIP STUDIO INVITE &middot; CODE ${escapeHtml(urlCode)}` : "&#127908; CAMERAS ROLLING &middot; ZERO LOGIN"}</div>
+        <div class="show-ribbon">${isInviteFlow ? `&#127903;&#65039; VIP STUDIO INVITE &middot; CODE ${escapeHtml(urlCode)}` : "&#127916; 101 YOUTUBE EPISODES &middot; 806 CLUES &middot; ZERO LOGIN"}</div>
         <h1 class="marquee-title">KVIZZING <span>ARENA</span></h1>
         <p class="font-show" style="margin:0.45rem 0 0; color:var(--ink-lilac); font-size:0.98rem;">
           ${isInviteFlow ? `Your friends are waiting in Studio ${escapeHtml(urlCode)} — pick your badge &amp; hop in!` : "Host a live multiplayer trivia show with friends—straight from KV's iconic formats!"}
@@ -970,9 +994,11 @@ function renderCleanHome(root) {
 
       <button id="try-warmup-link" class="mystery-warmup-peek" type="button">
         <span style="font-size:1.35rem;">&#127183;</span>
-        <span>Solo right now? Flip Today's 30-Sec Warmup Clue (+5 XP) &rarr;</span>
+        <span>Quick 30-Sec Daily Warmup Clue (+5 XP) &rarr;</span>
       </button>
     </div>
+
+    ${renderFeaturedEpisodesStrip()}
   `;
 
   root.querySelectorAll("[data-av]").forEach((btn) => {
@@ -1029,6 +1055,90 @@ function renderCleanHome(root) {
     state.playStep = "warmup";
     render();
   });
+
+  document.getElementById("home-browse-all-eps")?.addEventListener("click", () => {
+    state.playMode = "solo";
+    state.playStep = "pick_pack";
+    state.pickerTab = "exact";
+    render();
+  });
+
+  root.querySelectorAll("[data-home-solo-ep]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const val = document.getElementById("player-stage-name")?.value.trim();
+      if (val) {
+        PLAYER_NAME = val;
+        localStorage.setItem("kv_player_name", val);
+      }
+      createRoom(btn.dataset.homeSoloEp, true);
+    });
+  });
+
+  root.querySelectorAll("[data-home-host-ep]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const val = document.getElementById("player-stage-name")?.value.trim();
+      if (val) {
+        PLAYER_NAME = val;
+        localStorage.setItem("kv_player_name", val);
+      }
+      createRoom(btn.dataset.homeHostEp, false);
+    });
+  });
+}
+
+function renderFeaturedEpisodesStrip() {
+  const SPOTLIGHT_IDS = [
+    "ep-yt-buzzing-28",
+    "ep-masters-01-dhoni",
+    "ep-yt-6th-ed-finale",
+    "ep-masters-03-srk",
+  ];
+  const exactAll = state.packs.filter(isExactEpPack);
+  if (!exactAll.length) return "";
+
+  const picks = SPOTLIGHT_IDS.map((id) => exactAll.find((p) => p.id === id)).filter(Boolean);
+  const cards = (picks.length >= 4 ? picks : exactAll.slice(0, 4)).slice(0, 4);
+
+  return `
+    <section class="featured-showcase">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+        <div>
+          <span class="show-ribbon" style="margin-bottom:0.3rem; background:var(--gold); color:var(--ink-dark);">&#128293; PLAY REAL YOUTUBE EPISODES</span>
+          <h2 class="font-arcade" style="margin:0; font-size:1.45rem; text-shadow:0 3px 0 #120629;">FAN-FAVOURITE EPISODES (1-CLICK PLAY!)</h2>
+        </div>
+        ${pushBtn(`&#128250; Browse All ${exactAll.length} Episodes &rarr;`, { id: "home-browse-all-eps", variant: "gold", size: "sm" })}
+      </div>
+
+      <div class="featured-ep-grid">
+        ${cards
+          .map(
+            (p) => `
+          <article class="cinema-card">
+            ${
+              p.videoId
+                ? `<div class="cinema-thumb">
+                     <img src="https://i.ytimg.com/vi/${escapeHtml(p.videoId)}/hqdefault.jpg" alt="${escapeHtml(p.title)}" />
+                     <span class="year-pill">${p.question_count} Qs</span>
+                     <span class="winner-ribbon">${formatName(p.format)}</span>
+                   </div>`
+                : ""
+            }
+            <div style="padding:0.85rem 0.95rem; display:flex; flex-direction:column; justify-content:space-between; flex:1; gap:0.55rem;">
+              <div>
+                <h3 class="font-show" style="margin:0 0 0.25rem; font-size:1rem; font-weight:700; line-height:1.3;">${escapeHtml(p.title)}</h3>
+                ${p.panelists ? `<div style="font-size:0.74rem; color:#6F5E8C; font-weight:800;">ft. ${escapeHtml(p.panelists)}</div>` : ""}
+              </div>
+              <div style="display:flex; gap:0.4rem; padding-top:0.5rem; border-top:2px dashed #D8C9A3;">
+                ${pushBtn("&#127919; Solo", { variant: "teal", size: "sm", attrs: `data-home-solo-ep="${escapeHtml(p.id)}" style="flex:1;"` })}
+                ${pushBtn("&#127916; Host", { variant: "gold", size: "sm", attrs: `data-home-host-ep="${escapeHtml(p.id)}" style="flex:1;"` })}
+              </div>
+            </div>
+          </article>`
+          )
+          .join("")}
+      </div>
+    </section>
+  `;
 }
 
 // ============================================================================
@@ -1104,20 +1214,8 @@ function renderSoloWarmup(root) {
 
 function renderEpisodePicker(root) {
   const isSoloPick = state.playMode === "solo";
-  const exactPacks = state.packs.filter(
-    (p) =>
-      p.isExactEpisode ||
-      String(p.id).startsWith("ep-yt-") ||
-      String(p.id).startsWith("ep-wc26-") ||
-      String(p.id).startsWith("ep-com-")
-  );
-  const commPacks = state.packs.filter(
-    (p) =>
-      !p.isExactEpisode &&
-      !String(p.id).startsWith("ep-yt-") &&
-      !String(p.id).startsWith("ep-wc26-") &&
-      !String(p.id).startsWith("ep-com-")
-  );
+  const exactPacks = state.packs.filter(isExactEpPack);
+  const commPacks = state.packs.filter((p) => !isExactEpPack(p));
 
   let bodyHtml = "";
 
@@ -1183,10 +1281,16 @@ function renderEpisodePicker(root) {
         ).join("")}
       </div>
 
-      <div style="display:flex; justify-content:center; gap:0.65rem; flex-wrap:wrap; padding-top:0.5rem;">
-        <button class="arcade-pill" data-ptab="custom" type="button">&#127899;&#65039; Custom Mix &amp; Difficulty</button>
-        <button class="arcade-pill" data-ptab="exact" type="button">&#128250; Play Exact YouTube Episodes (${exactPacks.length})</button>
-        <button class="arcade-pill" data-ptab="community" type="button">&#127775; Community Packs &amp; Creator (${commPacks.length})</button>
+      <div style="background:linear-gradient(90deg, #3A1C78, #240F4E); border:3px solid var(--gold); border-radius:18px; padding:0.9rem 1.2rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+        <div>
+          <strong class="font-arcade" style="font-size:0.96rem; color:var(--gold);">&#128250; WANT TO PLAY A SPECIFIC YOUTUBE EPISODE?</strong>
+          <div style="font-size:0.84rem; color:var(--ink-lilac);">Play all ${exactPacks.length} real episodes (Harry Potter, Dhoni, SRK, Buzzing, Comedians &amp; World Cup)!</div>
+        </div>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          ${pushBtn(`&#128250; Browse ${exactPacks.length} Episodes &rarr;`, { variant: "gold", size: "sm", attrs: `data-ptab="exact"` })}
+          <button class="arcade-pill" data-ptab="custom" type="button">&#127899;&#65039; Custom Mix</button>
+          <button class="arcade-pill" data-ptab="community" type="button">&#127775; Community (${commPacks.length})</button>
+        </div>
       </div>
     `;
   } else if (state.pickerTab === "custom") {
@@ -1305,6 +1409,8 @@ function renderEpisodePicker(root) {
     const buzzCnt = exactPacks.filter((p) => p.series === "Buzzing with KVizzing").length;
     const wcCnt = exactPacks.filter((p) => p.series === "KVizzing World Cup 2026").length;
     const comCnt = exactPacks.filter((p) => p.series === "KVizzing w/ the Comedians").length;
+    const kvizCnt = exactPacks.filter((p) => p.series === "The KViz Show & Masters").length;
+    const eveCnt = exactPacks.filter((p) => p.series === "KVizzing Evenings").length;
     const qLower = state.exactSearch.toLowerCase();
     const filteredExact = exactPacks.filter((p) => {
       const sOk = state.exactSeries === "all" || p.series === state.exactSeries;
@@ -1317,12 +1423,14 @@ function renderEpisodePicker(root) {
     bodyHtml = `
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.25rem;">
         <div class="arcade-pills">
-          <button class="arcade-pill ${state.exactSeries === "all" ? "active" : ""}" data-eseries="all" type="button">All Episodes (${exactPacks.length})</button>
-          <button class="arcade-pill ${state.exactSeries === "Buzzing with KVizzing" ? "active" : ""}" data-eseries="Buzzing with KVizzing" type="button">&#9889; Buzzing (${buzzCnt})</button>
-          <button class="arcade-pill ${state.exactSeries === "KVizzing World Cup 2026" ? "active" : ""}" data-eseries="KVizzing World Cup 2026" type="button">&#127757; World Cup 2026 (${wcCnt})</button>
+          <button class="arcade-pill ${state.exactSeries === "all" ? "active" : ""}" data-eseries="all" type="button">All (${exactPacks.length})</button>
           <button class="arcade-pill ${state.exactSeries === "KVizzing w/ the Comedians" ? "active" : ""}" data-eseries="KVizzing w/ the Comedians" type="button">&#127908; Comedians (${comCnt})</button>
+          <button class="arcade-pill ${state.exactSeries === "Buzzing with KVizzing" ? "active" : ""}" data-eseries="Buzzing with KVizzing" type="button">&#9889; Buzzing (${buzzCnt})</button>
+          <button class="arcade-pill ${state.exactSeries === "KVizzing World Cup 2026" ? "active" : ""}" data-eseries="KVizzing World Cup 2026" type="button">&#127757; World Cup (${wcCnt})</button>
+          <button class="arcade-pill ${state.exactSeries === "The KViz Show & Masters" ? "active" : ""}" data-eseries="The KViz Show & Masters" type="button">&#127919; KViz &amp; Masters (${kvizCnt})</button>
+          <button class="arcade-pill ${state.exactSeries === "KVizzing Evenings" ? "active" : ""}" data-eseries="KVizzing Evenings" type="button">&#127769; Evenings (${eveCnt})</button>
         </div>
-        <input id="exact-ep-search" class="game-input" style="width:240px; padding:0.46rem 0.85rem; font-size:0.88rem;" placeholder="Search panelist or episode..." value="${escapeHtml(state.exactSearch)}" />
+        <input id="exact-ep-search" class="game-input" style="width:235px; padding:0.46rem 0.85rem; font-size:0.88rem;" placeholder="Search panelist or episode..." value="${escapeHtml(state.exactSearch)}" />
       </div>
 
       <div class="cinema-grid">
@@ -2999,7 +3107,19 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   document.getElementById("nav-home-btn").addEventListener("click", exitRoom);
-  document.getElementById("nav-play-btn").addEventListener("click", () => switchView("play"));
+  document.getElementById("nav-play-btn").addEventListener("click", () => {
+    state.room = null;
+    state.playStep = "entry";
+    switchView("play");
+  });
+  document.getElementById("nav-episodes-btn")?.addEventListener("click", () => {
+    if (state.pollTimer) clearInterval(state.pollTimer);
+    state.room = null;
+    state.view = "play";
+    state.playStep = "pick_pack";
+    state.pickerTab = "exact";
+    render();
+  });
   document.getElementById("nav-adda-btn").addEventListener("click", () => switchView("adda"));
   document.getElementById("nav-hof-btn").addEventListener("click", () => switchView("hof"));
   document.getElementById("career-rank-pill").addEventListener("click", () => {
