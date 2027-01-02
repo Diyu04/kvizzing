@@ -18,6 +18,10 @@ import {
   sanitizeRoomForClient,
   switchRoomPack,
 } from "../src/core/game-engine.js";
+// @ts-ignore
+import { buildMixAndMatchPack } from "../src/core/mix-builder.js";
+// @ts-ignore
+import { EXACT_EPISODES } from "../src/data/exact-episodes.js";
 
 export interface AuthRuntimeConfig {
   googleClientId: string;
@@ -41,6 +45,18 @@ const CreatePackSchema = z.object({
 
 const CreateRoomSchema = z.object({
   packId: z.string().min(1),
+  hostId: z.string().min(2).max(64),
+  hostName: z.string().min(1).max(32),
+  isPublic: z.boolean().default(true),
+  isSolo: z.boolean().default(false),
+});
+
+const MixRoomSchema = z.object({
+  format: z.enum(FORMATS),
+  difficulty: z.enum(["mixed", "easy", "medium", "hard"]).default("mixed"),
+  categoryIds: z.array(z.string()).max(5).optional(),
+  topics: z.array(z.string()).max(8).optional(),
+  count: z.number().int().min(3).max(25).optional(),
   hostId: z.string().min(2).max(64),
   hostName: z.string().min(1).max(32),
   isPublic: z.boolean().default(true),
@@ -335,6 +351,35 @@ async function ensureAuthTables(db: SqlDb) {
       PRIMARY KEY (voter_id, post_id, reaction)
     )`
   );
+
+  // Ensure Mix-and-Match sentinel + 10 Authentic Exact YouTube Episode Replays exist in D1!
+  await db.execute(
+    `INSERT OR REPLACE INTO packs (id, title, format, difficulty, thumbnail, description, source_tag, question_count, payload_json, created_at)
+     VALUES ('mix-and-match', 'Custom Mix & Match Show', 'pounce_bounce', 'medium', '🎛️', 'Dynamically shuffled custom KVizzing show', 'Mix & Match Studio', 8, '{}', '2026-04-20T00:00:00Z')`
+  );
+  for (const ep of EXACT_EPISODES as any[]) {
+    const richPayload = {
+      ...ep.payload,
+      videoId: ep.videoId || null,
+      panelists: ep.panelists || null,
+      isExactEpisode: true,
+    };
+    await db.execute(
+      `INSERT OR REPLACE INTO packs (id, title, format, difficulty, thumbnail, description, source_tag, question_count, payload_json, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, '2026-04-20T00:00:00Z')`,
+      [
+        ep.id,
+        ep.title,
+        ep.format,
+        ep.difficulty,
+        ep.thumbnail,
+        ep.description,
+        ep.source_tag,
+        ep.question_count,
+        JSON.stringify(richPayload),
+      ]
+    );
+  }
   authSchemaEnsured = true;
 }
 
@@ -500,18 +545,49 @@ export function createApiRoutes(
     return c.json({ available: true, episodes: hits });
   });
 
+  const LEGACY_HIDDEN_PACKS = new Set([
+    "mix-and-match",
+    "buzz-kv-vol1",
+    "buzz-kv-vol2",
+    "buzz-youtube-highlights",
+    "kv-world-cup-2026",
+    "kv-masters-fandom",
+    "kv-live-show-tour",
+    "kv-comedians-editions-vault",
+    "kv-biztech-india-vault",
+    "kv-comedians-funda-1",
+    "kv-4clue-connect-1",
+    "kv-sports-rapid-sprint",
+    "kv-evenings-culture-sprint",
+  ]);
+
   api.get("/packs", async (c) => {
     const db = getDb(c);
     const fmt = c.req.query("format");
-    const rows = fmt
-      ? await db.queryAll(
-          "SELECT id, title, format, difficulty, thumbnail, description, source_tag, question_count, created_at FROM packs WHERE format = ? ORDER BY created_at DESC, id ASC",
+    const rawRows = fmt
+      ? await db.queryAll<any>(
+          "SELECT id, title, format, difficulty, thumbnail, description, source_tag, question_count, payload_json, created_at FROM packs WHERE format = ? ORDER BY created_at DESC, id ASC",
           [fmt]
         )
-      : await db.queryAll(
-          "SELECT id, title, format, difficulty, thumbnail, description, source_tag, question_count, created_at FROM packs ORDER BY CASE WHEN id = 'community-adda-live-pack' THEN 0 ELSE 1 END, id ASC"
+      : await db.queryAll<any>(
+          "SELECT id, title, format, difficulty, thumbnail, description, source_tag, question_count, payload_json, created_at FROM packs ORDER BY CASE WHEN id LIKE 'ep-yt-%' THEN 0 WHEN id = 'community-adda-live-pack' THEN 1 ELSE 2 END, id ASC"
         );
-    return c.json({ packs: rows });
+    const packs = rawRows
+      .filter((r) => !LEGACY_HIDDEN_PACKS.has(r.id))
+      .map((r) => {
+        let meta: any = {};
+        try {
+          const parsed = JSON.parse(r.payload_json || "{}");
+          meta = {
+            videoId: parsed.videoId || null,
+            panelists: parsed.panelists || null,
+            isExactEpisode: Boolean(parsed.isExactEpisode || String(r.id).startsWith("ep-yt-")),
+          };
+        } catch {}
+        const { payload_json, ...publicCols } = r;
+        return { ...publicCols, ...meta };
+      });
+    return c.json({ packs });
   });
 
   api.post("/packs", zValidator("json", CreatePackSchema), async (c) => {
@@ -820,6 +896,49 @@ export function createApiRoutes(
     return c.json({ ok: true });
   });
 
+  api.post("/rooms/mix", zValidator("json", MixRoomSchema), async (c) => {
+    const db = getDb(c);
+    const now = Date.now();
+    await db.execute("DELETE FROM rooms WHERE updated_at < ?", [now - 86_400_000]);
+
+    const body = c.req.valid("json");
+    const mixedPack = buildMixAndMatchPack({
+      format: body.format,
+      difficulty: body.difficulty,
+      categoryIds: body.categoryIds || [],
+      topics: body.topics || [],
+      count: body.count,
+    });
+
+    let code = randomRoomCode();
+    for (let i = 0; i < 5; i++) {
+      const exists = await db.queryOne("SELECT code FROM rooms WHERE code = ?", [code]);
+      if (!exists) break;
+      code = randomRoomCode();
+    }
+
+    const state = createInitialRoomState(
+      code,
+      mixedPack,
+      body.hostId,
+      body.hostName,
+      { isSolo: body.isSolo }
+    );
+
+    const publicFlag = body.isSolo ? 0 : body.isPublic ? 1 : 0;
+    await db.execute(
+      `INSERT INTO rooms (code, pack_id, format, host_token, is_public, status, state_json, version, updated_at)
+       VALUES (?, 'mix-and-match', ?, ?, ?, ?, ?, 1, ?)`,
+      [code, mixedPack.format, body.hostId, publicFlag, state.status, JSON.stringify(state), now]
+    );
+
+    return c.json({
+      code,
+      version: 1,
+      room: sanitizeRoomForClient(state, body.hostId),
+    });
+  });
+
   api.post("/rooms", zValidator("json", CreateRoomSchema), async (c) => {
     const db = getDb(c);
     const now = Date.now();
@@ -947,6 +1066,17 @@ export function createApiRoutes(
     let state = JSON.parse(row.state_json);
     const caller = state.players?.find((p: any) => p.id === playerId);
     if (!caller?.isHost) return c.json({ error: "Only the Host can load the next episode" }, 403);
+
+    if (packId === "mix-and-match") {
+      const mixed = buildMixAndMatchPack({ format: state.format, difficulty: "mixed" });
+      state = switchRoomPack(state, mixed);
+      const nextVersion = Number(row.version) + 1;
+      await db.execute(
+        "UPDATE rooms SET pack_id = 'mix-and-match', format = ?, status = 'playing', state_json = ?, version = ?, updated_at = ? WHERE code = ?",
+        [mixed.format, JSON.stringify(state), nextVersion, Date.now(), code]
+      );
+      return c.json({ version: nextVersion, room: sanitizeRoomForClient(state, playerId) });
+    }
 
     const packRow = await db.queryOne<any>("SELECT * FROM packs WHERE id = ?", [packId]);
     if (!packRow) return c.json({ error: "Episode pack not found" }, 404);

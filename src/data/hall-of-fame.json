@@ -5,8 +5,8 @@
     "membersOnlyVideos": 77,
     "totalTimestampedSegments": 490356,
     "playlistsIndexed": 38,
-    "extractedPlayablePacks": 12,
-    "extractedPlayableQuestions": 143
+    "extractedPlayablePacks": 10,
+    "extractedPlayableQuestions": 292
   },
   "tournaments": [
     {
@@ -290,7 +290,8 @@
       "titlesWon": 6,
       "finalsReached": 10,
       "episodesPlayed": 59,
-      "archetype": "The Final Boss ('Mojorojo') — lethal across Pop Culture, Cinema, History & Music"
+      "archetype": "The Final Boss ('Mojorojo') — lethal across Pop Culture, Cinema, History & Music",
+      "photoUrl": "https://yt3.googleusercontent.com/UZDaPfNdrzIS-7F3iKJuNNdWbr9cV9qK6CxfBEoBWpfOvOiLHoQnPpZKs1qAr-ivlVBz-gdR4A=s240-c-k-c0x00ffffff-no-rj"
     },
     {
       "name": "Ashish Shakya",
@@ -298,7 +299,8 @@
       "titlesWon": 2,
       "finalsReached": 8,
       "episodesPlayed": 38,
-      "archetype": "Fastest Finger on Buzzing — 'Sahil buzzed, but Shakya was faster!'"
+      "archetype": "Fastest Finger on Buzzing — 'Sahil buzzed, but Shakya was faster!'",
+      "photoUrl": "https://yt3.googleusercontent.com/ytc/AIdro_kGGCoY81FR3GkizLupFcrCvn0yKFDIpF3gu1ixIyGo-Qwv=s240-c-k-c0x00ffffff-no-rj"
     },
     {
       "name": "Kanan Gill",
@@ -306,7 +308,8 @@
       "titlesWon": 1,
       "finalsReached": 8,
       "episodesPlayed": 42,
-      "archetype": "Lateral Deductionist — BizTech Champion & 8-time Grand Finalist"
+      "archetype": "Lateral Deductionist — BizTech Champion & 8-time Grand Finalist",
+      "photoUrl": "https://yt3.googleusercontent.com/ytc/AIdro_nWBhU1ftIGhovN316mlbWeIzblcZQhrRLT2smS0TZw3mg=s240-c-k-c0x00ffffff-no-rj"
     },
     {
       "name": "Biswa Kalyan Rath",
@@ -314,7 +317,8 @@
       "titlesWon": 1,
       "finalsReached": 5,
       "episodesPlayed": 31,
-      "archetype": "First-Principles Solver — India Quiz Champion & 5-time Finalist"
+      "archetype": "First-Principles Solver — India Quiz Champion & 5-time Finalist",
+      "photoUrl": "https://yt3.googleusercontent.com/ytc/AIdro_nL4Zms0mlHSqvn3XCTfchOp2JSJn0EYk5S9sNZVgNJiQ=s240-c-k-c0x00ffffff-no-rj"
     },
     {
       "name": "Shantanu Anam",
@@ -322,7 +326,8 @@
       "titlesWon": 1,
       "finalsReached": 3,
       "episodesPlayed": 22,
-      "archetype": "3-time Finalist — Lost Movies Final by 1 pt; clutch buzzer player"
+      "archetype": "3-time Finalist — Lost Movies Final by 1 pt; clutch buzzer player",
+      "photoUrl": "./assets/comics/shantanu-anam.jpg"
     },
     {
       "name": "Nihal Parashar",
@@ -330,7 +335,8 @@
       "titlesWon": 1,
       "finalsReached": 3,
       "episodesPlayed": 20,
-      "archetype": "Pop Culture Edition Champion — High-accuracy Pounce specialist"
+      "archetype": "Pop Culture Edition Champion — High-accuracy Pounce specialist",
+      "photoUrl": "https://yt3.googleusercontent.com/9xIaZG7cY3ejQreEVCSZdpT1mMSbHx-n0etFD-j6ks0gj7xUl9mwUySWQsePuLk4oISCBnqz-K8=s240-c-k-c0x00ffffff-no-rj"
     },
     {
       "name": "Anirban Dasgupta",
@@ -338,7 +344,8 @@
       "titlesWon": 1,
       "finalsReached": 2,
       "episodesPlayed": 46,
-      "archetype": "Sports & Kolkata Encyclopedia — Cricket & Football Champion"
+      "archetype": "Sports & Kolkata Encyclopedia — Cricket & Football Champion",
+      "photoUrl": "https://yt3.googleusercontent.com/ytc/AIdro_lIhrOLk8fe1xAYPeE6uYzVCk49uYPgE-ugYkOP0Kdr5qM=s240-c-k-c0x00ffffff-no-rj"
     },
     {
       "name": "Kenny Sebastian",
@@ -346,7 +353,8 @@
       "titlesWon": 1,
       "finalsReached": 2,
       "episodesPlayed": 15,
-      "archetype": "MELA Champion — Studied for 1 day and dethroned Rohan in a Finale"
+      "archetype": "MELA Champion — Studied for 1 day and dethroned Rohan in a Finale",
+      "photoUrl": "https://yt3.googleusercontent.com/r7w6jxrrjjuU0TykTBkhTIbQ9JR9wpFuQ_Vg5VTCWTF2ZkOHlQEB6wl5WpTfmNgc-3c3TyiK=s240-c-k-c0x00ffffff-no-rj"
     },
     {
       "name": "Devaiah Bopanna",
@@ -354,7 +362,8 @@
       "titlesWon": 0,
       "finalsReached": 3,
       "episodesPlayed": 25,
-      "archetype": "3-time Grand Finalist — Advertising, Brands & Pop-Culture powerhouse"
+      "archetype": "3-time Grand Finalist — Advertising, Brands & Pop-Culture powerhouse",
+      "photoUrl": "https://yt3.googleusercontent.com/ytc/AIdro_kqfUjN_wyThIo6awZU13PKCBLSRiK4ar_ByJH6U3zNeDSr=s240-c-k-c0x00ffffff-no-rj"
     },
     {
       "name": "Sahil Shah",
@@ -362,7 +371,8 @@
       "titlesWon": 0,
       "finalsReached": 3,
       "episodesPlayed": 19,
-      "archetype": "3-time Grand Finalist — High-entropy puns & fearless Pouncer"
+      "archetype": "3-time Grand Finalist — High-entropy puns & fearless Pouncer",
+      "photoUrl": "https://yt3.googleusercontent.com/oNNc0FJ0WVcXPLd43Cxn8xl9aneTUo9Li97pF2dOCj6wby58xA-6YjaJhymLtiE6sp-mUgTV=s240-c-k-c0x00ffffff-no-rj"
     },
     {
       "name": "Neville Shah",
@@ -370,7 +380,8 @@
       "titlesWon": 0,
       "finalsReached": 3,
       "episodesPlayed": 17,
-      "archetype": "3-time Grand Finalist — Music, Ads & World Trivia veteran"
+      "archetype": "3-time Grand Finalist — Music, Ads & World Trivia veteran",
+      "photoUrl": "https://yt3.googleusercontent.com/ytc/AIdro_lmHmY1ZrgyVGZJYBGILmg_T7xE0xtm6xvrCHzsMizOAEA=s240-c-k-c0x00ffffff-no-rj"
     },
     {
       "name": "Tushar Abhichandani",
@@ -378,7 +389,8 @@
       "titlesWon": 0,
       "finalsReached": 2,
       "episodesPlayed": 12,
-      "archetype": "2-time Finale contender (5th Ed & Pop Culture)"
+      "archetype": "2-time Finale contender (5th Ed & Pop Culture)",
+      "photoUrl": "./assets/comics/tushar-abhichandani.jpg"
     },
     {
       "name": "Anuya Jakatdar",
@@ -386,7 +398,8 @@
       "titlesWon": 0,
       "finalsReached": 2,
       "episodesPlayed": 8,
-      "archetype": "2-time Finale contender (MELA & Pop Culture)"
+      "archetype": "2-time Finale contender (MELA & Pop Culture)",
+      "photoUrl": "https://yt3.googleusercontent.com/ytc/AIdro_ljMnKepTINiV0XOq0w00C4c7gGzKnDqE12Y6knBqtBCrTz=s240-c-k-c0x00ffffff-no-rj"
     },
     {
       "name": "Smrutika Panigrahi",
@@ -394,7 +407,8 @@
       "titlesWon": 0,
       "finalsReached": 1,
       "episodesPlayed": 31,
-      "archetype": " Buzzing & Movies Finalist — Literature, Fandoms & Wordplay ace"
+      "archetype": " Buzzing & Movies Finalist — Literature, Fandoms & Wordplay ace",
+      "photoUrl": "./assets/comics/smrutika-panigrahi.jpg"
     },
     {
       "name": "Prashasti Singh",
@@ -402,7 +416,8 @@
       "titlesWon": 0,
       "finalsReached": 1,
       "episodesPlayed": 30,
-      "archetype": "30-Episode Ironwoman — Sharp lateral cracks & crowd-favorite banter"
+      "archetype": "30-Episode Ironwoman — Sharp lateral cracks & crowd-favorite banter",
+      "photoUrl": "https://yt3.googleusercontent.com/VV1F1oBwXH9Xca0cdyuchrwOIrXlywRXnvnp62zZGegBUHP4n0lK0JJdk21epgaAU_5u7e3zBQ=s240-c-k-c0x00ffffff-no-rj"
     },
     {
       "name": "Rahul Subramanian",
@@ -410,7 +425,8 @@
       "titlesWon": 0,
       "finalsReached": 1,
       "episodesPlayed": 28,
-      "archetype": "Sports Finalist — Corporate, Cricket & Bollywood specialist"
+      "archetype": "Sports Finalist — Corporate, Cricket & Bollywood specialist",
+      "photoUrl": "./assets/comics/rahul-subramanian.jpg"
     },
     {
       "name": "Sulagna Panigrahi",
@@ -418,7 +434,8 @@
       "titlesWon": 0,
       "finalsReached": 1,
       "episodesPlayed": 23,
-      "archetype": "India Edition Finalist — Consistent Buzzing & Comedians contender"
+      "archetype": "India Edition Finalist — Consistent Buzzing & Comedians contender",
+      "photoUrl": "./assets/comics/sulagna-panigrahi.jpg"
     },
     {
       "name": "Zakir Khan",
@@ -426,7 +443,8 @@
       "titlesWon": 0,
       "finalsReached": 1,
       "episodesPlayed": 21,
-      "archetype": "21 Appearances — Shayari, Desi History & crowd-roaring steals"
+      "archetype": "21 Appearances — Shayari, Desi History & crowd-roaring steals",
+      "photoUrl": "https://yt3.googleusercontent.com/ytc/AIdro_n1IJy85RjuuYiZphsaRQnSeF1v6numV9-5Tn--R5NMvcQ=s240-c-k-c0x00ffffff-no-rj"
     },
     {
       "name": "Maanvi Gagroo",
@@ -434,7 +452,8 @@
       "titlesWon": 0,
       "finalsReached": 1,
       "episodesPlayed": 17,
-      "archetype": "6th Edition Grand Finalist & All-Stars contender"
+      "archetype": "6th Edition Grand Finalist & All-Stars contender",
+      "photoUrl": "https://yt3.googleusercontent.com/tpNaTsdzdA4ICEseFlMQ-_gwdPH-VWY_e9LTRc2JOWJNiOymu9Gp5iJDQF8CWJN5NIV1YioO=s240-c-k-c0x00ffffff-no-rj"
     },
     {
       "name": "Tanmay Bhat",
@@ -442,7 +461,8 @@
       "titlesWon": 0,
       "finalsReached": 1,
       "episodesPlayed": 17,
-      "archetype": "Business Edition Finalist — Tech, Memes & Creator-economy cracks"
+      "archetype": "Business Edition Finalist — Tech, Memes & Creator-economy cracks",
+      "photoUrl": "https://yt3.googleusercontent.com/kbO4TsJR2jjvQJb3NCo6n4Tyhi54sMgNYvc9WZuRKnmZPxVd6N0altmFS4uZOdYrZ2lecuJQNg=s240-c-k-c0x00ffffff-no-rj"
     },
     {
       "name": "Karunesh Talwar",
@@ -450,7 +470,8 @@
       "titlesWon": 0,
       "finalsReached": 1,
       "episodesPlayed": 8,
-      "archetype": "4th Edition Finalist — Food, Cinema & dry-wit deductions"
+      "archetype": "4th Edition Finalist — Food, Cinema & dry-wit deductions",
+      "photoUrl": "https://yt3.googleusercontent.com/ytc/AIdro_mC41gP742as65lTzubHaDTTIVV9IEQAA68jKnidpxgoBk=s240-c-k-c0x00ffffff-no-rj"
     },
     {
       "name": "Azeem Banatwalla",
@@ -458,7 +479,8 @@
       "titlesWon": 0,
       "finalsReached": 0,
       "episodesPlayed": 19,
-      "archetype": " Premier League, F1 & Geography sharp-shooter"
+      "archetype": " Premier League, F1 & Geography sharp-shooter",
+      "photoUrl": "https://yt3.googleusercontent.com/7QfloX0x9h5Fq8rg_nqlS_E1LfdtYivke_JjJT1s_r7nWSnDwZLNyiHzXpOdqtdDva-49S6e=s240-c-k-c0x00ffffff-no-rj"
     },
     {
       "name": "Siddharth Dudeja",
@@ -466,7 +488,8 @@
       "titlesWon": 0,
       "finalsReached": 0,
       "episodesPlayed": 13,
-      "archetype": "Classic Trivia & European Football brain"
+      "archetype": "Classic Trivia & European Football brain",
+      "photoUrl": "./assets/comics/siddharth-dudeja.jpg"
     },
     {
       "name": "Urooj Ashfaq",
@@ -474,7 +497,8 @@
       "titlesWon": 0,
       "finalsReached": 0,
       "episodesPlayed": 3,
-      "archetype": "Friends & Pop-Culture fan favorite"
+      "archetype": "Friends & Pop-Culture fan favorite",
+      "photoUrl": "./assets/comics/urooj-ashfaq.jpg"
     }
   ],
   "rankTiers": [

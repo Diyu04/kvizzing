@@ -7,6 +7,8 @@ import {
   createInitialRoomState,
   sanitizeRoomForClient,
 } from "./core/game-engine.js";
+import { QUESTION_BANK } from "./data/question-bank.js";
+import { buildMixAndMatchPack, countMatchingPool } from "./core/mix-builder.js";
 
 const STAGE_AVATARS = ["🎤", "🧠", "⚡", "🎲", "🏏", "🎬"];
 
@@ -58,6 +60,12 @@ const state = {
   view: "play",        // 'play' | 'adda' | 'hof' | 'profile'
   playStep: "entry",   // 'entry' | 'pick_pack' | 'warmup'
   playMode: "multi",   // 'solo' | 'multi'
+  pickerTab: "mix",    // 'mix' | 'exact' | 'community'
+  mixFormat: "buzz_grid",
+  mixDifficulty: "mixed",
+  mixCategories: [],
+  mixTopics: [],
+  mixCount: 8,
   hofTab: "comics",    // 'comics' | 'tournaments' | 'badges' | 'archive'
   authConfig: { googleClientId: null, allowDevLogin: false },
   user: null,
@@ -398,6 +406,13 @@ function handleLocalFallback(path, options) {
   if (path === "/packs" && method === "GET") return { packs: localFallbackDb.packs };
   if (path === "/community" && method === "GET") return { openLobbies: [], posts: localFallbackDb.posts };
   if (path === "/leaderboard" && method === "GET") return { topPlayers: [], recentMatches: [] };
+  if (path === "/rooms/mix" && method === "POST") {
+    const pack = buildMixAndMatchPack(body);
+    const code = "KV" + Math.floor(10 + Math.random() * 89);
+    const raw = createInitialRoomState(code, pack, body.hostId, body.hostName, { isSolo: Boolean(body.isSolo) });
+    localFallbackDb.rooms.set(code, { state: raw, version: 1 });
+    return { code, version: 1, room: sanitizeRoomForClient(raw, body.hostId) };
+  }
   if (path === "/rooms" && method === "POST") {
     const pack = localFallbackDb.packs.find((p) => p.id === body.packId);
     const code = "KV" + Math.floor(10 + Math.random() * 89);
@@ -451,6 +466,31 @@ function fullDisplayName(rawName) {
 // ============================================================================
 // ROOM ACTIONS & REAL-TIME SYNC
 // ============================================================================
+
+async function createMixRoom(isSolo = false) {
+  state.view = "play";
+  const nameEl = document.getElementById("host-name-field");
+  const raw = stripLeadingAvatar(nameEl?.value || PLAYER_NAME) || (isSolo ? "Player" : "Host");
+  PLAYER_NAME = raw;
+  localStorage.setItem("kv_player_name", raw);
+
+  const res = await apiRequest("/rooms/mix", {
+    method: "POST",
+    body: JSON.stringify({
+      format: state.mixFormat,
+      difficulty: state.mixDifficulty,
+      categoryIds: state.mixCategories,
+      topics: state.mixTopics,
+      count: state.mixCount,
+      hostId: PLAYER_ID,
+      hostName: fullDisplayName(raw),
+      isPublic: !isSolo,
+      isSolo,
+    }),
+  });
+  sfx.buzz();
+  enterRoom(res.room, res.version);
+}
 
 async function createRoom(packId, isSolo = false) {
   state.view = "play";
@@ -850,51 +890,180 @@ function renderSoloWarmup(root) {
 }
 
 // ============================================================================
-// SCREEN 2: COLOR-CODED VHS / TV EPISODE CARTRIDGES
+// SCREEN 2: MIX & MATCH GAME BUILDER + EXACT YOUTUBE EPISODES + COMMUNITY PACKS
 // ============================================================================
 
 function renderEpisodePicker(root) {
   const isSoloPick = state.playMode === "solo";
-  const qFilter = state.packSearch.toLowerCase();
-  const visiblePacks = state.packs.filter((p) => {
-    const fmtOk = state.formatFilter === "all" || p.format === state.formatFilter;
-    const qOk = !qFilter || `${p.title} ${p.description}`.toLowerCase().includes(qFilter);
-    return fmtOk && qOk;
-  });
+  const exactPacks = state.packs.filter((p) => p.isExactEpisode || String(p.id).startsWith("ep-yt-"));
+  const commPacks = state.packs.filter((p) => !p.isExactEpisode && !String(p.id).startsWith("ep-yt-"));
 
-  root.innerHTML = `
-    <div>
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.85rem; margin-bottom:1.3rem;">
-        <div style="display:flex; align-items:center; gap:0.85rem; flex-wrap:wrap;">
-          ${pushBtn("&larr; Back", { id: "back-home-btn", variant: "plum", size: "sm" })}
-          <h1 class="font-arcade" style="margin:0; font-size:1.5rem; text-shadow:0 4px 0 #120629;">
-            ${isSoloPick ? "&#127919; PICK A SOLO EPISODE" : "&#127916; PICK AN EPISODE TO HOST"} (${visiblePacks.length})
-          </h1>
-        </div>
+  let bodyHtml = "";
 
-        <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
-          <div class="arcade-pills">
-            <button class="arcade-pill ${isSoloPick ? "active" : ""}" id="mode-pill-solo" type="button">&#127919; Solo</button>
-            <button class="arcade-pill ${!isSoloPick ? "active" : ""}" id="mode-pill-multi" type="button">&#128101; Multiplayer</button>
+  if (state.pickerTab === "mix") {
+    const FMT_CARDS = [
+      { id: "buzz_grid", icon: "⚡", name: "5×5 Buzzing Grid", desc: "Pick up to 5 categories · 25 tiles (+10 to +50)" },
+      { id: "pounce_bounce", icon: "🎙️", name: "Pounce & Bounce", desc: "Workable lateral stories · +10/-5 Pounce" },
+      { id: "progressive_connect", icon: "🧩", name: "4-Clue Connect", desc: "Crack early for +40 → +30 → +20 → +10" },
+      { id: "rapid_buzzer", icon: "🔥", name: "Quick Buzzer", desc: "Fastest-finger open sprint · +10 / -5" },
+    ];
+
+    const matchingCount = countMatchingPool({
+      format: state.mixFormat,
+      difficulty: state.mixDifficulty,
+      topics: state.mixTopics,
+    });
+
+    const customizeHtml =
+      state.mixFormat === "buzz_grid"
+        ? `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-top:1.1rem;">
+            <div>
+              <strong class="font-arcade" style="font-size:0.9rem;">3. PICK UP TO 5 CATEGORIES (${state.mixCategories.length}/5 CHOSEN)</strong>
+              <span style="font-size:0.82rem; color:#5B4B7A; margin-left:0.4rem;">(Unpicked slots auto-fill randomly!)</span>
+            </div>
+            <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+              <button class="sticker-pop" id="preset-rand-5" type="button">&#127922; Random 5</button>
+              <button class="sticker-pop" id="preset-cinema-5" type="button">&#127916; Movies &amp; Pop</button>
+              <button class="sticker-pop" id="preset-desi-5" type="button">&#127470;&#127475; Desi &amp; Cricket</button>
+              ${state.mixCategories.length > 0 ? `<button class="sticker-pop" id="preset-clear" type="button">Clear</button>` : ""}
+            </div>
           </div>
-          <input id="host-name-field" class="game-input" style="width:155px; padding:0.48rem 0.8rem; font-size:0.9rem;" placeholder="Your Name" value="${escapeHtml(PLAYER_NAME || (isSoloPick ? "Player" : "Host"))}" />
-          ${pushBtn("+ Create Episode", { id: "open-custom-pack-btn", variant: "teal", size: "sm" })}
-        </div>
+
+          <div class="cat-chip-grid">
+            ${QUESTION_BANK.gridCategories
+              .filter((c) => state.mixDifficulty === "mixed" || c.difficulty === state.mixDifficulty)
+              .map((c) => {
+                const picked = state.mixCategories.includes(c.id);
+                return `
+                  <button class="cat-pick-chip ${picked ? "picked" : ""}" data-pick-cat="${escapeHtml(c.id)}" type="button">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.2rem;">
+                      <strong style="font-size:0.94rem;">${c.icon} ${escapeHtml(c.title)} ${picked ? "✓" : ""}</strong>
+                      <span class="diff-tag ${c.difficulty}">${c.difficulty}</span>
+                    </div>
+                    <div style="font-size:0.76rem; color:#5B4B7A; line-height:1.3;">${escapeHtml(c.description)}</div>
+                  </button>`;
+              })
+              .join("")}
+          </div>
+        `
+        : `
+          <div style="margin-top:1.15rem;">
+            <strong class="font-arcade" style="font-size:0.9rem; display:block; margin-bottom:0.55rem;">
+              3. CHOOSE TOPICS (${state.mixTopics.length === 0 ? "ALL 5 TOPICS INCLUDED" : `${state.mixTopics.length} SELECTED`})
+            </strong>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1.15rem;">
+              <button class="sticker-pop" id="topic-all-btn" style="background:${state.mixTopics.length === 0 ? "var(--gold)" : "#FFF"};" type="button">&#127760; Everything Mix</button>
+              ${QUESTION_BANK.topics
+                .map((t) => {
+                  const on = state.mixTopics.includes(t.id);
+                  return `<button class="sticker-pop" data-pick-topic="${t.id}" style="background:${on ? "#D8F8E8" : "#FFF"}; border-color:${on ? "#047857" : "var(--ink-dark)"};" type="button">${t.icon} ${escapeHtml(t.label)} ${on ? "✓" : ""}</button>`;
+                })
+                .join("")}
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.25rem;">
+              <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+                <strong class="font-arcade" style="font-size:0.86rem;">LENGTH:</strong>
+                ${[5, 8, 12]
+                  .map(
+                    (n) => `<button class="sticker-pop" data-pick-cnt="${n}" style="background:${state.mixCount === n ? "var(--gold)" : "#FFF"};" type="button">${n} ${state.mixFormat === "progressive_connect" ? "Rounds" : "Clues"}</button>`
+                  )
+                  .join("")}
+              </div>
+              <span class="mono" style="font-size:0.8rem; color:#047857; font-weight:900;">&#9889; ${matchingCount} verified clues in pool (shuffled fresh!)</span>
+            </div>
+          </div>
+        `;
+
+    bodyHtml = `
+      <div class="font-arcade" style="font-size:0.9rem; color:var(--gold); margin-bottom:0.55rem;">1. PICK YOUR GAME SHOW FORMAT</div>
+      <div class="mix-format-grid">
+        ${FMT_CARDS.map(
+          (f) => `
+          <button class="mix-format-tile ${state.mixFormat === f.id ? "selected" : ""}" data-mix-fmt="${f.id}" type="button">
+            <div style="font-size:1.75rem; margin-bottom:0.25rem;">${f.icon}</div>
+            <div class="font-arcade" style="font-size:0.98rem; margin-bottom:0.2rem;">${f.name}</div>
+            <div style="font-size:0.78rem; opacity:0.85; line-height:1.35;">${f.desc}</div>
+          </button>`
+        ).join("")}
       </div>
 
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.85rem; margin-bottom:1.4rem;">
-        <div class="arcade-pills">
-          <button class="arcade-pill ${state.formatFilter === "all" ? "active" : ""}" data-fmt="all" type="button">All Shows (${state.packs.length})</button>
-          <button class="arcade-pill ${state.formatFilter === "buzz_grid" ? "active" : ""}" data-fmt="buzz_grid" type="button">&#9889; 5&times;5 Grid</button>
-          <button class="arcade-pill ${state.formatFilter === "pounce_bounce" ? "active" : ""}" data-fmt="pounce_bounce" type="button">&#127908; Pounce &amp; Bounce</button>
-          <button class="arcade-pill ${state.formatFilter === "rapid_buzzer" ? "active" : ""}" data-fmt="rapid_buzzer" type="button">&#128293; Quick Buzzer</button>
-          <button class="arcade-pill ${state.formatFilter === "progressive_connect" ? "active" : ""}" data-fmt="progressive_connect" type="button">&#129513; 4-Clue Connect</button>
+      <div class="podium-desk">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.65rem; padding-bottom:0.95rem; border-bottom:2px dashed #D8C9A3;">
+          <strong class="font-arcade" style="font-size:0.9rem;">2. DIFFICULTY LEVEL</strong>
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center;">
+            ${[
+              ["mixed", "🌈 Balanced Mix"],
+              ["easy", "🟢 Easy"],
+              ["medium", "🟡 Medium"],
+              ["hard", "🔴 Hard"],
+            ]
+              .map(
+                ([val, lbl]) =>
+                  `<button class="sticker-pop" data-mix-diff="${val}" style="background:${state.mixDifficulty === val ? "var(--gold)" : "#FFF"};" type="button">${lbl}</button>`
+              )
+              .join("")}
+            ${pushBtn(isSoloPick ? "&#127919; Quick Start &rarr;" : "&#127916; Quick Host &rarr;", { id: "launch-mix-top-btn", variant: isSoloPick ? "teal" : "gold", size: "sm" })}
+          </div>
         </div>
-        <input id="pack-search-input" class="game-input" style="width:220px; padding:0.48rem 0.85rem; font-size:0.88rem;" placeholder="Search episodes..." value="${escapeHtml(state.packSearch)}" />
-      </div>
 
+        ${customizeHtml}
+
+        ${pushBtn(
+          isSoloPick
+            ? `&#127919; START CUSTOM SOLO SHOW &rarr;`
+            : `&#127916; HOST THIS CUSTOM SHOW &rarr;`,
+          { id: "launch-mix-btn", variant: isSoloPick ? "teal" : "gold", size: "xl" }
+        )}
+      </div>
+    `;
+  } else if (state.pickerTab === "exact") {
+    bodyHtml = `
+      <p style="margin:0 0 1.15rem; color:var(--ink-lilac);">
+        For die-hard KVizzers! Play the exact board &amp; questions from iconic <strong>@KumarVarunOfficial</strong> episodes &amp; finales:
+      </p>
+      <div class="cinema-grid">
+        ${exactPacks
+          .map(
+            (p) => `
+          <article class="cinema-card">
+            ${
+              p.videoId
+                ? `<div class="cinema-thumb">
+                     <img src="https://i.ytimg.com/vi/${escapeHtml(p.videoId)}/hqdefault.jpg" alt="${escapeHtml(p.title)}" loading="lazy" />
+                     <span class="year-pill">${p.question_count} Qs</span>
+                     <span class="winner-ribbon">${formatName(p.format)}</span>
+                   </div>`
+                : ""
+            }
+            <div style="padding:1rem 1.1rem; display:flex; flex-direction:column; gap:0.55rem; flex:1; justify-content:space-between;">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem;">
+                  <span class="diff-tag ${escapeHtml(p.difficulty)}">${escapeHtml(p.difficulty)}</span>
+                  ${p.videoId ? `<a href="https://youtu.be/${escapeHtml(p.videoId)}" target="_blank" rel="noopener" style="font-size:0.75rem; color:#9A0B34; font-weight:900; text-decoration:none;">Watch YT &nearr;</a>` : ""}
+                </div>
+                <h3 class="font-show" style="margin:0 0 0.25rem; font-size:1.12rem; font-weight:700;">${escapeHtml(p.title)}</h3>
+                ${p.panelists ? `<div style="font-size:0.78rem; color:#6F5E8C; font-weight:800; margin-bottom:0.35rem;">ft. ${escapeHtml(p.panelists)}</div>` : ""}
+                <p style="margin:0; font-size:0.84rem; color:#4C3D69;">${escapeHtml(p.description)}</p>
+              </div>
+              <div style="padding-top:0.65rem; border-top:2px dashed #D8C9A3; display:flex; justify-content:flex-end;">
+                ${pushBtn(isSoloPick ? "&#127919; Play Episode &rarr;" : "Host Episode &rarr;", { variant: isSoloPick ? "teal" : "gold", size: "sm", attrs: `data-host-pack="${escapeHtml(p.id)}"` })}
+              </div>
+            </div>
+          </article>`
+          )
+          .join("")}
+      </div>
+    `;
+  } else {
+    bodyHtml = `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.15rem;">
+        <span style="color:var(--ink-lilac);">Fan-submitted episodes &amp; live auto-compiled Community Adda clues!</span>
+        ${pushBtn("+ Create New Episode (+15 XP)", { id: "open-custom-pack-btn-2", variant: "teal", size: "sm" })}
+      </div>
       <div class="cartridge-grid">
-        ${visiblePacks
+        ${commPacks
           .map(
             (p) => `
           <article class="cartridge-card">
@@ -908,7 +1077,7 @@ function renderEpisodePicker(root) {
                 <p style="margin:0; font-size:0.9rem; color:#4C3D69; font-weight:700;">${escapeHtml(p.description)}</p>
               </div>
               <div style="display:flex; justify-content:space-between; align-items:center; padding-top:0.75rem; border-top:2px dashed #D8C9A3;">
-                <span class="mono" style="font-size:0.75rem; color:#6F5E8C; font-weight:800;">&#128250; ${escapeHtml(p.source_tag)}</span>
+                <span class="mono" style="font-size:0.75rem; color:#6F5E8C; font-weight:800;">By ${escapeHtml(p.source_tag)}</span>
                 ${pushBtn(isSoloPick ? "&#127919; PLAY SOLO &rarr;" : "HOST ROOM &rarr;", { variant: isSoloPick ? "teal" : "gold", size: "sm", attrs: `data-host-pack="${escapeHtml(p.id)}"` })}
               </div>
             </div>
@@ -916,6 +1085,36 @@ function renderEpisodePicker(root) {
           )
           .join("")}
       </div>
+    `;
+  }
+
+  root.innerHTML = `
+    <div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.85rem; margin-bottom:1.15rem;">
+        <div style="display:flex; align-items:center; gap:0.85rem; flex-wrap:wrap;">
+          ${pushBtn("&larr; Back", { id: "back-home-btn", variant: "plum", size: "sm" })}
+          <h1 class="font-arcade" style="margin:0; font-size:1.5rem; text-shadow:0 4px 0 #120629;">
+            ${isSoloPick ? "&#127919; BUILD YOUR SOLO GAME" : "&#127916; SET UP YOUR GAME SHOW"}
+          </h1>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+          <div class="arcade-pills">
+            <button class="arcade-pill ${isSoloPick ? "active" : ""}" id="mode-pill-solo" type="button">&#127919; Solo</button>
+            <button class="arcade-pill ${!isSoloPick ? "active" : ""}" id="mode-pill-multi" type="button">&#128101; Multiplayer</button>
+          </div>
+          <input id="host-name-field" class="game-input" style="width:150px; padding:0.48rem 0.8rem; font-size:0.9rem;" placeholder="Your Name" value="${escapeHtml(PLAYER_NAME || (isSoloPick ? "Player" : "Host"))}" />
+          ${pushBtn("+ Create Episode", { id: "open-custom-pack-btn", variant: "teal", size: "sm" })}
+        </div>
+      </div>
+
+      <div class="arcade-pills" style="margin-bottom:1.35rem;">
+        <button class="arcade-pill ${state.pickerTab === "mix" ? "active" : ""}" data-ptab="mix" type="button">&#127899;&#65039; Mix &amp; Match (292 Clues)</button>
+        <button class="arcade-pill ${state.pickerTab === "exact" ? "active" : ""}" data-ptab="exact" type="button">&#128250; Exact YouTube Episodes (${exactPacks.length})</button>
+        <button class="arcade-pill ${state.pickerTab === "community" ? "active" : ""}" data-ptab="community" type="button">&#127775; Community Packs (${commPacks.length})</button>
+      </div>
+
+      ${bodyHtml}
     </div>
   `;
 
@@ -923,24 +1122,11 @@ function renderEpisodePicker(root) {
     state.playStep = "entry";
     render();
   });
-  document.getElementById("open-custom-pack-btn").addEventListener("click", () => {
+  document.getElementById("open-custom-pack-btn")?.addEventListener("click", () => {
     document.getElementById("pack-modal").hidden = false;
   });
-  document.getElementById("pack-search-input")?.addEventListener("input", (e) => {
-    state.packSearch = e.target.value;
-    const pos = e.target.selectionStart;
-    render();
-    const inp = document.getElementById("pack-search-input");
-    if (inp) {
-      inp.focus();
-      inp.setSelectionRange(pos, pos);
-    }
-  });
-  root.querySelectorAll("[data-fmt]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.formatFilter = btn.dataset.fmt;
-      render();
-    });
+  document.getElementById("open-custom-pack-btn-2")?.addEventListener("click", () => {
+    document.getElementById("pack-modal").hidden = false;
   });
   document.getElementById("mode-pill-solo")?.addEventListener("click", () => {
     state.playMode = "solo";
@@ -949,6 +1135,80 @@ function renderEpisodePicker(root) {
   document.getElementById("mode-pill-multi")?.addEventListener("click", () => {
     state.playMode = "multi";
     render();
+  });
+
+  root.querySelectorAll("[data-ptab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.pickerTab = btn.dataset.ptab;
+      render();
+    });
+  });
+  root.querySelectorAll("[data-mix-fmt]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.mixFormat = btn.dataset.mixFmt;
+      render();
+    });
+  });
+  root.querySelectorAll("[data-mix-diff]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.mixDifficulty = btn.dataset.mixDiff;
+      render();
+    });
+  });
+  root.querySelectorAll("[data-pick-cat]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const cid = btn.dataset.pickCat;
+      if (state.mixCategories.includes(cid)) {
+        state.mixCategories = state.mixCategories.filter((x) => x !== cid);
+      } else if (state.mixCategories.length < 5) {
+        state.mixCategories = [...state.mixCategories, cid];
+      }
+      render();
+    });
+  });
+
+  document.getElementById("preset-rand-5")?.addEventListener("click", () => {
+    const pool = QUESTION_BANK.gridCategories.map((c) => c.id).sort(() => Math.random() - 0.5);
+    state.mixCategories = pool.slice(0, 5);
+    render();
+  });
+  document.getElementById("preset-cinema-5")?.addEventListener("click", () => {
+    state.mixCategories = ["cat-plot-addresses", "cat-screen-icons", "cat-bollywood-cult", "cat-mr-mrs-movies", "cat-roles-turned-down"];
+    render();
+  });
+  document.getElementById("preset-desi-5")?.addEventListener("click", () => {
+    state.mixCategories = ["cat-anagram-states", "cat-desi-brands", "cat-desi-food", "cat-cricket-twists", "cat-short-tall-sports"];
+    render();
+  });
+  document.getElementById("preset-clear")?.addEventListener("click", () => {
+    state.mixCategories = [];
+    render();
+  });
+
+  document.getElementById("topic-all-btn")?.addEventListener("click", () => {
+    state.mixTopics = [];
+    render();
+  });
+  root.querySelectorAll("[data-pick-topic]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const tid = btn.dataset.pickTopic;
+      if (state.mixTopics.includes(tid)) state.mixTopics = state.mixTopics.filter((x) => x !== tid);
+      else state.mixTopics = [...state.mixTopics, tid];
+      render();
+    });
+  });
+  root.querySelectorAll("[data-pick-cnt]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.mixCount = Number(btn.dataset.pickCnt);
+      render();
+    });
+  });
+
+  document.getElementById("launch-mix-btn")?.addEventListener("click", () => {
+    createMixRoom(state.playMode === "solo");
+  });
+  document.getElementById("launch-mix-top-btn")?.addEventListener("click", () => {
+    createMixRoom(state.playMode === "solo");
   });
   root.querySelectorAll("[data-host-pack]").forEach((btn) => {
     btn.addEventListener("click", () => createRoom(btn.dataset.hostPack, state.playMode === "solo"));
@@ -1767,7 +2027,9 @@ function renderHallOfFame(root) {
       <!-- 3D OLYMPIC / GAME-SHOW CHAMPIONSHIP PODIUM -->
       <div class="podium-arena">
         <div class="podium-column rank-2">
-          <div class="champ-avatar-ring">${second.icon}</div>
+          <div class="champ-avatar-ring">
+            ${second.photoUrl ? `<img src="${escapeHtml(second.photoUrl)}" alt="${escapeHtml(second.name)}" />` : second.icon}
+          </div>
           <div class="pedestal-box">
             <div class="font-arcade" style="font-size:0.78rem; opacity:0.75;">#2 SILVER CHALLENGER</div>
             <h3 class="font-arcade" style="margin:0.2rem 0; font-size:1.22rem;">${escapeHtml(second.name)}</h3>
@@ -1777,7 +2039,9 @@ function renderHallOfFame(root) {
         </div>
 
         <div class="podium-column rank-1">
-          <div class="champ-avatar-ring">${first.icon}</div>
+          <div class="champ-avatar-ring">
+            ${first.photoUrl ? `<img src="${escapeHtml(first.photoUrl)}" alt="${escapeHtml(first.name)}" />` : first.icon}
+          </div>
           <div class="pedestal-box">
             <div class="font-arcade" style="font-size:0.82rem; color:#9A0B34;">&#128081; #1 FINAL BOSS OF KVIZZING</div>
             <h2 class="font-arcade" style="margin:0.25rem 0; font-size:1.5rem;">${escapeHtml(first.name)}</h2>
@@ -1787,7 +2051,9 @@ function renderHallOfFame(root) {
         </div>
 
         <div class="podium-column rank-3">
-          <div class="champ-avatar-ring">${third.icon}</div>
+          <div class="champ-avatar-ring">
+            ${third.photoUrl ? `<img src="${escapeHtml(third.photoUrl)}" alt="${escapeHtml(third.name)}" />` : third.icon}
+          </div>
           <div class="pedestal-box">
             <div class="font-arcade" style="font-size:0.78rem; opacity:0.8;">#3 BRONZE ARCHITECT</div>
             <h3 class="font-arcade" style="margin:0.2rem 0; font-size:1.22rem;">${escapeHtml(third.name)}</h3>
@@ -1815,8 +2081,12 @@ function renderHallOfFame(root) {
                       <span class="font-arcade" style="color:var(--gold);">${rarityLabel}</span>
                       <span class="mono" style="opacity:0.75;">#${rankNum}</span>
                     </div>
-                    <div style="display:flex; align-items:center; gap:0.65rem; margin-bottom:0.5rem;">
-                      <span style="font-size:2rem; background:rgba(255,255,255,0.08); width:48px; height:48px; border-radius:14px; display:inline-flex; align-items:center; justify-content:center;">${c.icon}</span>
+                    <div style="display:flex; align-items:center; gap:0.7rem; margin-bottom:0.5rem;">
+                      ${
+                        c.photoUrl
+                          ? `<img src="${escapeHtml(c.photoUrl)}" alt="${escapeHtml(c.name)}" style="width:52px; height:52px; border-radius:14px; object-fit:cover; border:2.5px solid rgba(255,255,255,0.45); flex-shrink:0;" />`
+                          : `<span style="font-size:2rem; background:rgba(255,255,255,0.08); width:48px; height:48px; border-radius:14px; display:inline-flex; align-items:center; justify-content:center;">${c.icon}</span>`
+                      }
                       <div>
                         <div class="font-show" style="font-size:1.12rem; font-weight:700;">${escapeHtml(c.name)}</div>
                         ${c.titlesWon > 0 ? `<span style="font-size:0.74rem; color:var(--gold);">🏆 ${c.titlesWon}x Title Winner</span>` : `<span style="font-size:0.74rem; color:var(--ink-muted);">${c.finalsReached} Grand Finals</span>`}
@@ -2406,6 +2676,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       });
       const pRes = await apiRequest("/packs");
       state.packs = pRes.packs;
+      // Visual pack appears in the 'community' tab!
+      state.pickerTab = "community";
       modalMsg.textContent = "";
       sfx.correct();
       burstConfetti();
