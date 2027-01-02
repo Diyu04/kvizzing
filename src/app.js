@@ -197,7 +197,7 @@ function syncBrowserUrl() {
   } else if (state.room && !state.room.isSolo) {
     document.title = `Studio ${state.room.code} · ${state.room.packTitle} — KVizzing Arena`;
   } else if (state.playStep === "pick_pack" && state.pickerTab === "exact") {
-    document.title = "Exact YouTube Episodes — KVizzing Arena";
+    document.title = "Play the Show — KVizzing Arena";
   } else {
     document.title = "KVizzing Arena — Live Multiplayer Comedy Quiz Studio";
   }
@@ -1167,10 +1167,10 @@ function renderFeaturedEpisodesStrip() {
     <section class="featured-showcase">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
         <div>
-          <span class="show-ribbon" style="margin-bottom:0.3rem; background:var(--gold); color:var(--ink-dark);">&#128293; PLAY REAL YOUTUBE EPISODES</span>
-          <h2 class="font-arcade" style="margin:0; font-size:1.45rem; text-shadow:0 3px 0 #120629;">FAN-FAVOURITE EPISODES (1-CLICK PLAY!)</h2>
+          <span class="show-ribbon" style="margin-bottom:0.3rem; background:var(--gold); color:var(--ink-dark);">&#127916; FROM YOUTUBE TO YOUR BUZZER</span>
+          <h2 class="font-arcade" style="margin:0; font-size:1.45rem; text-shadow:0 3px 0 #120629;">STEP INTO REAL KVIZZING EPISODES</h2>
         </div>
-        ${pushBtn(`&#128250; Browse All ${exactAll.length} Episodes &rarr;`, { id: "home-browse-all-eps", variant: "gold", size: "sm" })}
+        ${pushBtn(`&#127916; Explore the Show Vault (${exactAll.length}) &rarr;`, { id: "home-browse-all-eps", variant: "gold", size: "sm" })}
       </div>
 
       <div class="featured-ep-grid">
@@ -1411,11 +1411,11 @@ function renderEpisodePicker(root) {
 
       <div style="background:linear-gradient(90deg, #3A1C78, #240F4E); border:3px solid var(--gold); border-radius:18px; padding:0.9rem 1.2rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
         <div>
-          <strong class="font-arcade" style="font-size:0.96rem; color:var(--gold);">&#128250; WANT TO PLAY A SPECIFIC YOUTUBE EPISODE?</strong>
-          <div style="font-size:0.84rem; color:var(--ink-lilac);">Play all ${exactPacks.length} real episodes (Harry Potter, Dhoni, SRK, Buzzing, Comedians &amp; World Cup)!</div>
+          <strong class="font-arcade" style="font-size:0.96rem; color:var(--gold);">&#127916; FROM YOUTUBE TO YOUR BUZZER — PLAY THE ACTUAL SHOW!</strong>
+          <div style="font-size:0.84rem; color:var(--ink-lilac);">Step into ${exactPacks.length} iconic episodes (Harry Potter, Dhoni, SRK, Buzzing, Comedians &amp; World Cup)!</div>
         </div>
         <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-          ${pushBtn(`&#128250; Browse ${exactPacks.length} Episodes &rarr;`, { variant: "gold", size: "sm", attrs: `data-ptab="exact"` })}
+          ${pushBtn(`&#127916; Play the Show (${exactPacks.length}) &rarr;`, { variant: "gold", size: "sm", attrs: `data-ptab="exact"` })}
           <button class="arcade-pill" data-ptab="custom" type="button">&#127899;&#65039; Custom Mix</button>
           <button class="arcade-pill" data-ptab="community" type="button">&#127775; Community (${commPacks.length})</button>
         </div>
@@ -1652,13 +1652,13 @@ function renderEpisodePicker(root) {
             <h1 class="font-arcade" style="margin:0; font-size:${isDedicatedEpisodesView ? "1.85rem" : "1.55rem"}; text-shadow:0 4px 0 #120629;">
               ${
                 isDedicatedEpisodesView
-                  ? `&#128250; PLAY ${exactPacks.length} YOUTUBE EPISODES`
+                  ? "&#127916; PLAY THE ACTUAL SHOW"
                   : isSoloPick
                   ? "&#127919; PICK A FORMAT TO PLAY"
                   : "&#127916; PICK A FORMAT TO HOST"
               }
             </h1>
-            ${isDedicatedEpisodesView ? `<p style="margin:0.15rem 0 0; font-size:0.9rem; color:var(--ink-lilac);">Step into the hot seat on real <strong>@KumarVarunOfficial</strong> episodes — play Solo instantly or Host with friends!</p>` : ""}
+            ${isDedicatedEpisodesView ? `<p style="margin:0.15rem 0 0; font-size:0.92rem; color:var(--ink-lilac);">${exactPacks.length} iconic episodes from <strong>Buzzing, Comedians, Masters &amp; World Cup</strong> — play Solo against the panel or Host with friends!</p>` : ""}
           </div>
         </div>
 

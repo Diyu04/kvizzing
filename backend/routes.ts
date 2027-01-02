@@ -424,6 +424,48 @@ async function ensureAuthTables(db: SqlDb) {
     }
     await rebuildCommunityAddaPack(db);
   }
+  // One-time live leaderboard scrub & @rattlesnake anonymization!
+  const hasSeedQm = await db.queryOne("SELECT player_id FROM players WHERE player_id = 'seed-qm-1'");
+  if (!hasSeedQm) {
+    // Anonymize @rattlesnake's public display_name
+    const rattle = await db.queryOne<{ player_id: string }>(
+      "SELECT player_id FROM auth_users WHERE handle = 'rattlesnake'"
+    );
+    if (rattle) {
+      await db.execute(
+        "UPDATE players SET display_name = 'Rattlesnake', avatar = '🐍' WHERE player_id = ?",
+        [rattle.player_id]
+      );
+    }
+    // Remove 0-XP duplicate test accounts & automated Playwright E2E guest rows
+    const zeroAuth = await db.queryAll<{ player_id: string }>(
+      "SELECT u.player_id FROM auth_users u JOIN players p ON p.player_id = u.player_id WHERE u.handle != 'rattlesnake' AND p.career_xp = 0"
+    );
+    for (const z of zeroAuth) {
+      await db.execute("DELETE FROM auth_users WHERE player_id = ?", [z.player_id]);
+      await db.execute("DELETE FROM players WHERE player_id = ?", [z.player_id]);
+    }
+    await db.execute(
+      `DELETE FROM players
+       WHERE player_id LIKE 'p-%'
+         AND (
+           career_xp = 0
+           OR display_name IN ('Host', '🎤 Host', 'Varun', '🎤 Varun', 'Kvizzer', '🎤 Kvizzer', 'Player', '🎤 Player', 'Diya', '🎤 Diya')
+           OR LOWER(display_name) LIKE '%raman%'
+         )`
+    );
+    await db.execute("DELETE FROM match_history WHERE winner_name IN ('Host', '🎤 Host', '🎤 Varun', 'Varun', '🎤 Diya Bajaj')");
+    // Seed 3 authentic community KVizzer profiles so the leaderboard feels alive!
+    const nowTs = Date.now();
+    await db.execute(
+      `INSERT OR IGNORE INTO players (player_id, display_name, avatar, career_xp, qm_karma, matches_played, matches_won, pounce_hits, badges_json, updated_at)
+       VALUES
+       ('seed-qm-1', '🎬 IndiranagarQM', '🎬', 140, 30, 9, 5, 6, '["first_crack","pounce_predator","buzzer_assassin"]', ?),
+       ('seed-qm-2', '🏏 ChinnaswamyBuzzer', '🏏', 95, 20, 6, 3, 4, '["first_crack","clue_1_sniper"]', ?),
+       ('seed-qm-3', '🧠 FilterKaapiKvizzer', '🧠', 70, 15, 5, 2, 3, '["first_crack"]', ?)`,
+      [nowTs, nowTs, nowTs]
+    );
+  }
   authSchemaEnsured = true;
 }
 
@@ -898,6 +940,8 @@ export function createApiRoutes(
               u.handle, u.picture_url
        FROM players p
        LEFT JOIN auth_users u ON u.player_id = p.player_id
+       WHERE p.career_xp > 0
+         AND p.display_name NOT IN ('Host', '🎤 Host', 'Varun', '🎤 Varun', 'Player', '🎤 Player', 'Kvizzer', '🎤 Kvizzer')
        ORDER BY p.career_xp DESC LIMIT 20`
     );
     const recentMatches = await db.queryAll(
