@@ -352,33 +352,37 @@ async function ensureAuthTables(db: SqlDb) {
     )`
   );
 
-  // Ensure Mix-and-Match sentinel + 10 Authentic Exact YouTube Episode Replays exist in D1!
-  await db.execute(
-    `INSERT OR REPLACE INTO packs (id, title, format, difficulty, thumbnail, description, source_tag, question_count, payload_json, created_at)
-     VALUES ('mix-and-match', 'Custom Mix & Match Show', 'pounce_bounce', 'medium', '🎛️', 'Dynamically shuffled custom KVizzing show', 'Mix & Match Studio', 8, '{}', '2026-04-20T00:00:00Z')`
-  );
-  for (const ep of EXACT_EPISODES as any[]) {
-    const richPayload = {
-      ...ep.payload,
-      videoId: ep.videoId || null,
-      panelists: ep.panelists || null,
-      isExactEpisode: true,
-    };
+  // Ensure Mix-and-Match sentinel + all 51 Wave-1 Exact YouTube Episodes exist in D1 (run once!)
+  const hasWave1 = await db.queryOne("SELECT id FROM packs WHERE id = 'ep-wc26-31-final'");
+  if (!hasWave1) {
     await db.execute(
       `INSERT OR REPLACE INTO packs (id, title, format, difficulty, thumbnail, description, source_tag, question_count, payload_json, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, '2026-04-20T00:00:00Z')`,
-      [
-        ep.id,
-        ep.title,
-        ep.format,
-        ep.difficulty,
-        ep.thumbnail,
-        ep.description,
-        ep.source_tag,
-        ep.question_count,
-        JSON.stringify(richPayload),
-      ]
+       VALUES ('mix-and-match', 'Custom Mix & Match Show', 'pounce_bounce', 'medium', '🎛️', 'Dynamically shuffled custom KVizzing show', 'Mix & Match Studio', 8, '{}', '2026-04-20T00:00:00Z')`
     );
+    for (const ep of EXACT_EPISODES as any[]) {
+      const richPayload = {
+        ...ep.payload,
+        videoId: ep.videoId || null,
+        panelists: ep.panelists || null,
+        series: ep.series || null,
+        isExactEpisode: true,
+      };
+      await db.execute(
+        `INSERT OR REPLACE INTO packs (id, title, format, difficulty, thumbnail, description, source_tag, question_count, payload_json, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, '2026-04-20T00:00:00Z')`,
+        [
+          ep.id,
+          ep.title,
+          ep.format,
+          ep.difficulty,
+          ep.thumbnail,
+          ep.description,
+          ep.source_tag,
+          ep.question_count,
+          JSON.stringify(richPayload),
+        ]
+      );
+    }
   }
   authSchemaEnsured = true;
 }
@@ -547,6 +551,7 @@ export function createApiRoutes(
 
   const LEGACY_HIDDEN_PACKS = new Set([
     "mix-and-match",
+    "ep-yt-world-cup-2026",
     "buzz-kv-vol1",
     "buzz-kv-vol2",
     "buzz-youtube-highlights",
@@ -581,7 +586,12 @@ export function createApiRoutes(
           meta = {
             videoId: parsed.videoId || null,
             panelists: parsed.panelists || null,
-            isExactEpisode: Boolean(parsed.isExactEpisode || String(r.id).startsWith("ep-yt-")),
+            series: parsed.series || null,
+            isExactEpisode: Boolean(
+              parsed.isExactEpisode ||
+                String(r.id).startsWith("ep-yt-") ||
+                String(r.id).startsWith("ep-wc26-")
+            ),
           };
         } catch {}
         const { payload_json, ...publicCols } = r;

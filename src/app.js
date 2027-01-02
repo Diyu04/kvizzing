@@ -61,6 +61,8 @@ const state = {
   playStep: "entry",   // 'entry' | 'pick_pack' | 'warmup'
   playMode: "multi",   // 'solo' | 'multi'
   pickerTab: "quick",  // 'quick' | 'custom' | 'exact' | 'community'
+  exactSeries: "all",  // 'all' | 'Buzzing with KVizzing' | 'KVizzing World Cup 2026' | 'Comedians Finals'
+  exactSearch: "",
   mixFormat: "buzz_grid",
   mixDifficulty: "mixed",
   mixCategories: [],
@@ -1051,8 +1053,12 @@ function renderSoloWarmup(root) {
 
 function renderEpisodePicker(root) {
   const isSoloPick = state.playMode === "solo";
-  const exactPacks = state.packs.filter((p) => p.isExactEpisode || String(p.id).startsWith("ep-yt-"));
-  const commPacks = state.packs.filter((p) => !p.isExactEpisode && !String(p.id).startsWith("ep-yt-"));
+  const exactPacks = state.packs.filter(
+    (p) => p.isExactEpisode || String(p.id).startsWith("ep-yt-") || String(p.id).startsWith("ep-wc26-")
+  );
+  const commPacks = state.packs.filter(
+    (p) => !p.isExactEpisode && !String(p.id).startsWith("ep-yt-") && !String(p.id).startsWith("ep-wc26-")
+  );
 
   let bodyHtml = "";
 
@@ -1237,12 +1243,31 @@ function renderEpisodePicker(root) {
       </div>
     `;
   } else if (state.pickerTab === "exact") {
+    const buzzCnt = exactPacks.filter((p) => p.series === "Buzzing with KVizzing").length;
+    const wcCnt = exactPacks.filter((p) => p.series === "KVizzing World Cup 2026").length;
+    const comCnt = exactPacks.filter((p) => p.series === "Comedians Finals").length;
+    const qLower = state.exactSearch.toLowerCase();
+    const filteredExact = exactPacks.filter((p) => {
+      const sOk = state.exactSeries === "all" || p.series === state.exactSeries;
+      const qOk =
+        !qLower ||
+        `${p.title} ${p.panelists || ""} ${p.description}`.toLowerCase().includes(qLower);
+      return sOk && qOk;
+    });
+
     bodyHtml = `
-      <p style="margin:0 0 1.15rem; color:var(--ink-lilac);">
-        For die-hard KVizzers! Play the exact board &amp; questions from iconic <strong>@KumarVarunOfficial</strong> episodes &amp; finales:
-      </p>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.25rem;">
+        <div class="arcade-pills">
+          <button class="arcade-pill ${state.exactSeries === "all" ? "active" : ""}" data-eseries="all" type="button">All Episodes (${exactPacks.length})</button>
+          <button class="arcade-pill ${state.exactSeries === "Buzzing with KVizzing" ? "active" : ""}" data-eseries="Buzzing with KVizzing" type="button">&#9889; Buzzing (${buzzCnt})</button>
+          <button class="arcade-pill ${state.exactSeries === "KVizzing World Cup 2026" ? "active" : ""}" data-eseries="KVizzing World Cup 2026" type="button">&#127757; World Cup 2026 (${wcCnt})</button>
+          <button class="arcade-pill ${state.exactSeries === "Comedians Finals" ? "active" : ""}" data-eseries="Comedians Finals" type="button">&#127942; Comedians Finals (${comCnt})</button>
+        </div>
+        <input id="exact-ep-search" class="game-input" style="width:240px; padding:0.46rem 0.85rem; font-size:0.88rem;" placeholder="Search panelist or episode..." value="${escapeHtml(state.exactSearch)}" />
+      </div>
+
       <div class="cinema-grid">
-        ${exactPacks
+        ${filteredExact
           .map(
             (p) => `
           <article class="cinema-card">
@@ -1370,6 +1395,22 @@ function renderEpisodePicker(root) {
       state.pickerTab = "custom";
       render();
     });
+  });
+  root.querySelectorAll("[data-eseries]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.exactSeries = btn.dataset.eseries;
+      render();
+    });
+  });
+  document.getElementById("exact-ep-search")?.addEventListener("input", (e) => {
+    state.exactSearch = e.target.value;
+    const pos = e.target.selectionStart;
+    render();
+    const inp = document.getElementById("exact-ep-search");
+    if (inp) {
+      inp.focus();
+      inp.setSelectionRange(pos, pos);
+    }
   });
   root.querySelectorAll("[data-ptab]").forEach((btn) => {
     btn.addEventListener("click", () => {
